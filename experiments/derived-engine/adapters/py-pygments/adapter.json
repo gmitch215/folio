@@ -1,0 +1,26 @@
+{
+	"id": "py-pygments",
+	"family": "pygments",
+	"domain": "text-processing",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 23,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 350
+		}
+	},
+	"boundaries": ["init", "load", "gen", "python", "javascript", "json", "sql", "tokens", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: Pygments 2.21.0 (upstream https://github.com/pygments/pygments, commit a43b45dcf081b6010c6ab4428f149f7f6d2499c4); pure python wheels extracted into /d/py-pygments/site and mounted into Pyodide with nodefs. "
+}

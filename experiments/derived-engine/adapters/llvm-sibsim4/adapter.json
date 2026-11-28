@@ -1,0 +1,23 @@
+{
+	"id": "llvm-sibsim4",
+	"family": "SIBsim4",
+	"domain": "bioinformatics",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "llvm-test-suite",
+	"module": {
+		"sha256": "a0077c93ded13ef7ce2d122c2457c6bb9c79839ab53d5d01679b5fbca34bf582",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "LLVM test-suite Applications/SIBsim4 (SIBsim4.reference_output), run as in the suite CMake (args -A4 x.fa y.fa, stdin (none)). Golden: native gcc output, equal to the suite reference."
+}

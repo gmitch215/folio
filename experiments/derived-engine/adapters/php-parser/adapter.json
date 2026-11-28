@@ -1,0 +1,26 @@
+{
+	"id": "php-parser",
+	"family": "nikic/php-parser",
+	"domain": "compiler-tools",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 20,
+			"est_mb": 400
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "read", "parse", "walk", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned nikic/php-parser",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: nikic/php-parser 5.9.0 (upstream https://github.com/nikic/PHP-Parser, commit 9e33da9553fe7786f0962b35f4e4ecf01be89def) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-parser. "
+}

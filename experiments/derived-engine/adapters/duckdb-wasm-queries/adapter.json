@@ -1,0 +1,30 @@
+{
+	"id": "duckdb-wasm-queries",
+	"family": "duckdb",
+	"domain": "databases",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "3abdec74989dcc54d2f2ea5621f611f3c45db1e7dff2f408476014d82beb2029",
+		"path": "pkg/dist/duckdb-eh.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 8,
+			"est_mb": 400
+		},
+		"m": {
+			"est_s": 25,
+			"est_mb": 900
+		},
+		"l": {
+			"est_s": 90,
+			"est_mb": 2000
+		}
+	},
+	"boundaries": ["init", "load", "query", "done"],
+	"check": "six aggregate, join, distinct, top-k and window queries over generated tables equal the values computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@duckdb/duckdb-wasm 1.33.1-dev57.0 duckdb-eh.wasm (in the corpus) through the node blocking API on the main thread; apache-arrow 17 installed under pkg/node_modules; stale unused arrow 21 sits in the data dir node_modules"
+}

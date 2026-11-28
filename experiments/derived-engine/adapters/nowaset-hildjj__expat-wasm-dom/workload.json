@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-hildjj__expat-wasm-dom",
+	"family": "hildjj/expat-wasm-dom",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "hildjj/expat-wasm-dom",
+		"workload": "nowaset-hildjj__expat-wasm-dom",
+		"commit": "c2387656f448e31806d73330af063f87f705f5c1"
+	},
+	"dir": "/d/nowaset/pkgs/hildjj__expat-wasm-dom",
+	"module_sha256": "14a69b035db85e2337662dabb98a2d86e24970736e2cd711337f7898841c0cdd",
+	"cmd": ["npm", "run", "test", "--", "--tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

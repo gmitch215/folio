@@ -1,0 +1,17 @@
+{
+	"id": "wasi-quickjs",
+	"family": "QuickJS",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "112609c7a1f9e9c847df7f103171057f1a6054e8fc20a06d203d13132e60281f",
+		"path": "/d/wasi-shared/qjs.wasm"
+	},
+	"sizes": { "s": { "est_s": 8, "est_mb": 300 }, "m": { "est_s": 20, "est_mb": 450 } },
+	"boundaries": ["init", "json", "regex", "graph", "done"],
+	"check": "stdout equals the golden file produced by node on the same program and data",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "quickjs-ng 0.18.0 qjs.wasm (@ai-ecoverse/wasi-quickjs 0.18.0-1) under node:wasi, boundaries are flushed stdout marker lines. The program is portable between qjs and node: JSON stringify/parse round trip, regex match/matchAll/replace over a 2 or 6 MB corpus, Map/Set dijkstra with a hand written heap, BigInt fibonacci and factorial, typed array and comparator sorts. Golden from node 26 on paisley-park."
+}

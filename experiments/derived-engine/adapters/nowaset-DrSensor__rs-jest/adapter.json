@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-DrSensor__rs-jest",
+	"family": "DrSensor/rs-jest",
+	"domain": "database",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "5794cffe4f3b22014bd9622e7f18ab773504d79f68037c692d0cfa04712f91ce",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 28d24720a37124e955014c536ebe7f5308ce08b8; test command npm run test -- --json --outputFile=/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

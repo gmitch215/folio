@@ -1,0 +1,7 @@
+{
+	"id": "lua-xml2lua",
+	"family": "xml2lua",
+	"domain": "xml-data",
+	"package": "xml2lua",
+	"notes": "application: xml2lua (upstream https://github.com/manoelcampos/xml2lua, commit b0d2b0b156b4e66078da2dc4b31d978daa69b3ef, v1.6-2-1-gb0d2b0b) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

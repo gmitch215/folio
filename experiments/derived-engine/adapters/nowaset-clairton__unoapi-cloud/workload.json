@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-clairton__unoapi-cloud",
+	"family": "clairton/unoapi-cloud",
+	"domain": "other",
+	"identity": {
+		"application_family": "clairton/unoapi-cloud",
+		"workload": "nowaset-clairton__unoapi-cloud",
+		"commit": "1b141a7a0337b651dd59dd7a0876312043de48dc"
+	},
+	"dir": "/d/nowaset/pkgs/clairton__unoapi-cloud",
+	"module_sha256": "ed97339a3c2cdcd30fe7903ecad11562b7b9bfcfde24e0e584346f54c9247148",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

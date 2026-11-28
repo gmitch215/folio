@@ -1,0 +1,30 @@
+{
+	"id": "llvm-ks",
+	"family": "Ptrdist ks",
+	"domain": "graphs",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "4e70afc174bcfdae0f6f7baf55d8063a11c7105838905bb8f6e7c27d5e2ca4c0",
+	"ship_module": true,
+	"source": "llvm-test-suite",
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"args": ["prog"],
+	"preopens": {
+		"/": "/d/llvm-ks",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["KL-4.in"],
+			"input_bytes": 4535,
+			"golden": "golden/{size}.sha256",
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/llvm-ks/KL-4.in"]
+			}
+		}
+	}
+}

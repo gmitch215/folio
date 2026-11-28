@@ -1,0 +1,30 @@
+{
+	"id": "wasi-polybench-jacobi-2d",
+	"family": "PolyBench/C",
+	"domain": "scientific",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "07f4895baebb76895bcb25d1ac69556ccd24a8bdcc6c9dcae71a1ae08d4d5413",
+		"path": "module-s.wasm"
+	},
+	"modules": {
+		"s": "07f4895baebb76895bcb25d1ac69556ccd24a8bdcc6c9dcae71a1ae08d4d5413",
+		"m": "5b932d5e5128af171530b0607341a14f668f295cb70fab4025856bb062144067"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 137
+		},
+		"m": {
+			"est_s": 8,
+			"est_mb": 211
+		}
+	},
+	"boundaries": ["start", "init", "kernel", "done"],
+	"check": "sha256 of the array dump (stderr) equals the golden from the native gcc build of the same kernel and data set",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "PolyBench/C 4.2.1 (MatthiasJReisinger/PolyBenchC-4.2.1 at 3e872547) kernel jacobi-2d (2d jacobi stencil sweeps), MEDIUM data set for s and LARGE for m, one module per size. Built with wasi-sdk 34; polybench.c is patched to call the folio.boundary import when the timer starts (arrays initialised) and stops (kernel finished). Boundaries: start (constructor), init, kernel, done. Only +,-,*,/ and sqrt are used so wasm and the native gcc build (-ffp-contract=off) agree bit for bit; the array dump is the checked output."
+}

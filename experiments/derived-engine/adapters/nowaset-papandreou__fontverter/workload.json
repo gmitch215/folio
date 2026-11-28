@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-papandreou__fontverter",
+	"family": "papandreou/fontverter",
+	"domain": "image",
+	"identity": {
+		"application_family": "papandreou/fontverter",
+		"workload": "nowaset-papandreou__fontverter",
+		"commit": "b5615c91cd9f580bca744636f7fd89575b86a57e"
+	},
+	"dir": "/d/nowaset/pkgs/papandreou__fontverter",
+	"module_sha256": "0f9cbc41a9e16c777c4ce8175859d5753d7a81c1614ce7d51653e5cb381dbd58",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

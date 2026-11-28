@@ -1,0 +1,5 @@
+encode 469227 f2be0aaf8584c201
+decode 308255ff7783d8a0
+equal yes
+{"parameters":{"db":{"host":"localhost","port":5432},"list":[1,2.5,"three",true,null]},"services":[{"value":"Foo","attributes":{"0":"a","b":2}},{"value":"Bar::create","attributes":[1]}]}
+inline 3a1182273f8d3d27

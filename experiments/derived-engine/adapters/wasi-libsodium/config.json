@@ -1,0 +1,37 @@
+{
+	"id": "wasi-libsodium",
+	"family": "libsodium",
+	"domain": "crypto",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "d9753df469aa53ed99ff0b3b2162d33c4fa17ec5d4a9a53139515fe58cc53eca",
+	"ship_module": true,
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"args": ["sodium-hash"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["/data/mix-s.bin", "16384"],
+			"input_bytes": 4000000,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/mix-s.bin"]
+			}
+		},
+		"m": {
+			"args": ["/data/mix-m.bin", "65536"],
+			"input_bytes": 12000000,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/mix-m.bin"]
+			}
+		}
+	}
+}

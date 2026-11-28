@@ -1,0 +1,8 @@
+{
+	"id": "py-pycparser",
+	"family": "pycparser",
+	"domain": "compiler-tools",
+	"package": "pycparser 3.12",
+	"imports": ["pycparser"],
+	"notes": "application: pycparser 3.12 (upstream https://github.com/eliben/pycparser, commit 3ec766b7cd94724cba714296509604597ea4ce4e); pure python wheels extracted into /d/py-pycparser/site and mounted into Pyodide with nodefs. "
+}

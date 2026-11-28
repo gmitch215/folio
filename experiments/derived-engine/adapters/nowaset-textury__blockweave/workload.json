@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-textury__blockweave",
+	"family": "textury/blockweave",
+	"domain": "networking",
+	"identity": {
+		"application_family": "textury/blockweave",
+		"workload": "nowaset-textury__blockweave",
+		"commit": "b57c09e8f20985a12cc9968d887620be54de18ff"
+	},
+	"dir": "/d/nowaset/pkgs/textury__blockweave",
+	"module_sha256": "ed97339a3c2cdcd30fe7903ecad11562b7b9bfcfde24e0e584346f54c9247148",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

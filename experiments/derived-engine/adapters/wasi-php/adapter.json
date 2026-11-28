@@ -1,0 +1,26 @@
+{
+	"id": "wasi-php",
+	"family": "PHP",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 30,
+			"est_mb": 1000
+		},
+		"m": {
+			"est_s": 45,
+			"est_mb": 600
+		}
+	},
+	"boundaries": ["init", "json", "regex", "sqlite", "graph", "done"],
+	"check": "stdout equals the golden file produced by native php 8.5 on the same program and data",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "vmware-labs php-cgi 8.2.6 (20230714-11be424, 32-bit zend ints) run as php-cgi -q -f under node:wasi; boundaries are flushed stdout marker lines. Program set: json_encode/decode round trip of a generated document, preg_* over a 2 or 4 MB corpus, PDO sqlite in-memory table with index, join and delete, SplPriorityQueue dijkstra, integer matrix multiply plus gd image drawing. Integers stay inside 31 bits (Park-Miller generator, aggregates cast to text) so 32-bit and 64-bit php agree. memory_limit is raised to 1G because exhausting the default 128M ends in an unreachable trap on this build (reproduces under wasmtime). Wall time includes the snapshot writes. Golden from native php on paisley-park."
+}

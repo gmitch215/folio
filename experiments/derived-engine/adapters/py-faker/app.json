@@ -1,0 +1,8 @@
+{
+	"id": "py-faker",
+	"family": "faker",
+	"domain": "data-generation",
+	"package": "Faker 40.63.0",
+	"imports": ["faker"],
+	"notes": "application: Faker 40.63.0 (upstream https://github.com/joke2k/faker, commit b0f38add8d3d6a9ab2561f08920674971f073f25); pure python wheels extracted into /d/py-faker/site and mounted into Pyodide with nodefs. python-dateutil, six and tzdata are installed beside it"
+}

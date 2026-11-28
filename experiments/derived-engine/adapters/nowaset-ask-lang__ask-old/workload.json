@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-ask-lang__ask-old",
+	"family": "ask-lang/ask-old",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "ask-lang/ask-old",
+		"workload": "nowaset-ask-lang__ask-old",
+		"commit": "20e04b7edc1621c22f3cd351812f19061db0a49a"
+	},
+	"dir": "/d/nowaset/pkgs/ask-lang__ask-old",
+	"module_sha256": "3c32e787485219e31cf977092efb9f24b7027cae0f26893be0652ffa398f87f9",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

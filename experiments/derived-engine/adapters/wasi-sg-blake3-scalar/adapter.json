@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-blake3-scalar",
+	"family": "Sightglass",
+	"domain": "crypto",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "97b4d8715034775f8387e98b229a42b20928287ed2986711061b2bcbcb83e1b8",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "start", "end", "done"],
+	"check": "sha256 of stderr equals the sha256 of the benchmark's own expected output file",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Sightglass benchmark blake3-scalar (bytecodealliance/sightglass f0d2040f, prebuilt benchmark.wasm and its workload files): blake3 scalar hashing of a 3 MB input (rust). bench.start and bench.end are host imports and become the start and end boundaries; init is the first path_open. Only size s exists: the suite ships one workload per benchmark with one expected output, and no independent oracle exists for a rescaled one."
+}

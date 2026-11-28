@@ -1,0 +1,30 @@
+{
+	"id": "php-wasm-run",
+	"family": "php",
+	"domain": "runtimes",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "20673751ec6442be512667aff4b3ed00c2c45a265869fe1c1bb3d130774f9b25",
+		"path": "node_modules/@php-wasm/node-8-4/jspi/8_4_27/php_8_4.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 8,
+			"est_mb": 300
+		},
+		"m": {
+			"est_s": 25,
+			"est_mb": 900
+		},
+		"l": {
+			"est_s": 120,
+			"est_mb": 2500
+		}
+	},
+	"boundaries": ["init", "load", "compute", "done"],
+	"check": "five PHP scripts (sieve, md5 chain, sort, text and regex, json round trip) print the same lines as native php running the same scripts",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@php-wasm/node 3.1.66, PHP 8.4.27 jspi build (the asyncify build is used when WebAssembly.Suspending is missing); all PHP versions of the package sit in the data dir"
+}

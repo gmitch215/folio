@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-un-ts__changesets-gitlab",
+	"family": "un-ts/changesets-gitlab",
+	"domain": "other",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 54e3175ad30a3819b9e9610d72cfe0ea1e68760b; test command npm run test; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

@@ -1,0 +1,22 @@
+{
+	"id": "folio-continuation",
+	"family": "Folio",
+	"domain": "continuations",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "4cbc7f8710cfddd6a08eebb9de94f643e09db365b1be976a5d56e929d98bc650",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 40
+		}
+	},
+	"boundaries": ["init", "r1", "r2", "r3", "done"],
+	"check": "steps, final lcg and the cells array sha256 equal a native gcc build of tests/c/continuation.c",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Folio's own continuation fixture (tests/c/continuation.c, build/continuation.wasm built 2026-11-23). The module fixes its workload at 200000 steps, so only size s exists; each run(50000) call is one boundary. The state struct is found in memory by its steps word and checked by the golden, not by address."
+}

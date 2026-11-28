@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-NippunSharma__mljs_ann",
+	"family": "NippunSharma/mljs_ann",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "2e9e9aaf46c8d2d0d999e430d53e5d147437fafc7a35d2754921804afe465e97",
+		"path": "node_modules/@ml.js/core/dist/mljs.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit ab4a6c393540622be314872f8246200560cf2b76; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

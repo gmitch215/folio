@@ -1,0 +1,26 @@
+{
+	"id": "py-pycparser",
+	"family": "pycparser",
+	"domain": "compiler-tools",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 28,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 350
+		}
+	},
+	"boundaries": ["init", "load", "gen", "parse", "visit", "generate", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: pycparser 3.12 (upstream https://github.com/eliben/pycparser, commit 3ec766b7cd94724cba714296509604597ea4ce4e); pure python wheels extracted into /d/py-pycparser/site and mounted into Pyodide with nodefs. "
+}

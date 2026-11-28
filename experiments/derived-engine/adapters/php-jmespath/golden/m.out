@@ -1,0 +1,13 @@
+items[?active].name 7b77f41b21274ec2
+items[?price > `500`].{id: id, who: owner.first} c881789557ff89a9
+length(items[?contains(tags, `"alpha"`)]) 1498172a195a73ec
+sort_by(items, &price)[:5].id 379ad1b33cf398cf
+items[*].owner.age 6d9851541f5d0f18
+max_by(items, &owner.age).owner a791ad6533c61185
+items[?owner.age >= `30` && active == `true`] | length(@) f894fe552dfde957
+meta.tags | sort(@) | join(`,`, @) 65f3eaae1e80b02c
+items[::97].[id, name, price] 1d0348c9ec0505fe
+sum(items[*].price) 063c836665f6c3a5
+items[?starts_with(name, `a`)].tags[] 4067c5bcaec28b34
+group_name: items[0].name 4a36678c09a307e3
+queries 1018231

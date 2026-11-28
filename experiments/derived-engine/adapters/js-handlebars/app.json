@@ -1,0 +1,8 @@
+{
+	"id": "js-handlebars",
+	"family": "handlebars",
+	"domain": "templating",
+	"package": "handlebars 4.7.10",
+	"lib": "dist/handlebars.js",
+	"notes": "application: handlebars 4.7.10 (upstream https://github.com/handlebars-lang/handlebars.js.git, commit 45ce15255e0f430ac6d19742b18e316b7539264e) from the npm tarball file dist/handlebars.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

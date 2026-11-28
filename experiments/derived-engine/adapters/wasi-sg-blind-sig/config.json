@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-blind-sig",
+	"family": "Sightglass",
+	"domain": "crypto",
+	"provenance": "benchmark",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "9d417aa352c61c66f9f4f33b2deddaa359bea150c51b72b9320ee6289ba14e39",
+	"ship_module": true,
+	"check": "sha256 of stdout equals the sha256 of the benchmark's own expected output file",
+	"args": ["benchmark"],
+	"preopens": {
+		".": "/d/wasi-sightglass/blind-sig"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"init_on_open": true,
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"input_bytes": null
+		}
+	}
+}

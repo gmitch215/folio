@@ -1,0 +1,26 @@
+{
+	"id": "wasmoon-lua",
+	"family": "wasmoon",
+	"domain": "runtimes",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "95f3f19ddb740125883bc41d5ec670cd0828e7b58c8bdad385323cbff497b55c",
+		"path": "pkg/dist/glue.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 90
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 160
+		}
+	},
+	"boundaries": ["init", "load", "sort", "fold", "done"],
+	"check": "sorted fold, sampled values and gsub count from Lua equal the golden from python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "wasmoon 1.16.0 (Lua 5.4 in glue.wasm, the emscripten glue the package loads from its dist directory); the table, sort and fold run inside the Lua heap in the glue's memory"
+}

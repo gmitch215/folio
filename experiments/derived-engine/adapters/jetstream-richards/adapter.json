@@ -1,0 +1,17 @@
+{
+	"id": "jetstream-richards",
+	"family": "JetStream",
+	"domain": "simulation",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "0277dfa4fc4e8f6f9e7e46201d2ea7a5eaf3b87ba64a69863a6e0d05093c872c",
+		"path": "build/richards.wasm"
+	},
+	"sizes": { "s": { "est_s": 5, "est_mb": 200 }, "m": { "est_s": 15, "est_mb": 500 } },
+	"boundaries": ["load", "iter1", "iter2", "iter3"],
+	"check": "validate() counts per iteration equal the golden: native cc build of richards.c run for the same iterations",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "JetStream main 5fb9b49 (zip sha256 a11d52ec...) workloads/richards-wasm, emscripten build with 80 MiB memory; sizes are iteration counts, each iteration 200000 tasks; the benchmark's own validate() constants are 465212 and 186084; one benchmark family (JetStream) across the suite"
+}

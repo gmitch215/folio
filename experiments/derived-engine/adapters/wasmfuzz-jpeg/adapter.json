@@ -1,0 +1,27 @@
+{
+	"id": "wasmfuzz-jpeg",
+	"family": "libjpeg-turbo",
+	"domain": "images",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "c181142f9f1b26d8c0e340a71d49e9a5e18896f657367a5a3f7d62e87af89e95",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 30,
+			"est_mb": 800
+		}
+	},
+	"boundaries": ["init", "i30", "i60", "i90", "i120", "done"],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "libjpeg-turbo (libjpeg-turbo/libjpeg-turbo 16317632, the WasmFuzz pin, SIMD off) through a libFuzzer-style target: TurboJPEG header read, then RGB decode; the target emits the decode status, width, height, chroma subsampling, colourspace and a 64-bit fnv-1a of the pixels. Corpus: cjpeg (native build of the same source) encodes generated images at random quality, sampling, progressive and grayscale settings; plus byte-mutated copies. Images above 4 Mpx are skipped in both builds. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

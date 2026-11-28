@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-indutny__better-blockmap-wasm",
+	"family": "indutny/better-blockmap-wasm",
+	"domain": "compiler-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "c71a157382503cb9c4793702c0a10df572fe4576ee93ee4301e98bb36b01c215",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit c5c7e69318923b6bb7ddd725ed1bc2d19cddb8aa; test command npm run test -- --tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

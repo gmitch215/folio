@@ -1,0 +1,26 @@
+{
+	"sizes": { "s": 20000, "m": 200000, "l": 800000 },
+	"schema": [
+		"create table users(id integer primary key, name text, grp int, score int, tag text)",
+		"create table events(id integer primary key, user_id int, kind int, amount int, note text)"
+	],
+	"index": [
+		"create index ev_user on events(user_id)",
+		"create index ev_kind on events(kind, amount)"
+	],
+	"queries": [
+		"select grp, count(*), sum(score), min(score), max(score) from users group by grp order by grp",
+		"select u.grp, count(*), sum(e.amount) from events e join users u on u.id = e.user_id group by u.grp order by u.grp",
+		"select kind, count(*), sum(amount) from events where amount > 500 group by kind order by kind",
+		"select id, name from users where tag like 'ab%' order by id limit 50",
+		"select user_id, sum(amount) s from events group by user_id order by s desc, user_id limit 100",
+		"select count(*) from events where note like '%alpha%'",
+		"select id from users where score > (select max(score) - 5 from users) order by id"
+	],
+	"mutate": [
+		"update events set amount = amount + 1 where kind = 3",
+		"delete from events where kind = 7 and amount < 300",
+		"update users set score = score * 2 where grp % 5 = 0"
+	],
+	"final": ["select count(*), sum(amount) from events", "select count(*), sum(score) from users"]
+}

@@ -1,0 +1,7 @@
+{
+	"id": "lua-md5",
+	"family": "md5.lua",
+	"domain": "crypto",
+	"package": "md5.lua",
+	"notes": "application: md5.lua (upstream https://github.com/kikito/md5.lua, commit 4b5ce0cc277a5972aa3f5161d950f809c2c62bab, v1.1.0-11-g4b5ce0c) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

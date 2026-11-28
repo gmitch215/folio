@@ -1,0 +1,20 @@
+{
+	"id": "browser-box2d",
+	"family": "box2d",
+	"domain": "physics",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "browser-box2d",
+	"module": {
+		"sha256": "860ae5ed50a6139ee6034b3a2463217b11efa24f8975ae58e13f8864e22b3b76",
+		"path": "dist/es/Box2D.wasm"
+	},
+	"sizes": { "s": { "est_s": 15, "est_mb": 200 }, "m": { "est_s": 45, "est_mb": 400 } },
+	"boundaries": ["init", "spawn", "st0400", "st0800", "st1200", "st1600", "st2000", "st2400"],
+	"check": "every body position is finite and above the ground; the output lists each body position and angle",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "box2d-wasm 7.0.0 (Zlib; Box2D C++ compiled to wasm, the entry picks the simd or plain build by feature detection); 200 seeded boxes falling on a static ground for 2400 steps at 60 Hz; golden is the first run, reproduced on a second run (self-consistency, not an independent oracle)"
+}

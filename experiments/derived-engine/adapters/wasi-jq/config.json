@@ -1,0 +1,37 @@
+{
+	"id": "wasi-jq",
+	"family": "jq",
+	"domain": "dev-tools",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "d151feb3ab4d37340cfcde2b5ec6e611a5e63ffd04cf2bb4472690c09e624ac7",
+	"ship_module": true,
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"args": ["jq"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["-c", "-f", "/data/q.jq", "/data/big-s.json"],
+			"input_bytes": 5241649,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/big-s.json"]
+			}
+		},
+		"m": {
+			"args": ["-c", "-f", "/data/q.jq", "/data/big-m.json"],
+			"input_bytes": 15769157,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/big-m.json"]
+			}
+		}
+	}
+}

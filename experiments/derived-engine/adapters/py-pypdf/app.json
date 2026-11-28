@@ -1,0 +1,8 @@
+{
+	"id": "py-pypdf",
+	"family": "pypdf",
+	"domain": "documents",
+	"package": "pypdf 7.2.0",
+	"imports": ["pypdf"],
+	"notes": "application: pypdf 7.2.0 (upstream https://github.com/py-pdf/pypdf, commit 1aa10eccead290884dde46849bead23ed0fdee2a); pure python wheels extracted into /d/py-pypdf/site and mounted into Pyodide with nodefs. "
+}

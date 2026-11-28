@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-PauloBarbeiro__reactive-sql-toolkit",
+	"family": "PauloBarbeiro/reactive-sql-toolkit",
+	"domain": "database",
+	"identity": {
+		"application_family": "PauloBarbeiro/reactive-sql-toolkit",
+		"workload": "nowaset-PauloBarbeiro__reactive-sql-toolkit",
+		"commit": "78a9408a344c9cbc4e1cb8d4cee313c614a54d5a"
+	},
+	"dir": "/d/nowaset/pkgs/PauloBarbeiro__reactive-sql-toolkit",
+	"module_sha256": "19119b55864eb5e7266dc526487840a0ad4f7e828512f32e387ef60a6b17028b",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

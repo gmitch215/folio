@@ -1,0 +1,26 @@
+{
+	"id": "resvg-render",
+	"family": "resvg",
+	"domain": "graphics",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "22bf6e9f9a100d972da0411a69c5ba504367fc1fa87b3b64e3f35e53926d2d70",
+		"path": "pkg/index_bg.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 20
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 120
+		}
+	},
+	"boundaries": ["init", "build", "render", "done"],
+	"check": "RGBA pixels of the rendered svg equal the golden painted by python3 from the same rectangle list",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@resvg/resvg-wasm 2.6.2 (tiny-skia); the scene is opaque integer-aligned rectangles so the rendered pixels have no anti-aliasing and python can paint them exactly; rectangle list from lib/js/gen.ts lcg(900)"
+}

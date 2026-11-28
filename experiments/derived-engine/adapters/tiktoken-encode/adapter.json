@@ -1,0 +1,26 @@
+{
+	"id": "tiktoken-encode",
+	"family": "tiktoken",
+	"domain": "text",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "dedd9a7b5d8d98b44448bedb371ade1c5327f7bb5dd9effe159da816473a415f",
+		"path": "pkg/tiktoken_bg.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 90
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 90
+		}
+	},
+	"boundaries": ["init", "generate", "encode_a", "encode_b", "done"],
+	"check": "cl100k_base token ids of every document equal the golden from an independent python3 BPE over the same rank table, and decode round-trips",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@dqbd/tiktoken 1.0.22 (cl100k_base via tiktoken.cjs); the golden is an independent python3 BPE with ASCII classes for the cl100k pre-tokenizer; it reads the rank table from the package's encoder data, so the rank data is shared with the package while the algorithm is not"
+}

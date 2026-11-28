@@ -1,0 +1,26 @@
+{
+	"id": "py-sqlglot",
+	"family": "sqlglot",
+	"domain": "compiler-tools",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 20,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 14,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "gen", "parse", "transpile", "rewrite", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: sqlglot 30.35.0 (upstream https://github.com/tobymao/sqlglot, commit 324cdefc4abf291f997c8b241f40c0f5444896a5); pure python wheels extracted into /d/py-sqlglot/site and mounted into Pyodide with nodefs. pure python tokenizer, the optional rust extension is not installed"
+}

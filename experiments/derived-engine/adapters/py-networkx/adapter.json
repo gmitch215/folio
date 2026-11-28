@@ -1,0 +1,26 @@
+{
+	"id": "py-networkx",
+	"family": "networkx",
+	"domain": "graphs",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 14,
+			"est_mb": 400
+		},
+		"s": {
+			"est_s": 35,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "gen", "paths", "components", "centrality", "tree", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: networkx 3.7 (upstream https://github.com/networkx/networkx, commit 49ca2290b80c1389eb4d8d8e49dcba73f8fec016); pure python wheels extracted into /d/py-networkx/site and mounted into Pyodide with nodefs. "
+}

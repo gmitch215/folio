@@ -1,0 +1,14 @@
+{
+	"id": "wasi-ruby",
+	"family": "CRuby",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"module": "/d/wasi-shared/ruby-3.2.2.wasm",
+	"module_sha256": "8b4abc0da1cfca2bc6d04c9b4e89ac6cd52340e020c3bf974fb6139b8195d8ac",
+	"ship_module": false,
+	"check": "stdout equals the golden file produced by native ruby 3.2 on the same program and data",
+	"args": ["ruby", "/prog/prog.rb", "/data", "{size}"],
+	"preopens": { "/prog": "{dir}", "/data": "/d/wasi-shared", "/tmp": "/tmp" },
+	"golden": "golden/{size}.sha256",
+	"sizes": { "s": { "input_bytes": 2000000 }, "m": { "input_bytes": 6000000 } }
+}

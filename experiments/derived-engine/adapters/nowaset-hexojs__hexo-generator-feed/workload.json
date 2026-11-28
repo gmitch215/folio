@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-hexojs__hexo-generator-feed",
+	"family": "hexojs/hexo-generator-feed",
+	"domain": "other",
+	"identity": {
+		"application_family": "hexojs/hexo-generator-feed",
+		"workload": "nowaset-hexojs__hexo-generator-feed",
+		"commit": "ca28135a274a150832736041fc085de8412603c4"
+	},
+	"dir": "/d/nowaset/pkgs/hexojs__hexo-generator-feed",
+	"module_sha256": "b1fddf05196a49f0ac6ee7507a06d94483f770f19b426278490534517a187f82",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap", "--exit"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

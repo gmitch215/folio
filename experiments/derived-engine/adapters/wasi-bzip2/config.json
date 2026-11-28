@@ -1,0 +1,39 @@
+{
+	"id": "wasi-bzip2",
+	"family": "bzip2",
+	"domain": "compression",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "d5aed50614a6cb58c252ca8f7afee4ef76c04250ac0afb99ab1936a92693f0e7",
+	"ship_module": true,
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"args": ["bzip2"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["-9", "-c"],
+			"input_bytes": 4000000,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/mix-s.bin"]
+			}
+		},
+		"m": {
+			"args": ["-9", "-c"],
+			"input_bytes": 12000000,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/mix-m.bin"]
+			}
+		}
+	},
+	"stdin": "/d/wasi-src/mix-{size}.bin",
+	"stdout_to": "/tmp/scratch/stdout.bin"
+}

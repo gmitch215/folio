@@ -1,0 +1,30 @@
+{
+	"id": "llvm-viterbi",
+	"family": "viterbi",
+	"domain": "coding",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "f5f0834aa36064d90084f4368d8375ed3d33fc06c71ec87b8359be7574ff3afc",
+	"ship_module": true,
+	"source": "llvm-test-suite",
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"args": ["prog"],
+	"preopens": {
+		"/": "/d/llvm-viterbi",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["Dist_demux"],
+			"input_bytes": 1835016,
+			"golden": "golden/{size}.sha256",
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/llvm-viterbi/Dist_demux"]
+			}
+		}
+	}
+}

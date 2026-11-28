@@ -1,0 +1,22 @@
+{
+	"id": "folio-php-workload",
+	"family": "Folio",
+	"domain": "interpreters",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "9031f4136239e78a7aa841d225db900db04240a7ca2be29645091a7c884f5111",
+		"path": "php8.5-worker.mjs.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 150,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "done"],
+	"check": "output of the wasm run equals a native php 8.5.12 CLI run of workload.php, byte for byte",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Folio's continuation-php workload (experiments/continuation-php/workload.php: calls at depth three, generators, array_map with a closure, a __get class) run on the PHP 8.5.12 embed. The module sha starts 9031f413, as prepare.mjs requires. The workload is fixed, so only size s exists. Two boundaries only: the runner takes no mid-run snapshot. The glue (php8.5-worker.mjs) and lib.mjs are Folio's own files, copied unchanged."
+}

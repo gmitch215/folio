@@ -1,0 +1,27 @@
+{
+	"id": "wasmfuzz-webp",
+	"family": "libwebp",
+	"domain": "images",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "d7253b0fee6c4c13e1e3271656267aa73f0567d3f1e235f99244578ea1d95da1",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 30,
+			"est_mb": 800
+		}
+	},
+	"boundaries": ["init", "i30", "i60", "i90", "i120", "done"],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "libwebp (webmproject/libwebp fd7bb21c, the WasmFuzz pin) through a libFuzzer-style target: WebPDecodeRGBA on the input; the target emits width, height and a 64-bit fnv-1a of the RGBA pixels, or 0xfffffffe when the decoder rejects the input. Corpus: cwebp (native build of the same source) encodes generated images, lossless and lossy with random methods, then byte-mutated copies (header kept). Not the upstream dwebp fuzzer, which does not emit the pixels. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

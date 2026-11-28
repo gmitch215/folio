@@ -1,0 +1,18 @@
+{
+	"id": "worker-quickjs",
+	"family": "quickjs",
+	"domain": "runtimes",
+	"provenance": "npm",
+	"host": "worker-deploy",
+	"runner": "worker-deploy",
+	"module": {
+		"sha256": "105c3bed22d457e43e3d1c3c1c6959fda62a8fe06f0fc8a985303c3a2be72232",
+		"path": "node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm"
+	},
+	"sizes": { "s": { "est_s": 4, "est_mb": 120 } },
+	"boundaries": ["init", "load", "compute", "done"],
+	"check": "five JavaScript programs return the same strings as node evaluation of the same scripts",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "quickjs-emscripten 0.32.0 release-sync variant, loaded through the workerd export condition with the precompiled module; the module ships as module.wasm; size s only"
+}

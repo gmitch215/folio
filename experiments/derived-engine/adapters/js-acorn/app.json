@@ -1,0 +1,8 @@
+{
+	"id": "js-acorn",
+	"family": "acorn",
+	"domain": "compiler-tools",
+	"package": "acorn 8.19.0",
+	"lib": "dist/acorn.js",
+	"notes": "application: acorn 8.19.0 (upstream git+https://github.com/acornjs/acorn.git, commit 0e0ece7cc7202624d4aca531be4b515b0114b5d0) from the npm tarball file dist/acorn.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

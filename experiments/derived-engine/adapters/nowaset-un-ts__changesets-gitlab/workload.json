@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-un-ts__changesets-gitlab",
+	"family": "un-ts/changesets-gitlab",
+	"domain": "other",
+	"identity": {
+		"application_family": "un-ts/changesets-gitlab",
+		"workload": "nowaset-un-ts__changesets-gitlab",
+		"commit": "54e3175ad30a3819b9e9610d72cfe0ea1e68760b"
+	},
+	"dir": "/d/nowaset/pkgs/un-ts__changesets-gitlab",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

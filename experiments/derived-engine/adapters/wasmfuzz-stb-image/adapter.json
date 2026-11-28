@@ -1,0 +1,67 @@
+{
+	"id": "wasmfuzz-stb-image",
+	"family": "stb_image",
+	"domain": "graphics",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "f517997994fd380c69917d29d702c5bc6c81bfd63fe4d47ede5a4f09131a4bf4",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 133
+		},
+		"m": {
+			"est_s": 72,
+			"est_mb": 141
+		}
+	},
+	"boundaries": [
+		"init",
+		"i30",
+		"i60",
+		"i90",
+		"i120",
+		"i150",
+		"i180",
+		"i210",
+		"i240",
+		"i270",
+		"i300",
+		"i330",
+		"i360",
+		"i390",
+		"i420",
+		"i450",
+		"i480",
+		"i510",
+		"i540",
+		"i570",
+		"i600",
+		"i630",
+		"i660",
+		"i690",
+		"i720",
+		"i750",
+		"i780",
+		"i810",
+		"i840",
+		"i870",
+		"i900",
+		"i930",
+		"i960",
+		"i990",
+		"i1020",
+		"i1050",
+		"i1080",
+		"i1110",
+		"done"
+	],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "stb_image (nothings/stb 6b5799ba), default 8-bit load with the file channel count; the target emits width, height, channels and a 64-bit fnv-1a of the pixels, or the stbi failure reason. Corpus: generated PNG (all colour types with all five filters, paletted), BMP 24-bit, TGA raw and RLE, PPM P6 and P3 images, plus byte-mutated copies (header bytes kept). JPEG and float paths are not in the corpus. Based on tests/local_fuzz/image.c from the same stb commit, without its allocation and IO fault injection. Inputs per size: {'s': 187, 'm': 1125}. Boundaries: init, one every 30 inputs, done."
+}

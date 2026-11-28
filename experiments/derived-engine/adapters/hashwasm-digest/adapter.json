@@ -1,0 +1,30 @@
+{
+	"id": "hashwasm-digest",
+	"family": "hash-wasm",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "7ad88dae37c322722a047435058ffc5e4f3315762c7114dfa740e5db6b474c87",
+		"path": "modules/sha256.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 150
+		},
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"l": {
+			"est_s": 30,
+			"est_mb": 800
+		}
+	},
+	"boundaries": ["init", "load", "stream", "chain", "done"],
+	"check": "streamed sha256 of seeded data, a sha256 hash chain and hmac-sha256 equal python3 hashlib results",
+	"expected_q": 2,
+	"profile": true,
+	"notes": "sha256 module extracted from the base64 embedded in hash-wasm 4.13.0 dist/index.umd.js; the module keeps a two-page memory, so the run stays below the 16-page Q4 bar and ships as a correct Q2 control"
+}

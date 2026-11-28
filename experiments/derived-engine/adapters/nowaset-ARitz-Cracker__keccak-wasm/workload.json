@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-ARitz-Cracker__keccak-wasm",
+	"family": "ARitz-Cracker/keccak-wasm",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "ARitz-Cracker/keccak-wasm",
+		"workload": "nowaset-ARitz-Cracker__keccak-wasm",
+		"commit": "1b2e146a378480125879ee7bea449dccfaa69d4f"
+	},
+	"dir": "/d/nowaset/pkgs/ARitz-Cracker__keccak-wasm",
+	"module_sha256": "1ae6d8be503e5b8c3f509f0d1d37e4ed8711dddbf4cafed69901373a22a1b423",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

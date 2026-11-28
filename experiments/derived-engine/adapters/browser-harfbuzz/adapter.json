@@ -1,0 +1,20 @@
+{
+	"id": "browser-harfbuzz",
+	"family": "harfbuzz",
+	"domain": "documents",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "browser-harfbuzz",
+	"module": {
+		"sha256": "6eeed8e1bc9ad7773038e48ff8f9e07e0ad228572c594b45e5357e9c2f7a0b2e",
+		"path": "dist/harfbuzz.wasm"
+	},
+	"sizes": { "s": { "est_s": 10, "est_mb": 150 }, "m": { "est_s": 30, "est_mb": 300 } },
+	"boundaries": ["init", "font", "l0050", "l0100", "l0150", "l0200"],
+	"check": "no line shapes to the .notdef glyph and no line has more glyphs than input codepoints; the output lists every line glyph ids and advances",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "harfbuzzjs 1.6.4 (MIT; HarfBuzz wasm build) shaping seeded lines of English words with DejaVu Sans 2.37.3 (free licence, from dejavu-fonts-ttf); golden is the first run, reproduced on a second run (self-consistency, not an independent oracle)"
+}

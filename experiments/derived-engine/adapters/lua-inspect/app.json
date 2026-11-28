@@ -1,0 +1,7 @@
+{
+	"id": "lua-inspect",
+	"family": "inspect.lua",
+	"domain": "dev-tools",
+	"package": "inspect.lua",
+	"notes": "application: inspect.lua (upstream https://github.com/kikito/inspect.lua, commit a8ca3120dfec48801036eaeff9335ab7a096dd24, v3.1.3-12-ga8ca312) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

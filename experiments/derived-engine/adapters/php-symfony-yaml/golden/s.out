@@ -1,0 +1,6 @@
+dump 740837 09cc4952ce8982e8
+parse 2d44bde929aa2a1f
+roundtrip equal
+{ id: 0, name: 'forest lambda', price: 487.75, tags: [gamma, harbor, garden], owner: { first: Signal, last: Zeta, age: 43 }, active: true }
+flow 6858e9083377b114
+{"defaults":{"retries":3,"tags":["a","b","c"]},"prod":{"retries":3,"tags":["a","b","c"],"host":"example.org","multi":"line one\nline two\n"}}

@@ -1,0 +1,26 @@
+{
+	"id": "py-parso",
+	"family": "parso",
+	"domain": "compiler-tools",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 15,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "parse", "walk", "errors", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: parso 0.8.7 (upstream https://github.com/davidhalter/parso, commit bfe30584415cde2e5a686512c2b109e1d06da3b6); pure python wheels extracted into /d/py-parso/site and mounted into Pyodide with nodefs. "
+}

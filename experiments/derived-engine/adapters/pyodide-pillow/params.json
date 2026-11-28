@@ -1,0 +1,5 @@
+{
+	"s": { "dim": 256, "input_bytes": 200000 },
+	"m": { "dim": 768, "input_bytes": 1800000 },
+	"l": { "dim": 1536, "input_bytes": 7100000 }
+}

@@ -1,0 +1,11 @@
+rows 30000
+groupBy 10 c0930732
+orderBy 24858 2559 121db473
+partition 15139 14861
+uniq 22 15139 1504514505 23973
+chunk 4286 2 alpha meadow
+chain 945225
+objects 8000 2d8c1a73
+paths {"a":{"b":[,,{"c":1}]}} true 2 {"x":"a","y":"b"}
+strings 8000 3bef417a
+template 212132 9edf3118

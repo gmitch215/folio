@@ -1,0 +1,7 @@
+{
+	"id": "lua-penlight",
+	"family": "Penlight",
+	"domain": "text-processing",
+	"package": "penlight",
+	"notes": "application: penlight (upstream https://github.com/lunarmodules/Penlight, commit 44007e5420adfd421f01c1172172902ae0f074bb, 1.15.0-29-g44007e5) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

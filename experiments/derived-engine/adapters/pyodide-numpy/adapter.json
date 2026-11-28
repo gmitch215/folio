@@ -1,0 +1,30 @@
+{
+	"id": "pyodide-numpy",
+	"family": "numpy",
+	"domain": "scientific",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 8,
+			"est_mb": 450
+		},
+		"m": {
+			"est_s": 10,
+			"est_mb": 500
+		},
+		"l": {
+			"est_s": 14,
+			"est_mb": 600
+		}
+	},
+	"boundaries": ["init", "load", "gen", "matmul", "fft", "solve", "hist"],
+	"check": "matrix product sums, rfft convolution digest, linear solve and histogram digest equal the exact integer results computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "interpreter family: pyodide.asm.wasm 314.0.8 (CPython 3.14.2); numpy 2.4.6 wheel from /d/pyodide; the module is the shared Pyodide interpreter, the family is the workload (numpy)"
+}

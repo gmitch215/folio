@@ -1,0 +1,23 @@
+{
+	"id": "llvm-aha",
+	"family": "aha",
+	"domain": "text-processing",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "llvm-test-suite",
+	"module": {
+		"sha256": "7caeaf4bb50a508e563fbca9c45d84538ef806c7a66eb16c4f2a1cc5199fc6fd",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["done"],
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"expected_q": 1,
+	"profile": false,
+	"notes": "LLVM test-suite Applications/aha (aha.reference_output), run as in the suite CMake (args (none), stdin aha.c). Golden: native gcc output, equal to the suite reference."
+}

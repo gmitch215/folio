@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-webpack__loader-utils",
+	"family": "webpack/loader-utils",
+	"domain": "image",
+	"identity": {
+		"application_family": "webpack/loader-utils",
+		"workload": "nowaset-webpack__loader-utils",
+		"commit": "50890cd3b8592a6785306b17b82b5f31449561ef"
+	},
+	"dir": "/d/nowaset/pkgs/webpack__loader-utils",
+	"module_sha256": "cebd757256106fc5eb4a74d9ca66783c549fe77a058ce7cfb7d2c5aa57478915",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

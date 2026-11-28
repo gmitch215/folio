@@ -1,0 +1,27 @@
+{
+	"id": "wasmfuzz-xml",
+	"family": "libxml2",
+	"domain": "xml",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "914e789bcf2d43c5283e4fbc7dfac456444e13e8e795b427f70bb565c47cd087",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 30,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "i30", "i60", "i90", "i120", "done"],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "libxml2 (GNOME/libxml2 v2.15.4, threads, zlib, lzma, iconv and ICU off) through a libFuzzer-style target: xmlReadMemory with no network, then xmlDocDumpFormatMemory; the target emits the parse flag, the output length and a 64-bit fnv-1a of the formatted document, or 0xfffffffe when the parse fails. Corpus: the .xml files of the libxml2 test directory at the same commit (sorted by path), padded with generated documents that use namespaces, entities, CDATA, comments and nested elements; byte-mutated copies are not used. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

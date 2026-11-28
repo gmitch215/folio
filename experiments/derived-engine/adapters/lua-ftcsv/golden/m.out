@@ -1,0 +1,8 @@
+csv 2371923 bb384805
+parse 32000 id|name|price|tags|first|last|age|active b4fce573
+sum 1603346289
+encode 997698 51577c46
+again 32000 {id="0",name="window beta",price="33816"} {id="31999",name="copper gamma",price="92997"}
+rename nil omega forest 32000
+noheaders {1={1="a",2="b",3="c"},2={1="1",2="2",3="3"},3={1="4",2="5",3="6"}}
+tab {1={a="1",b="2"}}

@@ -1,0 +1,6 @@
+text 906332 c6e23685
+encode 29451 73d34824 118060 fcd89ed5 [[1,2,[3,[4,[5]]]],"x",true,false]
+decode 5000 c8972b6e
+sum 128513670 true
+roundtrip true
+sax {a=5001,b=5000,k=60000,n=20000,o=10000,s=32525,z=5000} 3

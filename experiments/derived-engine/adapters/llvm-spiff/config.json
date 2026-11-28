@@ -1,0 +1,30 @@
+{
+	"id": "llvm-spiff",
+	"family": "spiff",
+	"domain": "text-processing",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "74fe58959a31d752a30eef47937fead7d8343f01f6fa680e7c501680546a9802",
+	"ship_module": true,
+	"source": "llvm-test-suite",
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"args": ["prog"],
+	"preopens": {
+		"/": "/d/llvm-spiff",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["Sample.3", "Sample.4"],
+			"input_bytes": 4182,
+			"golden": "golden/{size}.sha256",
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/llvm-spiff/Sample.3", "/d/llvm-spiff/Sample.4"]
+			}
+		}
+	}
+}

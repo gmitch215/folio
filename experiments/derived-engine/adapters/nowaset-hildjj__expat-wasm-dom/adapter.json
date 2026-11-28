@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-hildjj__expat-wasm-dom",
+	"family": "hildjj/expat-wasm-dom",
+	"domain": "compiler-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "14a69b035db85e2337662dabb98a2d86e24970736e2cd711337f7898841c0cdd",
+		"path": "node_modules/expat-wasm/lib/expat.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit c2387656f448e31806d73330af063f87f705f5c1; test command npm run test -- --tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

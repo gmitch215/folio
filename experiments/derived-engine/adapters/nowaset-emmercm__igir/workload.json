@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-emmercm__igir",
+	"family": "emmercm/igir",
+	"domain": "audio-video",
+	"identity": {
+		"application_family": "emmercm/igir",
+		"workload": "nowaset-emmercm__igir",
+		"commit": "a7214942252b99fd488280306cdbcdc8b0578c04"
+	},
+	"dir": "/d/nowaset/pkgs/emmercm__igir",
+	"module_sha256": "c7d79f869196e3c79c053ba74a8f629116de8293a94f60cc851bbcd7977d0c2b",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

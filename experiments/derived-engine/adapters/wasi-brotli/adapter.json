@@ -1,0 +1,26 @@
+{
+	"id": "wasi-brotli",
+	"family": "brotli",
+	"domain": "compression",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "a1d19a8ad7237831067624a4c8f9bc05ff200c251d1c4f9f68db1e9a95437fa6",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 7,
+			"est_mb": 195
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 238
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "brotli 1.2.1 CLI quality 9. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

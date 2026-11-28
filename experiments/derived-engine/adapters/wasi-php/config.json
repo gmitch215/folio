@@ -1,0 +1,24 @@
+{
+	"id": "wasi-php",
+	"family": "PHP",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"module": "/d/wasi-shared/php-cgi-8.2.6.wasm",
+	"module_sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+	"ship_module": false,
+	"check": "stdout equals the golden file produced by native php on the same program and data",
+	"args": [
+		"php-cgi",
+		"-q",
+		"-d",
+		"memory_limit=1G",
+		"-f",
+		"/prog/prog.php",
+		"--",
+		"/data",
+		"{size}"
+	],
+	"preopens": { "/prog": "{dir}", "/data": "/d/wasi-shared", "/tmp": "/tmp" },
+	"golden": "golden/{size}.sha256",
+	"sizes": { "s": { "input_bytes": 2000000 }, "m": { "input_bytes": 4000000 } }
+}

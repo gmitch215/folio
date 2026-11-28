@@ -1,0 +1,6 @@
+{
+	"sizes": {
+		"s": { "functions": 400, "probes": 4 },
+		"m": { "functions": 4000, "probes": 4 }
+	}
+}

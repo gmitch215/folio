@@ -1,0 +1,18 @@
+{
+	"id": "worker-sqljs",
+	"family": "sql.js",
+	"domain": "databases",
+	"provenance": "npm",
+	"host": "worker-deploy",
+	"runner": "worker-deploy",
+	"module": {
+		"sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765",
+		"path": "pkg/dist/sql-wasm-browser.wasm"
+	},
+	"sizes": { "s": { "est_s": 4, "est_mb": 150 } },
+	"boundaries": ["init", "load", "index", "query", "mutate", "done"],
+	"check": "sha256 of seven aggregate, join and text queries plus post-mutation totals equals the golden computed with python3 sqlite3",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "sql-wasm-browser build of the sqljs-queries workload, run inside a deployed Worker; the Worker generates the same seeded data in-process and streams each boundary image in the response body; size s only"
+}

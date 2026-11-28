@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-hexojs__hexo-migrator-rss",
+	"family": "hexojs/hexo-migrator-rss",
+	"domain": "other",
+	"identity": {
+		"application_family": "hexojs/hexo-migrator-rss",
+		"workload": "nowaset-hexojs__hexo-migrator-rss",
+		"commit": "a2352b57808b2f2687a5b5b3bd2d44a01c1e5244"
+	},
+	"dir": "/d/nowaset/pkgs/hexojs__hexo-migrator-rss",
+	"module_sha256": "a213b49905f0fc26138071636f8b448b3273badb4c2e4b0e2b56becef29706da",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

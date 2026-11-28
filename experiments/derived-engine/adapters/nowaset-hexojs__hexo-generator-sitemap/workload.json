@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-hexojs__hexo-generator-sitemap",
+	"family": "hexojs/hexo-generator-sitemap",
+	"domain": "other",
+	"identity": {
+		"application_family": "hexojs/hexo-generator-sitemap",
+		"workload": "nowaset-hexojs__hexo-generator-sitemap",
+		"commit": "3ac80ce7a3c2506e99b7bf69010ac00b363e6222"
+	},
+	"dir": "/d/nowaset/pkgs/hexojs__hexo-generator-sitemap",
+	"module_sha256": "b1fddf05196a49f0ac6ee7507a06d94483f770f19b426278490534517a187f82",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap", "--exit"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

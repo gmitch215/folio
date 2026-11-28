@@ -1,0 +1,27 @@
+{
+	"id": "wasmfuzz-flac",
+	"family": "FLAC",
+	"domain": "audio",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "3b04be0afc8e5bb793b93502bc2cd01a5e5ff79f9f6240491bd7e39b6da0ab9b",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 20,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "i30", "i60", "i90", "done"],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "libFLAC (xiph/flac 59fa3402, the WasmFuzz pin, no Ogg) through a libFuzzer-style target: a stream decoder over the input bytes with read, seek, tell, length and eof callbacks (no file IO), MD5 checking on; the target emits the process result, decoder state, sample count, channels, bits per sample, sample rate and a 64-bit fnv-1a of the decoded samples as int32 little-endian. Corpus: the flac CLI (native build of the same source) encodes generated PCM at 8 to 96 kHz, 1 to 6 channels, 8, 16 and 24 bits, random levels; plus byte-mutated copies. Decoding stops after 2^21 samples. Inputs per size: {'s': 117, 'm': 703}. Boundaries: init, one every 30 inputs, done."
+}

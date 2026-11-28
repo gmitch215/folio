@@ -1,0 +1,26 @@
+{
+	"id": "highs-lp",
+	"family": "highs",
+	"domain": "scientific",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "69a85477acde13876c8fe83357959724e795abdfd144af0531f920d41b5f813e",
+		"path": "pkg/build/highs.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 110
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 110
+		}
+	},
+	"boundaries": ["init", "generate", "solve_a", "solve_b", "done"],
+	"check": "optimal assignment LP objectives equal the golden minimum assignment cost from python3 (Hungarian, DP cross-check)",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "highs 1.16.0 emscripten build (build/highs.js loads build/highs.wasm); each instance is an n by n assignment LP in CPLEX LP format, which is totally unimodular so the LP optimum is the integer assignment cost; costs from lib/js/gen.ts lcg(500+k)"
+}

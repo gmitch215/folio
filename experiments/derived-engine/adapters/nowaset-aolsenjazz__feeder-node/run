@@ -1,0 +1,4 @@
+#!/bin/sh
+d=$(cd "$(dirname "$0")" && pwd)
+export FOLIO_ADAPTER_DIR="$d"
+exec node /a/lib/js/nowaset-run.ts "$@"

@@ -1,0 +1,26 @@
+{
+	"id": "php-jmespath",
+	"family": "jmespath.php",
+	"domain": "data-formats",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 14,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 29,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "search", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned mtdowling/jmespath.php",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: mtdowling/jmespath.php 2.10.0 (upstream https://github.com/jmespath/jmespath.php, commit 3fec5e616a35a06a65bc3c0b97aa6f384c218814) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-jmespath. "
+}

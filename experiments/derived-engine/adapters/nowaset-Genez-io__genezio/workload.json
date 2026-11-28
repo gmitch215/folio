@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-Genez-io__genezio",
+	"family": "Genez-io/genezio",
+	"domain": "other",
+	"identity": {
+		"application_family": "Genez-io/genezio",
+		"workload": "nowaset-Genez-io__genezio",
+		"commit": "1e68f69257a53d9b1c1f8c8a44748c48aedfbec6"
+	},
+	"dir": "/d/nowaset/pkgs/Genez-io__genezio",
+	"module_sha256": "17431c6957b8ce937e1d91100b2c084f4a7185b509e6dcb66cac6fdc04cd51d3",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

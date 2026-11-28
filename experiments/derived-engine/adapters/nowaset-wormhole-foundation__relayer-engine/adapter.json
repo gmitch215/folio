@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-wormhole-foundation__relayer-engine",
+	"family": "wormhole-foundation/relayer-engine",
+	"domain": "database",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "6df4bab3269445bfdb2a76bfc3402e2430323e923d773489b1d89b0417967c15",
+		"path": "node_modules/libsodium/dist/modules/libsodium.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 945b94a9d5fa4cd569e1875bdbf2a0d04e2251e7; test command npm run test -- --json --outputFile=/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

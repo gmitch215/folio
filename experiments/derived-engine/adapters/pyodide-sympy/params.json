@@ -1,0 +1,5 @@
+{
+	"s": { "k": 20, "nf": 24, "hil": 7, "ncoef": 12, "m": 5, "input_bytes": 2000 },
+	"m": { "k": 60, "nf": 60, "hil": 11, "ncoef": 40, "m": 8, "input_bytes": 6000 },
+	"l": { "k": 110, "nf": 120, "hil": 14, "ncoef": 90, "m": 11, "input_bytes": 12000 }
+}

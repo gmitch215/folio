@@ -1,0 +1,24 @@
+{
+	"id": "wasi-quickjs",
+	"family": "QuickJS",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"module": "/d/wasi-shared/qjs.wasm",
+	"module_sha256": "112609c7a1f9e9c847df7f103171057f1a6054e8fc20a06d203d13132e60281f",
+	"ship_module": false,
+	"check": "stdout equals the golden file produced by node on the same program and data",
+	"args": [
+		"qjs",
+		"--std",
+		"--memory-limit",
+		"4000000",
+		"--stack-size",
+		"4096",
+		"/prog/prog.js",
+		"/data",
+		"{size}"
+	],
+	"preopens": { "/prog": "{dir}", "/data": "/d/wasi-shared", "/tmp": "/tmp" },
+	"golden": "golden/{size}.sha256",
+	"sizes": { "s": { "input_bytes": 2000000 }, "m": { "input_bytes": 6000000 } }
+}

@@ -1,0 +1,26 @@
+{
+	"id": "py-mako",
+	"family": "mako",
+	"domain": "templating",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 38,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "render", "compile", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: Mako 1.4.3 (upstream https://github.com/sqlalchemy/mako, commit 6b833ae06fc8866b89ea7939e5d36dd71699cf05); pure python wheels extracted into /d/py-mako/site and mounted into Pyodide with nodefs. markupsafe falls back to its pure python escape function because the extension module cannot load"
+}

@@ -1,0 +1,26 @@
+{
+	"id": "js-decimal",
+	"family": "decimal.js",
+	"domain": "math",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "105c3bed22d457e43e3d1c3c1c6959fda62a8fe06f0fc8a985303c3a2be72232",
+		"path": "node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 112,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 17,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "arith", "transcendental", "convert", "done"],
+	"check": "output text (hashes, counts and sums of every parsed, rendered or serialized result) equals the golden computed by node (v8) evaluating the same script with the same pinned package",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: decimal.js 10.6.0 (upstream https://github.com/MikeMcl/decimal.js.git, commit f1ee2f404d6bf96d59c04db80c1f404742afa3fa) from the npm tarball file decimal.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

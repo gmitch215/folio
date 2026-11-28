@@ -1,0 +1,30 @@
+{
+	"id": "oniguruma-regex",
+	"family": "oniguruma",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "76ebc1f0d87b2e7449a45ff3cd1a1546a9f05f54bdac44ee03e8a2b8348897be",
+		"path": "pkg/release/onig.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 4,
+			"est_mb": 150
+		},
+		"m": {
+			"est_s": 15,
+			"est_mb": 300
+		},
+		"l": {
+			"est_s": 60,
+			"est_mb": 600
+		}
+	},
+	"boundaries": ["init", "load", "scan", "done"],
+	"check": "match counts of four oniguruma patterns equal python3 re counts on the same generated text",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "vscode-oniguruma 2.0.1 onig.wasm, not in the corpus so the run ships module.wasm"
+}

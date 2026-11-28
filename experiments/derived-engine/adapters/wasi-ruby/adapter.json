@@ -1,0 +1,17 @@
+{
+	"id": "wasi-ruby",
+	"family": "CRuby",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "8b4abc0da1cfca2bc6d04c9b4e89ac6cd52340e020c3bf974fb6139b8195d8ac",
+		"path": "/d/wasi-shared/ruby-3.2.2.wasm"
+	},
+	"sizes": { "s": { "est_s": 20, "est_mb": 500 }, "m": { "est_s": 45, "est_mb": 650 } },
+	"boundaries": ["init", "json", "regex", "graph", "big", "done"],
+	"check": "stdout equals the golden file produced by native ruby 3.2 on the same program and data",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "vmware-labs ruby 3.2.2 (20230714-11be424, stdlib embedded) under node:wasi, boundaries are flushed stdout marker lines snapshotted on fd_write. Program set: json generate/parse/pretty round trip, regex scan/gsub and StringScanner over a 2 or 6 MB corpus, hash and set based dijkstra with a hand written binary heap, bignum fibonacci and factorial, Marshal round trip with group_by. The build traps on break out of a loop do block inside a lambda (reproduces under wasmtime), so the program uses while true. Marshal blob size is not printed because fixnum width differs between wasm32 and x86-64. Golden from native ruby 3.2.3 on paisley-park."
+}

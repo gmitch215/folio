@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-webpack__loader-utils",
+	"family": "webpack/loader-utils",
+	"domain": "image",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "cebd757256106fc5eb4a74d9ca66783c549fe77a058ce7cfb7d2c5aa57478915",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 50890cd3b8592a6785306b17b82b5f31449561ef; test command npm run test -- --json --outputFile=/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

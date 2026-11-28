@@ -1,0 +1,26 @@
+{
+	"id": "py-pypdf",
+	"family": "pypdf",
+	"domain": "documents",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 32,
+			"est_mb": 400
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "gen", "read", "merge", "rewrite", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: pypdf 7.2.0 (upstream https://github.com/py-pdf/pypdf, commit 1aa10eccead290884dde46849bead23ed0fdee2a); pure python wheels extracted into /d/py-pypdf/site and mounted into Pyodide with nodefs. "
+}

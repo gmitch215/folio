@@ -1,0 +1,8 @@
+{
+	"id": "js-papaparse",
+	"family": "papaparse",
+	"domain": "data-formats",
+	"package": "papaparse 5.7.1",
+	"lib": "papaparse.js",
+	"notes": "application: papaparse 5.7.1 (upstream git+https://github.com/mholt/PapaParse.git, commit ce8723fa19e5f80f0169d83d68c5e134deb9d9fa) from the npm tarball file papaparse.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-ChainSafe__persistent-merkle-tree",
+	"family": "ChainSafe/persistent-merkle-tree",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "9a299960f8019ab8f4cb92d4a5343315634694e8df37fe1b4122139226377006",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 780fc2d961f483132e6fdde8ff3a15d72dc6ebfc; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

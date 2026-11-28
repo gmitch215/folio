@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-welldone-software__why-did-you-render",
+	"family": "welldone-software/why-did-you-render",
+	"domain": "image",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "be2dc7da3885e55013c8da58d7ba356705d932459db94ada37d5de2fa8733cfe",
+		"path": "node_modules/source-map-fast/lib/mappings.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit fea014f823466db12dfe3b6606cd354fd051087a; test command npm run test -- --json --outputFile=/tmp/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

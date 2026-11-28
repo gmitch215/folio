@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-echamudi__require-wat",
+	"family": "echamudi/require-wat",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "echamudi/require-wat",
+		"workload": "nowaset-echamudi__require-wat",
+		"commit": "133cd851d765ee688053fc11913c097daedac707"
+	},
+	"dir": "/d/nowaset/pkgs/echamudi__require-wat",
+	"module_sha256": "328032afd45edd902ccc10b54f8b90bf6d6e02391c9316b07bc724a4b9416450",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

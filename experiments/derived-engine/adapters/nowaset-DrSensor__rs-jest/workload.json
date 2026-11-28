@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-DrSensor__rs-jest",
+	"family": "DrSensor/rs-jest",
+	"domain": "database",
+	"identity": {
+		"application_family": "DrSensor/rs-jest",
+		"workload": "nowaset-DrSensor__rs-jest",
+		"commit": "28d24720a37124e955014c536ebe7f5308ce08b8"
+	},
+	"dir": "/d/nowaset/pkgs/DrSensor__rs-jest",
+	"module_sha256": "5794cffe4f3b22014bd9622e7f18ab773504d79f68037c692d0cfa04712f91ce",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

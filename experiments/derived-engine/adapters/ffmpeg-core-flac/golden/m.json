@@ -1,0 +1,4 @@
+{
+	"result": "roundtrip 5ce9385e854e00794fd91e9736eedb4348693d662645f61e348b2a8920f4f499 flac fLaC exit 0 0\nroundtrip 5ce9385e854e00794fd91e9736eedb4348693d662645f61e348b2a8920f4f499 flac fLaC exit 0 0\nroundtrip 5ce9385e854e00794fd91e9736eedb4348693d662645f61e348b2a8920f4f499 flac fLaC exit 0 0\n",
+	"source": "python3 hashlib sha256 of the generated input pcm (132300 samples), 3 iteration(s)"
+}

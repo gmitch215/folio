@@ -1,0 +1,30 @@
+{
+	"id": "esbuild-wasm-bundle",
+	"family": "esbuild",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "b1831a5c0f6cf688034fb94d0419812f165ea316a3380d3fc00a151e562d2eaf",
+		"path": "pkg/esbuild.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 300
+		},
+		"m": {
+			"est_s": 15,
+			"est_mb": 500
+		},
+		"l": {
+			"est_s": 60,
+			"est_mb": 900
+		}
+	},
+	"boundaries": ["init", "load", "bundle", "transform", "done"],
+	"check": "a bundled chain of generated modules and a transformed TypeScript program evaluate to the values computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "esbuild-wasm 0.28.2 esbuild.wasm (Go runtime) run from the browser build with worker:false so the wasm runs on the main thread; the node build runs it in a worker thread"
+}

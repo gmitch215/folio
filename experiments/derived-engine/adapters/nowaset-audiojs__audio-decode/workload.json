@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-audiojs__audio-decode",
+	"family": "audiojs/audio-decode",
+	"domain": "audio-video",
+	"identity": {
+		"application_family": "audiojs/audio-decode",
+		"workload": "nowaset-audiojs__audio-decode",
+		"commit": "87618eab4c059afea0bafc2c1a355b25c07a8fab"
+	},
+	"dir": "/d/nowaset/pkgs/audiojs__audio-decode",
+	"module_sha256": "24d45be965641a6fa08a9ef5c5a70b13d0a72647290abd04688ecfd6ecafe572",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

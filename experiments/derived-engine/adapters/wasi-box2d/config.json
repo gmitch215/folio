@@ -1,0 +1,28 @@
+{
+	"id": "wasi-box2d",
+	"family": "Box2D",
+	"domain": "physics",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "5b0e3c94230cf87fb7374e02f5c232e62a2a2d893d1278531a894416d21a1206",
+	"ship_module": true,
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"args": ["b2sample"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["40", "240"],
+			"input_bytes": null
+		},
+		"m": {
+			"args": ["70", "360"],
+			"input_bytes": null
+		}
+	},
+	"boundary_names": ["init", "p25", "p50", "p75"]
+}

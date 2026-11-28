@@ -1,0 +1,8 @@
+{
+	"id": "py-lark",
+	"family": "lark",
+	"domain": "compiler-tools",
+	"package": "lark 1.3.1",
+	"imports": ["lark"],
+	"notes": "application: lark 1.3.1 (upstream https://github.com/lark-parser/lark, commit f79772cd4c6d2076b5dc01f399dbb816cc484f77); pure python wheels extracted into /d/py-lark/site and mounted into Pyodide with nodefs. "
+}

@@ -1,0 +1,39 @@
+{
+	"id": "drupflare-site",
+	"family": "drupflare",
+	"domain": "cms",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "4866c90126b14e711c3df3ff543b7df679060b438b5fe0b1f01257119d3c14d1",
+		"path": "web/runtime/php8.3-worker.mjs.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 25,
+			"est_mb": 1500
+		},
+		"m": {
+			"est_s": 25,
+			"est_mb": 800
+		},
+		"l": {
+			"est_s": 40,
+			"est_mb": 900
+		}
+	},
+	"boundaries": [
+		"boot",
+		"anon-render",
+		"auth-render",
+		"admin-op",
+		"cache-clear",
+		"content-write",
+		"browse",
+		"long-form"
+	],
+	"check": "per-step status, redirect and normalised body sha256 of every request equal the native php -S transcript (php 8.5.12, same staged tree, pinned REQUEST_TIME); s is 14 requests, m 50 and l 104",
+	"expected_q": 4,
+	"profile": "all",
+	"notes": "Drupal on Drupflare's production php8.3-worker glue (8.3.11) through the cfw_do_sqlite driver with lanes 0. Native reference is php 8.5.12 because php8.3 on paisley-park lacks dom, pdo_sqlite, xml and mbstring. Wasm DB uses builtin NOCASE where native uses NOCASE_UTF8; these requests do not exercise non-ASCII folding. Sizes m and l run the s flow and then browse the seeded nodes (1500 and 4000 articles in db/site-m.sqlite and db/site-l.sqlite) and save one 0.5 or 1 MB article; heap 275 and 476 MiB at the last boundary against 133 for s, driven by the request count. est_s for s covers the instrumented profile run (about 40 s)."
+}

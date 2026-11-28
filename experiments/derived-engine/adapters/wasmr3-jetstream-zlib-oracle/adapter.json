@@ -1,0 +1,20 @@
+{
+	"id": "wasmr3-jetstream-zlib-oracle",
+	"family": "wasmr3:jetstream-zlib",
+	"domain": "compression",
+	"provenance": "benchmark",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "jetstream-zlib",
+	"module": {
+		"sha256": "de33feb3bf734853dc6119654671827c3302c1873ce0c06b28eb9b1be5d8f2d9",
+		"path": "build/zlib.wasm"
+	},
+	"sizes": { "s": { "est_s": 5, "est_mb": 60 } },
+	"boundaries": ["init", "done"],
+	"check": "final guest memory of the original zlib.wasm after the benchmark run (golden source for wasmr3-jetstream-zlib)",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "oracle for wasmr3-jetstream-zlib: the original zlib.wasm in Chromium with in-page capture; one iteration; the done memory is the golden for the replay final memory"
+}

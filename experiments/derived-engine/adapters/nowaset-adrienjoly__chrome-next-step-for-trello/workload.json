@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-adrienjoly__chrome-next-step-for-trello",
+	"family": "adrienjoly/chrome-next-step-for-trello",
+	"domain": "other",
+	"identity": {
+		"application_family": "adrienjoly/chrome-next-step-for-trello",
+		"workload": "nowaset-adrienjoly__chrome-next-step-for-trello",
+		"commit": "50a8221b87fadb870939bf3171ede5050f74865f"
+	},
+	"dir": "/d/nowaset/pkgs/adrienjoly__chrome-next-step-for-trello",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

@@ -1,0 +1,24 @@
+{
+	"adapter": "nowaset-itibbers__crypto-js-wasm",
+	"family": "itibbers/crypto-js-wasm",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "itibbers/crypto-js-wasm",
+		"workload": "nowaset-itibbers__crypto-js-wasm",
+		"commit": "02ee0027261139f979aab8933eae7d67d6a51ccd"
+	},
+	"dir": "/d/nowaset/pkgs/itibbers__crypto-js-wasm",
+	"module_sha256": "058ca2a32bc19feca07f7fbab12ec3e2fa46591450331238318c39894e26ee48",
+	"cmd": [
+		"npm",
+		"run",
+		"test",
+		"--",
+		"--json",
+		"--outputFile=/work/jest.json",
+		"--forceExit",
+		"--runInBand"
+	],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

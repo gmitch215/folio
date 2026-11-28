@@ -1,0 +1,8 @@
+{
+	"id": "py-networkx",
+	"family": "networkx",
+	"domain": "graphs",
+	"package": "networkx 3.7",
+	"imports": ["networkx"],
+	"notes": "application: networkx 3.7 (upstream https://github.com/networkx/networkx, commit 49ca2290b80c1389eb4d8d8e49dcba73f8fec016); pure python wheels extracted into /d/py-networkx/site and mounted into Pyodide with nodefs. "
+}

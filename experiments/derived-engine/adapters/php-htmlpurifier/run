@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/wasi-php/harness.ts /a/php-htmlpurifier/config.json "$@"

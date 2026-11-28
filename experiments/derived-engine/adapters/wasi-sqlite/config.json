@@ -1,0 +1,38 @@
+{
+	"id": "wasi-sqlite",
+	"family": "SQLite",
+	"domain": "databases",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "0a7bb46b926b10126967726396f71352eedccd5f7e7baa081ed1745a2994c22d",
+	"ship_module": true,
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"args": ["sqlite3"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": [],
+			"input_bytes": 3436557,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/load-s.sql"]
+			}
+		},
+		"m": {
+			"args": [],
+			"input_bytes": 11576620,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/load-m.sql"]
+			}
+		}
+	},
+	"stdin": "/d/wasi-src/load-{size}.sql"
+}

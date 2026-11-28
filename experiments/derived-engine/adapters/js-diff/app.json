@@ -1,0 +1,8 @@
+{
+	"id": "js-diff",
+	"family": "jsdiff",
+	"domain": "text-processing",
+	"package": "diff 9.0.0",
+	"lib": "dist/diff.js",
+	"notes": "application: diff 9.0.0 (upstream https://github.com/kpdecker/jsdiff.git, commit db0b12ace208da7fd741cf96d97f009347a9eaa8) from the npm tarball file dist/diff.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

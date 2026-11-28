@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-textlint-ja__textlint-rule-preset-ja-technical-writing",
+	"family": "textlint-ja/textlint-rule-preset-ja-technical-writing",
+	"domain": "compiler-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 79a6c63869ed2e4bbb84ce7b9cf38df0e717fe58; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-immobiliare__backstage-plugin-ldap-auth",
+	"family": "immobiliare/backstage-plugin-ldap-auth",
+	"domain": "other",
+	"identity": {
+		"application_family": "immobiliare/backstage-plugin-ldap-auth",
+		"workload": "nowaset-immobiliare__backstage-plugin-ldap-auth",
+		"commit": "c27f3113460245430a6d1b4d0a27eb40d261b055"
+	},
+	"dir": "/d/nowaset/pkgs/immobiliare__backstage-plugin-ldap-auth",
+	"module_sha256": "704bd59a4ec22491fdf0b7882d01908b1e30fed3045470e203ee7b8686231383",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

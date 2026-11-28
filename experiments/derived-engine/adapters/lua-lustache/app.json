@@ -1,0 +1,7 @@
+{
+	"id": "lua-lustache",
+	"family": "lustache",
+	"domain": "templating",
+	"package": "lustache",
+	"notes": "application: lustache (upstream https://github.com/Olivine-Labs/lustache, commit bbe1915d7354d55db4ed4abd3419d8709b8acf77, v1.3.1-0-13-gbbe1915) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

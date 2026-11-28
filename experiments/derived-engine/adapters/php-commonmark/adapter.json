@@ -1,0 +1,26 @@
+{
+	"id": "php-commonmark",
+	"family": "league/commonmark",
+	"domain": "markdown",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "render", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned league/commonmark",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: league/commonmark 2.10.10 (upstream https://github.com/thephpleague/commonmark, commit 3e956235b26ea34ea721a302e27eae9a32cb9ef0) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-commonmark. "
+}

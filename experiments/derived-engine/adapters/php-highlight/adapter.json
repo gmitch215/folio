@@ -1,0 +1,35 @@
+{
+	"id": "php-highlight",
+	"family": "highlight.php",
+	"domain": "text-processing",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 28,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": [
+		"init",
+		"gen",
+		"hl-php",
+		"hl-javascript",
+		"hl-python",
+		"hl-json",
+		"hl-sql",
+		"done"
+	],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned scrivo/highlight.php",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: scrivo/highlight.php 9.18.1.10 (upstream https://github.com/scrivo/highlight.php, commit 850f4b44697a2552e892ffe71490ba2733c2fc6e) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-highlight. "
+}

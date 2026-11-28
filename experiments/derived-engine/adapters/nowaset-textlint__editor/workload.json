@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-textlint__editor",
+	"family": "textlint/editor",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "textlint/editor",
+		"workload": "nowaset-textlint__editor",
+		"commit": "2a37e6c9a2310b30afbf87e72cb6f03925b15981"
+	},
+	"dir": "/d/nowaset/pkgs/textlint__editor",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

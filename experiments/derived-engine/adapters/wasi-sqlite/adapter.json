@@ -1,0 +1,26 @@
+{
+	"id": "wasi-sqlite",
+	"family": "SQLite",
+	"domain": "databases",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "0a7bb46b926b10126967726396f71352eedccd5f7e7baa081ed1745a2994c22d",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 172
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 183
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "sqlite 3.54.1 amalgamation shell on an in-memory database fed a generated sql script (inserts, indexes, joins, deletes, fts5, integrity check); output is the query results. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

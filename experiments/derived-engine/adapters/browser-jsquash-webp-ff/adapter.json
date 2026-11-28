@@ -1,0 +1,20 @@
+{
+	"id": "browser-jsquash-webp-ff",
+	"family": "libwebp",
+	"domain": "images",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "firefox",
+	"data": "browser-jsquash-webp",
+	"module": {
+		"sha256": "39c279269ec1163b987b6d69749458e3d5b03b9585f58b6ca5455b76b504a305",
+		"path": "codec/enc/webp_enc.wasm"
+	},
+	"sizes": { "s": { "est_s": 30, "est_mb": 300 } },
+	"boundaries": ["init", "load", "enc01", "enc02", "enc03", "enc04"],
+	"check": "lossless webp round trip reproduces every source pixel and size; the output lists each file's sha256",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "runtime repeat of browser-jsquash-webp in Firefox 1555 (same family, not a new family); own golden from its first run"
+}

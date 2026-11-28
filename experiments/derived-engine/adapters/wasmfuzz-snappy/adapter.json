@@ -1,0 +1,27 @@
+{
+	"id": "wasmfuzz-snappy",
+	"family": "snappy",
+	"domain": "compression",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "95246093f5ca9141769f68f4b8fc2d0251c2a15c80974e8dcc226f91eb180b9b",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 40,
+			"est_mb": 800
+		}
+	},
+	"boundaries": ["init", "i30", "i60", "i90", "i120", "done"],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "snappy (google/snappy 94660645, the WasmFuzz pin) through a libFuzzer-style target: each input is compressed and the compressed bytes are round-tripped; then the raw input is decoded as a snappy stream when its claimed length is at most 16 MiB. The target emits the compressed length and fnv-1a, the round-trip flag, and the decode flag, length and fnv-1a. Corpus: generated random, text-like and repetitive buffers from 1 byte to 128 KiB, plus byte-mutated copies. The native oracle is built on paisley-park with the host g++ because the image has no C++ compiler. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

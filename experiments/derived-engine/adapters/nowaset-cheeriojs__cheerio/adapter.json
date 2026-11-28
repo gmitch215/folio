@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-cheeriojs__cheerio",
+	"family": "cheeriojs/cheerio",
+	"domain": "database",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+		"path": "node_modules/undici/lib/llhttp/llhttp_simd-wasm.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit eb9feb4e816efad7c377905f7c2d0c28fb5e7897; test command npm run test -- --json --outputFile=/tmp/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

@@ -1,0 +1,26 @@
+{
+	"id": "jq-filter",
+	"family": "jq",
+	"domain": "databases",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "27d493c06601e9cbc7112ef4198ee71a0dc3e9c9a4a1754e73888841da6c450a",
+		"path": "pkg/dist/build/jq.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 90
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 160
+		}
+	},
+	"boundaries": ["init", "generate", "query_a", "query_b", "done"],
+	"check": "compact output of every jq filter equals the golden from the system jq binary on paisley-park",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "jq-wasm 3.0.0-jq-1.8.2 (build/jq.wasm through the dist index.cjs loadJq); golden from system jq 1.7 because paisley-park has no jq 1.8; filters are limited to ones whose output is the same in both; records from lib/js/gen.ts lcg(700)"
+}

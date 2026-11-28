@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-raulpy271__epqueue",
+	"family": "raulpy271/epqueue",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "raulpy271/epqueue",
+		"workload": "nowaset-raulpy271__epqueue",
+		"commit": "5832205fbc4555719cb261fca5dfaad9141ac1bd"
+	},
+	"dir": "/d/nowaset/pkgs/raulpy271__epqueue",
+	"module_sha256": "d1d3df1b33762ba76c6de3ca84f673951d0e900cb80cefe41c6f40646568c70d",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

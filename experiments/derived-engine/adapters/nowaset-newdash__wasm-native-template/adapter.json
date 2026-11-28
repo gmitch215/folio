@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-newdash__wasm-native-template",
+	"family": "newdash/wasm-native-template",
+	"domain": "compiler-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "c970e48f3dd915c207e3e7b7b88050ae0ca65c41525b966360793ab212cf2b73",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 6b309e6d56fc8b4c2528c81f5dbfff62745beb50; test command npm run test -- --json --outputFile=/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

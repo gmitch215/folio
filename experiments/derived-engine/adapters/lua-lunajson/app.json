@@ -1,0 +1,7 @@
+{
+	"id": "lua-lunajson",
+	"family": "lunajson",
+	"domain": "data-formats",
+	"package": "lunajson",
+	"notes": "application: lunajson (upstream https://github.com/grafi-tt/lunajson, commit f22fd69bffd11d089a74c711ed557421aef5d306, 1.2.4-6-gf22fd69) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

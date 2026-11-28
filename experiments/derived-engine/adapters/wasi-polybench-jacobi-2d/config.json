@@ -1,0 +1,30 @@
+{
+	"id": "wasi-polybench-jacobi-2d",
+	"family": "PolyBench/C",
+	"domain": "scientific",
+	"provenance": "benchmark",
+	"ship_module": true,
+	"check": "sha256 of the array dump (stderr) equals the golden from the native gcc build of the same kernel and data set",
+	"args": ["jacobi-2d"],
+	"preopens": {
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"stderr_to": "/tmp/scratch/stderr.bin",
+	"observable": "/tmp/scratch/stderr.bin",
+	"golden": "golden/{size}.sha256",
+	"boundary_names": ["start", "init", "kernel"],
+	"sizes": {
+		"s": {
+			"module": "{dir}/module-s.wasm",
+			"module_sha256": "07f4895baebb76895bcb25d1ac69556ccd24a8bdcc6c9dcae71a1ae08d4d5413",
+			"input_bytes": null
+		},
+		"m": {
+			"module": "{dir}/module-m.wasm",
+			"module_sha256": "5b932d5e5128af171530b0607341a14f668f295cb70fab4025856bb062144067",
+			"input_bytes": null
+		}
+	},
+	"module": "{dir}/module-s.wasm"
+}

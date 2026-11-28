@@ -1,0 +1,7 @@
+{
+	"id": "lua-binser",
+	"family": "binser",
+	"domain": "data-formats",
+	"package": "binser",
+	"notes": "application: binser (upstream https://github.com/bakpakin/binser, commit 30e59591ce0e3c949312578ea67820bed10516c3, 0.0-8-3-g30e5959) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

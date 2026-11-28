@@ -1,0 +1,4 @@
+{
+	"result": "qpktcount 465212 holdcount 186084\nqpktcount 465212 holdcount 186084\nqpktcount 465212 holdcount 186084\n",
+	"source": "native cc -O2 build of JetStream richards.c, 3 iteration(s)"
+}

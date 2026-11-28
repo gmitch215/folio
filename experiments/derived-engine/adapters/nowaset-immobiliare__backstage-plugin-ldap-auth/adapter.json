@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-immobiliare__backstage-plugin-ldap-auth",
+	"family": "immobiliare/backstage-plugin-ldap-auth",
+	"domain": "other",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "704bd59a4ec22491fdf0b7882d01908b1e30fed3045470e203ee7b8686231383",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit c27f3113460245430a6d1b4d0a27eb40d261b055; test command npm run test; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

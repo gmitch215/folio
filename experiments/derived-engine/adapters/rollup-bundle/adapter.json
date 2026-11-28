@@ -1,0 +1,26 @@
+{
+	"id": "rollup-bundle",
+	"family": "rollup",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "7519fcc6322fef3c66c881d452c8ad72b3e6a82c714e0291c5a6de3ff40c2626",
+		"path": "pkg/dist/wasm-node/bindings_wasm_bg.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 10
+		},
+		"m": {
+			"est_s": 3,
+			"est_mb": 10
+		}
+	},
+	"boundaries": ["init", "bundle_a", "bundle_b", "done"],
+	"check": "values printed by each bundled and evaluated chain equal the golden from a python3 integer recurrence",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@rollup/wasm-node 4.68.8; the parser's wasm (bindings_wasm_bg.wasm) is instantiated at require time; each bundle is a chain of virtual modules bundled in memory and evaluated with new Function"
+}

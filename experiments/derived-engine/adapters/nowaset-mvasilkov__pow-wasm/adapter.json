@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-mvasilkov__pow-wasm",
+	"family": "mvasilkov/pow-wasm",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "a682b6de06d21cab94a0b207216c48a10eff7c303e9ccf8e3912ab223aae3fe0",
+		"path": "pow/solve.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 6aea0d843c635143943ea33611bbc120af568570; test command npm run test -- --tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

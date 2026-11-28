@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-regex",
+	"family": "Sightglass",
+	"domain": "text-processing",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "06e55468e8204d2f6d8b4e9a16c0f4c79c811f78117f885e8a0f1f604964037d",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "start", "end", "done"],
+	"check": "sha256 of stderr equals the sha256 of the benchmark's own expected output file",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Sightglass benchmark regex (bytecodealliance/sightglass f0d2040f, prebuilt benchmark.wasm and its workload files): rust regex crate over a text corpus. bench.start and bench.end are host imports and become the start and end boundaries; init is the first path_open. Only size s exists: the suite ships one workload per benchmark with one expected output, and no independent oracle exists for a rescaled one."
+}

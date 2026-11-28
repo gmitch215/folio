@@ -1,0 +1,26 @@
+{
+	"id": "wasi-jq",
+	"family": "jq",
+	"domain": "dev-tools",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "d151feb3ab4d37340cfcde2b5ec6e611a5e63ffd04cf2bb4472690c09e624ac7",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 30,
+			"est_mb": 258
+		},
+		"m": {
+			"est_s": 63,
+			"est_mb": 481
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "jq 1.8.2 running a group/aggregate filter over a generated json array. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

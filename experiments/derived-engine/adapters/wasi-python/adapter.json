@@ -1,0 +1,17 @@
+{
+	"id": "wasi-python",
+	"family": "CPython",
+	"domain": "runtimes",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "e5dc5a398b07b54ea8fdb503bf68fb583d533f10ec3f930963e02b9505f7a763",
+		"path": "/d/wasi-shared/python-3.12.0.wasm"
+	},
+	"sizes": { "s": { "est_s": 10, "est_mb": 450 }, "m": { "est_s": 40, "est_mb": 900 } },
+	"boundaries": ["init", "json", "regex", "sqlite", "graph", "done"],
+	"check": "stdout equals the golden file produced by native python 3.12 on the same program and data",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "vmware-labs python 3.12.0 (20231211-040d5a6, wasi-sdk 20, stdlib embedded) under node:wasi. Boundaries are stdout marker lines flushed by the guest, snapshotted by the host wrapper on fd_write. One run executes a program set: json round trip of a generated document, regex over a 2 or 6 MB corpus of python stdlib source, sqlite3 in-memory table with index, group, join and delete, heapq dijkstra with dict state, zlib levels 1/6/9 plus a pure-python LZW roundtrip. Golden output from native python 3.12 on paisley-park; float sums are rounded so sqlite versions agree."
+}

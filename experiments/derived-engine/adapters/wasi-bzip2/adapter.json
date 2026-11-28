@@ -1,0 +1,26 @@
+{
+	"id": "wasi-bzip2",
+	"family": "bzip2",
+	"domain": "compression",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "d5aed50614a6cb58c252ca8f7afee4ef76c04250ac0afb99ab1936a92693f0e7",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 145
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 147
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "bzip2 1.0.8 -9 stdin to stdout. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

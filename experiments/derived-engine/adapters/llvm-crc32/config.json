@@ -1,0 +1,30 @@
+{
+	"id": "llvm-crc32",
+	"family": "MiBench telecomm-CRC32",
+	"domain": "telecom",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "0bf30924879f7be3bdc79779f9ea4142bcf07f46285bfdaadf0854d8ad4419a0",
+	"ship_module": true,
+	"source": "llvm-test-suite",
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"args": ["prog"],
+	"preopens": {
+		"/": "/d/llvm-crc32",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["large.pcm"],
+			"input_bytes": 26610191,
+			"golden": "golden/{size}.sha256",
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/llvm-crc32/large.pcm"]
+			}
+		}
+	}
+}

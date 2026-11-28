@@ -1,0 +1,30 @@
+{
+	"id": "wasi-polybench-cholesky",
+	"family": "PolyBench/C",
+	"domain": "scientific",
+	"provenance": "benchmark",
+	"ship_module": true,
+	"check": "sha256 of the array dump (stderr) equals the golden from the native gcc build of the same kernel and data set",
+	"args": ["cholesky"],
+	"preopens": {
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"stderr_to": "/tmp/scratch/stderr.bin",
+	"observable": "/tmp/scratch/stderr.bin",
+	"golden": "golden/{size}.sha256",
+	"boundary_names": ["start", "init", "kernel"],
+	"sizes": {
+		"s": {
+			"module": "{dir}/module-s.wasm",
+			"module_sha256": "2f40d14982d47f5323a8317c9f45f86f27c6aa98cd9e992525418b80a7d10a2e",
+			"input_bytes": null
+		},
+		"m": {
+			"module": "{dir}/module-m.wasm",
+			"module_sha256": "cce40cb61f4f598258f0bbff99558393f8aa8e4c98800049b4a89945e9efd79d",
+			"input_bytes": null
+		}
+	},
+	"module": "{dir}/module-s.wasm"
+}

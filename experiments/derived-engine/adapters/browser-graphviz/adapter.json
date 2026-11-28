@@ -1,0 +1,20 @@
+{
+	"id": "browser-graphviz",
+	"family": "graphviz",
+	"domain": "documents",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "browser-graphviz",
+	"module": {
+		"sha256": "3e7a9636533182751b002f0ead5efa0b29557ce4e03f6cb35caf953b81e8d5ba",
+		"path": "dist/graphviz.js"
+	},
+	"sizes": { "s": { "est_s": 15, "est_mb": 200 }, "m": { "est_s": 60, "est_mb": 400 } },
+	"boundaries": ["init", "g005", "g010", "g015", "g020"],
+	"check": "every SVG has one node element per graph node; the output lists each graph node count and svg sha256",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "@hpcc-js/wasm 2.36.0 (Apache-2.0; Graphviz compiled to wasm, embedded in dist/graphviz.js, so the module path is informational and the shipped module sha is the pin); seeded random digraphs of 60 nodes and 120 edges laid out as SVG; golden is the first run"
+}

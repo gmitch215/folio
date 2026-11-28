@@ -1,0 +1,8 @@
+{
+	"id": "js-lodash",
+	"family": "lodash",
+	"domain": "data-structures",
+	"package": "lodash 4.18.1",
+	"lib": "lodash.js",
+	"notes": "application: lodash 4.18.1 (upstream lodash/lodash, commit 4f0b76e2eca13de1c1fe8b4305abc1f7d63f4b86) from the npm tarball file lodash.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

@@ -1,0 +1,5 @@
+{
+	"s": { "rows": 20000, "keys": 200, "input_bytes": 700000 },
+	"m": { "rows": 150000, "keys": 500, "input_bytes": 5200000 },
+	"l": { "rows": 500000, "keys": 1000, "input_bytes": 17500000 }
+}

@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-jridgewell__source-map",
+	"family": "jridgewell/source-map",
+	"domain": "other",
+	"identity": {
+		"application_family": "jridgewell/source-map",
+		"workload": "nowaset-jridgewell__source-map",
+		"commit": "e42039d6453b125085e860c391e7e962225f3afc"
+	},
+	"dir": "/d/nowaset/pkgs/jridgewell__source-map",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

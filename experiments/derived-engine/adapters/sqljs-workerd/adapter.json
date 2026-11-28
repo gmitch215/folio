@@ -1,0 +1,17 @@
+{
+	"id": "sqljs-workerd",
+	"family": "sql.js",
+	"domain": "databases",
+	"provenance": "npm",
+	"host": "workerd",
+	"module": {
+		"sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765",
+		"path": "pkg/dist/sql-wasm-browser.wasm"
+	},
+	"sizes": { "s": { "est_s": 6, "est_mb": 250 }, "m": { "est_s": 10, "est_mb": 400 } },
+	"boundaries": ["init", "load", "index", "query", "mutate", "done"],
+	"check": "sha256 of seven aggregate, join and text queries plus post-mutation totals equals the golden computed with python3 sqlite3 (shared with sqljs-queries)",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "same sql-wasm module and workload as sqljs-queries, run inside local workerd (compat 2026-01-01, nodejs_compat); images are posted to a node sink on loopback; data dir is a symlink to adapters-data/sqljs-queries; the sandbox image has no CA bundle so the host passes a one-cert SSL_CERT_FILE"
+}

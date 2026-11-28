@@ -1,0 +1,8 @@
+{
+	"id": "py-parso",
+	"family": "parso",
+	"domain": "compiler-tools",
+	"package": "parso 0.8.7",
+	"imports": ["parso"],
+	"notes": "application: parso 0.8.7 (upstream https://github.com/davidhalter/parso, commit bfe30584415cde2e5a686512c2b109e1d06da3b6); pure python wheels extracted into /d/py-parso/site and mounted into Pyodide with nodefs. "
+}

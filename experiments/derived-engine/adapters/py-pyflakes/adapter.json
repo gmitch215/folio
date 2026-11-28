@@ -1,0 +1,26 @@
+{
+	"id": "py-pyflakes",
+	"family": "pyflakes",
+	"domain": "dev-tools",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "check", "real", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: pyflakes 4.1.0 (upstream https://github.com/PyCQA/pyflakes, commit 5324946c5d8602697f5df6d98ad162920b3e5d61); pure python wheels extracted into /d/py-pyflakes/site and mounted into Pyodide with nodefs. "
+}

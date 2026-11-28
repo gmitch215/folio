@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/lib/wasi/harness.ts /a/wasi-brotli/config.json "$@"

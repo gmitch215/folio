@@ -1,0 +1,25 @@
+{
+	"id": "wasmfuzz-flac",
+	"family": "FLAC",
+	"domain": "audio",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "3b04be0afc8e5bb793b93502bc2cd01a5e5ff79f9f6240491bd7e39b6da0ab9b",
+	"ship_module": true,
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"golden": "golden/{size}.sha256",
+	"fuzz": {
+		"export": "LLVMFuzzerTestOneInput",
+		"alloc": "malloc",
+		"free": "free",
+		"every": 30
+	},
+	"sizes": {
+		"s": {
+			"corpus": "/d/wasmfuzz-flac/s"
+		},
+		"m": {
+			"corpus": "/d/wasmfuzz-flac/m"
+		}
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"id": "js-marked",
+	"family": "marked",
+	"domain": "markdown",
+	"package": "marked 18.3.0",
+	"lib": "lib/marked.umd.js",
+	"notes": "application: marked 18.3.0 (upstream git+https://github.com/markedjs/marked.git, commit 5c0869f8ab352219eef03202b31a2fba6d957efc) from the npm tarball file lib/marked.umd.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

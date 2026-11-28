@@ -1,0 +1,17 @@
+{
+	"id": "wasi-lua",
+	"family": "Lua",
+	"domain": "runtimes",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "b8df07033324b1823d70a5a52b0b94249231ad2d4f1a986f76db6fc2be15fa78",
+		"path": "module.wasm"
+	},
+	"sizes": { "s": { "est_s": 6, "est_mb": 250 }, "m": { "est_s": 45, "est_mb": 450 } },
+	"boundaries": ["init", "words", "table", "graph", "done"],
+	"check": "sha256 of stdout equals the golden from the native lua 5.4.8 built from the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "no runnable lua wasm exists in the corpus, so lua 5.4.8 is built from the release tarball with wasi-sdk 34 (setjmp through wasm exception handling, tmpfile/system/tmpnam stubbed) and run under node:wasi; boundaries are flushed stdout marker lines. Program set: gmatch/gsub word statistics over a 2 or 6 MB corpus, table serializer and recursive descent parser round trip, dijkstra with a table heap, pure-lua LZW round trip, pure-lua sha256 (checked against the abc vector). Golden from the native gcc build of the same source."
+}

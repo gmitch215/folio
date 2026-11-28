@@ -1,0 +1,26 @@
+{
+	"id": "tinyimg-png-roundtrip",
+	"family": "tinyimg",
+	"domain": "images",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "534f7a45247c1f34609d09563d8b40be6aa5e5ea61105484e1915d1d3b4184b9",
+		"path": "dist/tinyimg.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 15,
+			"est_mb": 150
+		},
+		"m": {
+			"est_s": 60,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["init", "img-drupflare", "img-winter_forest", "img-steam", "done"],
+	"check": "pixels of tinyimg's lossless PNG output equal the pixels of the source PNG as read by a node PNG reader",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "tinyimg 1.2.0 (dist/tinyimg.wasm, zero imports) run through the package's own JS API under node. Each size decodes a PNG, encodes it with the lossless PNG encoder and decodes the output; the golden is a node unfilter of the source PNG (golden.ts, byte-identical to the python reader it replaced on sample PNGs) (8-bit RGB and RGBA, non-interlaced; the palette fixture webassembly.png is left out, so the golden needs no palette expansion). drupflare.png is Drupflare's own logo asset."
+}

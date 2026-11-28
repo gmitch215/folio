@@ -1,0 +1,26 @@
+{
+	"id": "php-twig",
+	"family": "twig",
+	"domain": "templating",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "render", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned twig/twig",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: twig/twig 3.31.1 (upstream https://github.com/twigphp/Twig, commit 6f6ec372231b53d1d564567a78beb8844cafa132) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-twig. "
+}

@@ -1,0 +1,26 @@
+{
+	"id": "php-symfony-yaml",
+	"family": "symfony/yaml",
+	"domain": "data-formats",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 14,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "dump", "parse", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned symfony/yaml",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: symfony/yaml 7.4.25 (upstream https://github.com/symfony/yaml, commit 539dd469c25466d7225d6cadac1795201c9cf454) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-symfony-yaml. "
+}

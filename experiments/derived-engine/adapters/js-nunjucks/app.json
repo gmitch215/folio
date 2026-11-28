@@ -1,0 +1,8 @@
+{
+	"id": "js-nunjucks",
+	"family": "nunjucks",
+	"domain": "templating",
+	"package": "nunjucks 3.2.4",
+	"lib": "browser/nunjucks.js",
+	"notes": "application: nunjucks 3.2.4 (upstream https://github.com/mozilla/nunjucks.git, commit 86a77f49da4779d55414d8337e1a4d7ec7582da5) from the npm tarball file browser/nunjucks.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

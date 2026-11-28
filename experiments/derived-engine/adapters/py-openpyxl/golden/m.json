@@ -1,0 +1,1 @@
+{"dims": [12001, 7], "formulas": ["=SUM(rows!C2:C12001)", "=AVERAGE(rows!F2:F12001)"], "header_bold": true, "sheets": ["rows", "sums"], "values": "dc2fbdbd1c147a36", "write_only_total": 11880321.66}

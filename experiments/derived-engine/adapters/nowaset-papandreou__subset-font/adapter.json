@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-papandreou__subset-font",
+	"family": "papandreou/subset-font",
+	"domain": "image",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "0f9cbc41a9e16c777c4ce8175859d5753d7a81c1614ce7d51653e5cb381dbd58",
+		"path": "node_modules/wawoff2/build/compress_binding.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 8118084717dea57bd2f01b99a49ed5554ac52bad; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

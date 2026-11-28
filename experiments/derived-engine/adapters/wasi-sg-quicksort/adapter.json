@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-quicksort",
+	"family": "Sightglass",
+	"domain": "algorithms",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "83012a694a086d69e665b4da65af3665083922091d34ebc8c75f22775a9edc55",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "start", "end", "done"],
+	"check": "sha256 of stdout equals the sha256 of the benchmark's own expected output file",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Sightglass benchmark quicksort (bytecodealliance/sightglass f0d2040f, prebuilt benchmark.wasm and its workload files): quicksort of 50000 generated integers (the benchmark loads its knob file before bench.start). bench.start and bench.end are host imports and become the start and end boundaries; init is the first path_open. Only size s exists: the suite ships one workload per benchmark with one expected output, and no independent oracle exists for a rescaled one."
+}

@@ -1,0 +1,17 @@
+{
+	"id": "jetstream-zlib",
+	"family": "JetStream",
+	"domain": "compression",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "de33feb3bf734853dc6119654671827c3302c1873ce0c06b28eb9b1be5d8f2d9",
+		"path": "build/zlib.wasm"
+	},
+	"sizes": { "s": { "est_s": 5, "est_mb": 60 }, "m": { "est_s": 15, "est_mb": 120 } },
+	"boundaries": ["load", "iter1", "iter2", "iter3"],
+	"check": "sha256 of the round-tripped file per iteration equals the golden: sha256 of the input module, computed by python3 hashlib",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "JetStream main 5fb9b49 workloads/zlib-wasm; the input is zlib.wasm itself; 10 compress and decompress cycles per iteration; expected Q4 only if the page count clears 16 changed 4 KiB pages between load and iter1 (measured, not assumed)"
+}

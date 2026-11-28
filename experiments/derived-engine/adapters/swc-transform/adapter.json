@@ -1,0 +1,30 @@
+{
+	"id": "swc-transform",
+	"family": "swc",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "f5ddd6c2b9e4578fad0f57df666935485788e65140dcacc9e623579737f04193",
+		"path": "pkg/wasm_bg.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 200
+		},
+		"m": {
+			"est_s": 15,
+			"est_mb": 500
+		},
+		"l": {
+			"est_s": 50,
+			"est_mb": 900
+		}
+	},
+	"boundaries": ["init", "load", "transform", "minify", "done"],
+	"check": "a transformed and a minified TypeScript program evaluate to the values computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "@swc/wasm 1.16.22 wasm_bg.wasm, not in the corpus so the run ships module.wasm"
+}

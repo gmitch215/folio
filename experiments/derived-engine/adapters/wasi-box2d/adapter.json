@@ -1,0 +1,26 @@
+{
+	"id": "wasi-box2d",
+	"family": "Box2D",
+	"domain": "physics",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "5b0e3c94230cf87fb7374e02f5c232e62a2a2d893d1278531a894416d21a1206",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 6,
+			"est_mb": 135
+		},
+		"m": {
+			"est_s": 7,
+			"est_mb": 144
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "box2d 3.2.0 (scalar, single worker) stepping a box pyramid on a ground plane, with a small driver that hashes every body transform; the driver calls the folio.boundary import after setup and at each quarter of the steps. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

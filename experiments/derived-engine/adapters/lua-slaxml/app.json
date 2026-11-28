@@ -1,0 +1,7 @@
+{
+	"id": "lua-slaxml",
+	"family": "SLAXML",
+	"domain": "xml-data",
+	"package": "SLAXML",
+	"notes": "application: SLAXML (upstream https://github.com/Phrogz/SLAXML, commit 756ffad03d2a06271170a0ba82d6eac02cc2a5ca, v0.8-6-g756ffad) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

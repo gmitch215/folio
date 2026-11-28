@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-ChainSafe__persistent-merkle-tree",
+	"family": "ChainSafe/persistent-merkle-tree",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "ChainSafe/persistent-merkle-tree",
+		"workload": "nowaset-ChainSafe__persistent-merkle-tree",
+		"commit": "780fc2d961f483132e6fdde8ff3a15d72dc6ebfc"
+	},
+	"dir": "/d/nowaset/pkgs/ChainSafe__persistent-merkle-tree",
+	"module_sha256": "9a299960f8019ab8f4cb92d4a5343315634694e8df37fe1b4122139226377006",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

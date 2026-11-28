@@ -1,0 +1,59 @@
+{
+	"id": "wasmfuzz-cmark-gfm",
+	"family": "cmark-gfm",
+	"domain": "markdown",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "5b379e0d42291a10ad2fb557272f3939b7bc159e3b8ec60a1a40cfff4f84a1e6",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 14,
+			"est_mb": 135
+		},
+		"m": {
+			"est_s": 38,
+			"est_mb": 170
+		}
+	},
+	"boundaries": [
+		"init",
+		"i30",
+		"i60",
+		"i90",
+		"i120",
+		"i150",
+		"i180",
+		"i210",
+		"i240",
+		"i270",
+		"i300",
+		"i330",
+		"i360",
+		"i390",
+		"i420",
+		"i450",
+		"i480",
+		"i510",
+		"i540",
+		"i570",
+		"i600",
+		"i630",
+		"i660",
+		"i690",
+		"i720",
+		"i750",
+		"i780",
+		"i810",
+		"i840",
+		"i870",
+		"done"
+	],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "cmark-gfm (github/cmark-gfm 7fe8904e, CommonMark core, no extensions) through a libFuzzer-style target: each input is an 8-byte config (options, width) then markdown; the target renders html, xml, commonmark, latex and man, and emits every render (u32 length, bytes). Corpus: the CommonMark spec examples from test/spec.txt as they appear in that file, with mutated copies in m. Target shape follows cmark-fuzz.c in wasmfuzz harness-suite (9156a74c), which the upstream build comments call unmaintained. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

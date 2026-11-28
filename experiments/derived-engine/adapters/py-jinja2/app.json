@@ -1,0 +1,8 @@
+{
+	"id": "py-jinja2",
+	"family": "jinja2",
+	"domain": "templating",
+	"package": "Jinja2 3.1.6",
+	"imports": ["jinja2"],
+	"notes": "application: Jinja2 3.1.6 (upstream https://github.com/pallets/jinja, commit 15206881c006c79667fe5154fe80c01c65410679); pure python wheels extracted into /d/py-jinja2/site and mounted into Pyodide with nodefs. "
+}

@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-hexojs__hexo-migrator-wordpress",
+	"family": "hexojs/hexo-migrator-wordpress",
+	"domain": "other",
+	"identity": {
+		"application_family": "hexojs/hexo-migrator-wordpress",
+		"workload": "nowaset-hexojs__hexo-migrator-wordpress",
+		"commit": "b75be3a0af6500e3bcba0d203623fbff4cd8ce1b"
+	},
+	"dir": "/d/nowaset/pkgs/hexojs__hexo-migrator-wordpress",
+	"module_sha256": "b1fddf05196a49f0ac6ee7507a06d94483f770f19b426278490534517a187f82",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap", "--exit"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

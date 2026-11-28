@@ -1,0 +1,26 @@
+{
+	"id": "wasi-libsodium",
+	"family": "libsodium",
+	"domain": "crypto",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "d9753df469aa53ed99ff0b3b2162d33c4fa17ec5d4a9a53139515fe58cc53eca",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 152
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 214
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (stdout) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "libsodium 1.0.22 with a small driver: sha256, sha512, blake2b, poly1305, chacha20 over the file, then argon2id (16 or 64 MiB) and ed25519 sign/verify. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

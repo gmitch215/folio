@@ -1,0 +1,26 @@
+{
+	"id": "folio-records",
+	"family": "Folio",
+	"domain": "records",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "a52c8ae524e1f5416ffec88373aeb1de4470002a76f162dcfc48b7f060c67389",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 60
+		},
+		"m": {
+			"est_s": 60,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "digest"],
+	"check": "digest of every record equals a python3 port of tests/c/records.c over the same generated records",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Folio's records fixture (tests/c/records.c, build/records.wasm built 2026-11-23): a 64-bit lane hash over records of 0 to 4096 bytes. The records come from a seeded LCG written into memory by the harness. The Python golden is an independent port, run on paisley-park."
+}

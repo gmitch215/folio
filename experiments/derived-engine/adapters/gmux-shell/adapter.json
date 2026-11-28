@@ -1,0 +1,22 @@
+{
+	"id": "gmux-shell",
+	"family": "gmux",
+	"domain": "userland",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "0e5d4094cf7822581bd0e3c4d4474629d975e2005367ba3ed860c100d55d663e",
+		"path": "kernel/vmlinux.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 30,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["booted", "done"],
+	"check": "the guest script output equals dash running the same script on paisley-park, byte for byte",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "gmux's machine in node, booting build/kernel (vmlinux.wasm, BusyBox, katybug, initramfs) as tests/suites/coreutils-gmux.ts does. The guest runs a fixed sh script: arithmetic, sort and head over a pipe, files in a new directory, a forked pipeline with wait, tr and expr, and sha256sum. Only size s exists. The module field names the kernel vmlinux.wasm, the one whose memory the snapshots take."
+}

@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-NippunSharma__mljs_ann",
+	"family": "NippunSharma/mljs_ann",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "NippunSharma/mljs_ann",
+		"workload": "nowaset-NippunSharma__mljs_ann",
+		"commit": "ab4a6c393540622be314872f8246200560cf2b76"
+	},
+	"dir": "/d/nowaset/pkgs/NippunSharma__mljs_ann",
+	"module_sha256": "2e9e9aaf46c8d2d0d999e430d53e5d147437fafc7a35d2754921804afe465e97",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

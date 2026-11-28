@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-ARitz-Cracker__keccak-wasm",
+	"family": "ARitz-Cracker/keccak-wasm",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "1ae6d8be503e5b8c3f509f0d1d37e4ed8711dddbf4cafed69901373a22a1b423",
+		"path": "bin/keccak.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": true,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 1b2e146a378480125879ee7bea449dccfaa69d4f; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

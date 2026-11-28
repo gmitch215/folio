@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-textlint-ja__textlint-rule-preset-ja-technical-writing",
+	"family": "textlint-ja/textlint-rule-preset-ja-technical-writing",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "textlint-ja/textlint-rule-preset-ja-technical-writing",
+		"workload": "nowaset-textlint-ja__textlint-rule-preset-ja-technical-writing",
+		"commit": "79a6c63869ed2e4bbb84ce7b9cf38df0e717fe58"
+	},
+	"dir": "/d/nowaset/pkgs/textlint-ja__textlint-rule-preset-ja-technical-writing",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

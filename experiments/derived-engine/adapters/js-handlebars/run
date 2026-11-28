@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/lib-hosts/js/app.ts /a/js-handlebars "$@"

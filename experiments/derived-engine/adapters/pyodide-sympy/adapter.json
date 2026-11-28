@@ -1,0 +1,40 @@
+{
+	"id": "pyodide-sympy",
+	"family": "sympy",
+	"domain": "scientific",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 450
+		},
+		"m": {
+			"est_s": 40,
+			"est_mb": 500
+		},
+		"l": {
+			"est_s": 120,
+			"est_mb": 600
+		}
+	},
+	"boundaries": [
+		"init",
+		"load",
+		"gen",
+		"expand",
+		"factor",
+		"det",
+		"integrate",
+		"solve",
+		"simplify"
+	],
+	"check": "binomial expansion, cyclotomic factor degrees, Hilbert determinant, polynomial integrals, exact linear solve and identity simplifications equal closed forms computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "interpreter family: pyodide.asm.wasm 314.0.8 (CPython 3.14.2); sympy 1.14.0 and mpmath are pure python wheels from /d/pyodide, so the wasm pages changed are interpreter heap only; the module is the shared Pyodide interpreter, the family is the workload (sympy)"
+}

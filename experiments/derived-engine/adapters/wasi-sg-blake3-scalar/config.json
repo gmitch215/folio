@@ -1,0 +1,24 @@
+{
+	"id": "wasi-sg-blake3-scalar",
+	"family": "Sightglass",
+	"domain": "crypto",
+	"provenance": "benchmark",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "97b4d8715034775f8387e98b229a42b20928287ed2986711061b2bcbcb83e1b8",
+	"ship_module": true,
+	"check": "sha256 of stderr equals the sha256 of the benchmark's own expected output file",
+	"args": ["benchmark"],
+	"preopens": {
+		".": "/d/wasi-sightglass/blake3-scalar"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"init_on_open": true,
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"input_bytes": 3100000
+		}
+	},
+	"stderr_to": "/tmp/scratch/stderr.bin",
+	"observable": "/tmp/scratch/stderr.bin"
+}

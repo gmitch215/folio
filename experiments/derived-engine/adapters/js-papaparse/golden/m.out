@@ -1,0 +1,8 @@
+csv 9676920 9e10e3e0
+parse 128000 0 id|name|price|tags|first|last|age|active d880b710
+sum 6410364030 window beta sigma, "x"
+unparse 9164918 a038c80d
+again 128001 8
+delim [["a","b","c"],["1","2","3"],["4","5","6"],[""]]
+step 1024009
+auto false [["x\ty"],["1\t2"],[""]]

@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-emmercm__igir",
+	"family": "emmercm/igir",
+	"domain": "audio-video",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "c7d79f869196e3c79c053ba74a8f629116de8293a94f60cc851bbcd7977d0c2b",
+		"path": "node_modules/node-unrar-js/dist/js/unrar.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit a7214942252b99fd488280306cdbcdc8b0578c04; test command npm run test; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

@@ -1,0 +1,23 @@
+{
+	"id": "llvm-8b10b",
+	"family": "VersaBench 8b10b",
+	"domain": "coding",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "llvm-test-suite",
+	"module": {
+		"sha256": "ecf5c3ad0421f49343d73b88cbf2f17b528c5e2aadfed922deedc2905dee7fca",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 20,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "p25", "done"],
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "LLVM test-suite Benchmarks/VersaBench/8b10b (8b10b.reference_output), run as in the suite CMake (args input.txt 20000, stdin (none)). Golden: native gcc output, equal to the suite reference."
+}

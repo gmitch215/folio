@@ -1,0 +1,5 @@
+src 1936467 c4941b68
+parse 6400 6400
+tokens 684800 {"Identifier":153600,"Keyword":102400,"Null":6400,"Numeric":38400,"Punctuator":371200,"RegularExpression":6400,"String":6400}
+visit 480001 {"ArrayExpression":6400,"AssignmentExpression":12800,"BinaryExpression":32000,"BlockStatement":32000,"BreakStatement":6400,"CatchClause":6400,"ContinueStatement":6400,"ExpressionStatement":25600,"ForStatement":6400,"FunctionDeclaration":6400,"Identifier":160000,"IfStatement":6400,"Literal":57600,"LogicalExpression":6400,"MemberExpression":12800,"NewExpression":6400,"Program":1,"ReturnStatement":6400,"SwitchCase":12800,"SwitchStatement":6400,"ThrowStatement":6400,"TryStatement":6400,"UpdateExpression":19200,"VariableDeclaration":12800,"VariableDeclarator":19200}
+errors 45 f0

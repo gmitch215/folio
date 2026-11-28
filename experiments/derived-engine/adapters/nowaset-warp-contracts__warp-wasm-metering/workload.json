@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-warp-contracts__warp-wasm-metering",
+	"family": "warp-contracts/warp-wasm-metering",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "warp-contracts/warp-wasm-metering",
+		"workload": "nowaset-warp-contracts__warp-wasm-metering",
+		"commit": "b464516ee556d4ae323362fc8421d7563ca5d08c"
+	},
+	"dir": "/d/nowaset/pkgs/warp-contracts__warp-wasm-metering",
+	"module_sha256": "8e0bd2f46279dd36fb12763412ef64d5e4367df02ef482b5ef272a947814d9d0",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

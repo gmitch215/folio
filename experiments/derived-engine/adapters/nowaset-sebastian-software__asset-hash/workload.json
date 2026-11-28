@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-sebastian-software__asset-hash",
+	"family": "sebastian-software/asset-hash",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "sebastian-software/asset-hash",
+		"workload": "nowaset-sebastian-software__asset-hash",
+		"commit": "877859dd6a90ca891c15be01c8108d3406300f8c"
+	},
+	"dir": "/d/nowaset/pkgs/sebastian-software__asset-hash",
+	"module_sha256": "e612e463967cb148d68102b07944c724ad1127bbcc13054eee5078d0a30251d8",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

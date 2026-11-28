@@ -1,0 +1,7 @@
+{
+	"id": "lua-tinyyaml",
+	"family": "lua-tinyyaml",
+	"domain": "data-formats",
+	"package": "tinyyaml",
+	"notes": "application: tinyyaml (upstream https://github.com/api7/lua-tinyyaml, commit 197632c5aca09321ed89ed975613e7c16c7aaa00, v0.4.4-1-g197632c) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

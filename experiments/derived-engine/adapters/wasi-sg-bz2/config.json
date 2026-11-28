@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-bz2",
+	"family": "Sightglass",
+	"domain": "compression",
+	"provenance": "benchmark",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "7d2e43fb2b3d2ac1d96a3e5b495033255d372526ef85f68eed785e533ee2673f",
+	"ship_module": true,
+	"check": "sha256 of stdout equals the sha256 of the benchmark's own expected output file",
+	"args": ["benchmark"],
+	"preopens": {
+		".": "/d/wasi-sightglass/bz2"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"init_on_open": true,
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"input_bytes": 42000
+		}
+	}
+}

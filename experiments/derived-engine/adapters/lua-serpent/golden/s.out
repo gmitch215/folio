@@ -1,0 +1,6 @@
+rows 6000
+dump 745931 6c6eb91a 1361244 b02834bc
+load true true a7084fc2
+direct nil
+line 1500 f5556ec5
+cycle {a = 1, b = {2, 3, up = nil}, self = nil}

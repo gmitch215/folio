@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-hexojs__hexo-generator-sitemap",
+	"family": "hexojs/hexo-generator-sitemap",
+	"domain": "other",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "b1fddf05196a49f0ac6ee7507a06d94483f770f19b426278490534517a187f82",
+		"path": "node_modules/camaro/dist/camaro.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 3ac80ce7a3c2506e99b7bf69010ac00b363e6222; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

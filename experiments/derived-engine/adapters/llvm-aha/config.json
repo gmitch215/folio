@@ -1,0 +1,31 @@
+{
+	"id": "llvm-aha",
+	"family": "aha",
+	"domain": "text-processing",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "7caeaf4bb50a508e563fbca9c45d84538ef806c7a66eb16c4f2a1cc5199fc6fd",
+	"ship_module": true,
+	"source": "llvm-test-suite",
+	"check": "sha256 of stdout equals the golden from the native gcc build of the same sources, which equals the suite reference output",
+	"args": ["prog"],
+	"preopens": {
+		"/": "/d/llvm-aha",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": [],
+			"input_bytes": 16492,
+			"golden": "golden/{size}.sha256",
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/llvm-aha/aha.c"]
+			}
+		}
+	},
+	"stdin": "/d/llvm-aha/aha.c"
+}

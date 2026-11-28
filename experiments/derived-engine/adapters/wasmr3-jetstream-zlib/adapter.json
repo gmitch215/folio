@@ -1,0 +1,17 @@
+{
+	"id": "wasmr3-jetstream-zlib",
+	"family": "wasmr3:jetstream-zlib",
+	"domain": "compression",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "b252bd27e772ef00a2affe493d0d2757c92eb83320af8f3f5594bb2def101541",
+		"path": "records/jetstream-zlib/s/bin_0/replay.wasm"
+	},
+	"sizes": { "s": { "est_s": 2, "est_mb": 40 } },
+	"boundaries": ["init", "replayed", "done"],
+	"check": "sha256 of the guest memory after the replay returns equals the golden: sha256 of the browser run final guest memory (wasmr3-jetstream-zlib-oracle, in-page capture)",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "wasm-r3 526cbd3 replay of JetStream zlib-wasm; original zlib.wasm de33feb3 (JetStream 5fb9b49); size s only (one iteration recorded); merged replay module ships as module.wasm; guest and host-emulation state share the replay memory (no separate scaffold memory); expected_q 2 until measured"
+}

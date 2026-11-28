@@ -1,0 +1,6 @@
+{
+	"sizes": {
+		"s": { "width": 512, "height": 512, "rects": 3000 },
+		"m": { "width": 2048, "height": 2048, "rects": 20000 }
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"setup": [
+		"create table t as select i as id, (i * 7919) % 1000 as k, (i * 31) % 977 as v from range(%N%) r(i)",
+		"create table d as select i as k, (i * 13) % 17 as w from range(1000) r(i)"
+	],
+	"queries": [
+		"select k % 10 g, count(*), cast(sum(v) as bigint), min(v), max(v) from t group by g order by g",
+		"select w, count(*), cast(sum(v) as bigint) from t join d using (k) group by w order by w",
+		"select count(distinct v), count(distinct k), count(distinct id % 4093) from t",
+		"select id, v from t order by v desc, id limit 20",
+		"select cast(sum(rn) as bigint) from (select row_number() over (partition by k % 7 order by id) rn from t)",
+		"select cast(sum(v * v) as bigint), cast(sum(id % 17) as bigint) from t where k between 100 and 600"
+	]
+}

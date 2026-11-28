@@ -1,0 +1,25 @@
+{
+	"id": "wasmfuzz-pcre2",
+	"family": "PCRE2",
+	"domain": "text-processing",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "69cecaae09d55a6c46753673622ee7c18bdf3d28874c20023583dbfdcf532246",
+	"ship_module": true,
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"golden": "golden/{size}.sha256",
+	"fuzz": {
+		"export": "LLVMFuzzerTestOneInput",
+		"alloc": "malloc",
+		"free": "free",
+		"every": 30
+	},
+	"sizes": {
+		"s": {
+			"corpus": "/d/wasmfuzz-pcre2/s"
+		},
+		"m": {
+			"corpus": "/d/wasmfuzz-pcre2/m"
+		}
+	}
+}

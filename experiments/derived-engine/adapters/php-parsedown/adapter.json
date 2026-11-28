@@ -1,0 +1,26 @@
+{
+	"id": "php-parsedown",
+	"family": "parsedown",
+	"domain": "markdown",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 17,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "render", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned erusev/parsedown",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: erusev/parsedown 1.8.0 (upstream https://github.com/erusev/parsedown, commit 96baaad00f71ba04d76e45b4620f54d3beabd6f7) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-parsedown. "
+}

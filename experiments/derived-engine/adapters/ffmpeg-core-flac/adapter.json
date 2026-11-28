@@ -1,0 +1,17 @@
+{
+	"id": "ffmpeg-core-flac",
+	"family": "ffmpeg",
+	"domain": "media",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7",
+		"path": "build/ffmpeg-core.wasm"
+	},
+	"sizes": { "s": { "est_s": 10, "est_mb": 150 }, "m": { "est_s": 30, "est_mb": 400 } },
+	"boundaries": ["load", "iter1", "iter2", "iter3"],
+	"check": "decoded pcm sha256 per iteration equals the golden: sha256 of the generated input pcm, computed by python3 hashlib",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "@ffmpeg/core 0.12.10 (npm sha512 integrity checked), GPL-2.0-or-later, binary not redistributed; media category; a lossless round trip so the golden is the input itself"
+}

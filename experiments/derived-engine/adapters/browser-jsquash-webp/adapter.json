@@ -1,0 +1,20 @@
+{
+	"id": "browser-jsquash-webp",
+	"family": "libwebp",
+	"domain": "images",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "browser-jsquash-webp",
+	"module": {
+		"sha256": "39c279269ec1163b987b6d69749458e3d5b03b9585f58b6ca5455b76b504a305",
+		"path": "codec/enc/webp_enc.wasm"
+	},
+	"sizes": { "s": { "est_s": 20, "est_mb": 300 }, "m": { "est_s": 60, "est_mb": 600 } },
+	"boundaries": ["init", "load", "enc01", "enc02", "enc03", "enc04"],
+	"check": "lossless webp round trip reproduces every source pixel and size; the output lists each file's sha256",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "@jsquash/webp 1.5.0 (Apache-2.0; libwebp encoder, wasm compiled by the page); Kodak PNGs from inputs/kodak served locally; golden is the first run, reproduced on a second run (self-consistency, not an independent oracle)"
+}

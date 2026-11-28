@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-blyssprivacy__sdk",
+	"family": "blyssprivacy/sdk",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+		"path": "node_modules/cjs-module-lexer/dist/lexer.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit fdb7206517c249603b0c91b65f1f29f95272107c; test command npm run test -- --json --outputFile=/tmp/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

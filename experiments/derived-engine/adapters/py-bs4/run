@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/lib-hosts/py/app.ts /a/py-bs4 "$@"

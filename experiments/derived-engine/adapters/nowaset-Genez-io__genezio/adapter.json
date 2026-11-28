@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-Genez-io__genezio",
+	"family": "Genez-io/genezio",
+	"domain": "other",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "17431c6957b8ce937e1d91100b2c084f4a7185b509e6dcb66cac6fdc04cd51d3",
+		"path": "node_modules/vite/dist/node/chunks/dep-jDlpJiMN.js"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 1e68f69257a53d9b1c1f8c8a44748c48aedfbec6; test command npm run test -- --json --outputFile=/tmp/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

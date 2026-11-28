@@ -1,0 +1,8 @@
+{
+	"id": "py-markdown",
+	"family": "python-markdown",
+	"domain": "markdown",
+	"package": "Markdown 3.11.4",
+	"imports": ["markdown"],
+	"notes": "application: Markdown 3.11.4 (upstream https://github.com/Python-Markdown/markdown, commit 27c014198021f71442301319981a3ed366ae2ad1); pure python wheels extracted into /d/py-markdown/site and mounted into Pyodide with nodefs. "
+}

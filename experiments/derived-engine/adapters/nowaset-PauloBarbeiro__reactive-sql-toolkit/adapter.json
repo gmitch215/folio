@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-PauloBarbeiro__reactive-sql-toolkit",
+	"family": "PauloBarbeiro/reactive-sql-toolkit",
+	"domain": "database",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "19119b55864eb5e7266dc526487840a0ad4f7e828512f32e387ef60a6b17028b",
+		"path": "node_modules/sql.js/dist/sql-wasm.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 78a9408a344c9cbc4e1cb8d4cee313c614a54d5a; test command npm run test -- --json --outputFile=/work/jest.json; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

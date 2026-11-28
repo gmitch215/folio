@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-mozilla__source-map",
+	"family": "mozilla/source-map",
+	"domain": "other",
+	"identity": {
+		"application_family": "mozilla/source-map",
+		"workload": "nowaset-mozilla__source-map",
+		"commit": "60adcb064bf033702d954d6d3f9bc3635dcb744b"
+	},
+	"dir": "/d/nowaset/pkgs/mozilla__source-map",
+	"module_sha256": "37cefcf2a41eb27127de929980441657b7443c3fecfe7adeb69b1eb2e45e2abe",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

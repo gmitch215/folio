@@ -1,0 +1,38 @@
+{
+	"id": "wasi-libpng",
+	"family": "libpng",
+	"domain": "graphics",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "d1a2485d94604ef6f7729f606fc708a9ae3948fe8d721cadb95de67daa7b3ef9",
+	"ship_module": true,
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"args": ["pngscale"],
+	"preopens": {
+		"/data": "/d/wasi-src",
+		"/scratch": "/tmp/scratch"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"args": ["/data/img-s.png", "/scratch/out.png"],
+			"input_bytes": 2914904,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/img-s.png"]
+			}
+		},
+		"m": {
+			"args": ["/data/img-m.png", "/scratch/out.png"],
+			"input_bytes": 11668743,
+			"progress": {
+				"on": "read",
+				"fractions": [0.25, 0.5, 0.75],
+				"files": ["/d/wasi-src/img-m.png"]
+			}
+		}
+	},
+	"observable": "/tmp/scratch/out.png"
+}

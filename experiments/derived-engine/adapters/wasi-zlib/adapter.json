@@ -1,0 +1,26 @@
+{
+	"id": "wasi-zlib",
+	"family": "zlib",
+	"domain": "compression",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "471f68f5c2682aabc068e201924b9d9768e8eff6fb0cac46bff40655ec1c79c9",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 131
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 136
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "zlib 1.4 minigzip -6, stdin to stdout, built from the release tarball with wasi-sdk 34. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

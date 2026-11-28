@@ -1,0 +1,21 @@
+{
+	"id": "sqljs-queries",
+	"family": "sql.js",
+	"domain": "databases",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765",
+		"path": "pkg/dist/sql-wasm.wasm"
+	},
+	"sizes": {
+		"s": { "est_s": 4, "est_mb": 150 },
+		"m": { "est_s": 8, "est_mb": 300 },
+		"l": { "est_s": 20, "est_mb": 500 }
+	},
+	"boundaries": ["init", "load", "index", "query", "mutate", "done"],
+	"check": "sha256 of seven aggregate, join and text queries plus post-mutation totals equals the golden computed with python3 sqlite3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "sql.js 1.17.0 sql-wasm.wasm; the database file lives in emscripten MEMFS outside wasm memory, so wasm pages are the page cache, parser and malloc state; seeded LCG data (lib/js/gen.ts)"
+}

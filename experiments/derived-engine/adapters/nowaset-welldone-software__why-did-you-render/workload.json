@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-welldone-software__why-did-you-render",
+	"family": "welldone-software/why-did-you-render",
+	"domain": "image",
+	"identity": {
+		"application_family": "welldone-software/why-did-you-render",
+		"workload": "nowaset-welldone-software__why-did-you-render",
+		"commit": "fea014f823466db12dfe3b6606cd354fd051087a"
+	},
+	"dir": "/d/nowaset/pkgs/welldone-software__why-did-you-render",
+	"module_sha256": "be2dc7da3885e55013c8da58d7ba356705d932459db94ada37d5de2fa8733cfe",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

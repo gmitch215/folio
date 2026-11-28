@@ -1,0 +1,20 @@
+{
+	"id": "browser-jsquash-jpeg",
+	"family": "mozjpeg",
+	"domain": "images",
+	"provenance": "npm",
+	"host": "browser",
+	"runner": "browser",
+	"browser": "chromium",
+	"data": "browser-jsquash-jpeg",
+	"module": {
+		"sha256": "24d4177f1c4963e2058b107189249651c61fdef125570e79b1dfb63c8bb49326",
+		"path": "codec/enc/mozjpeg_enc.wasm"
+	},
+	"sizes": { "s": { "est_s": 20, "est_mb": 300 }, "m": { "est_s": 60, "est_mb": 600 } },
+	"boundaries": ["init", "load", "enc01", "enc02", "enc03", "enc04"],
+	"check": "decoded size matches and mean absolute error stays under 4 levels on every image; the output lists each file sha256",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "@jsquash/jpeg 1.6.0 (Apache-2.0; mozjpeg encoder, a different codebase from libwebp); lossy, so the check is a decode and an error bound, not a byte round trip; Kodak PNGs from inputs/kodak; golden is the first run"
+}

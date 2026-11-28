@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-warp-contracts__warp-wasm-metering",
+	"family": "warp-contracts/warp-wasm-metering",
+	"domain": "compiler-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "8e0bd2f46279dd36fb12763412ef64d5e4367df02ef482b5ef272a947814d9d0",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit b464516ee556d4ae323362fc8421d7563ca5d08c; test command npm run test; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

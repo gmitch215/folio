@@ -1,0 +1,5 @@
+{
+	"s": { "n": 64, "figs": 2, "pts": 200, "input_bytes": 20000 },
+	"m": { "n": 200, "figs": 6, "pts": 2000, "input_bytes": 150000 },
+	"l": { "n": 384, "figs": 12, "pts": 20000, "input_bytes": 600000 }
+}

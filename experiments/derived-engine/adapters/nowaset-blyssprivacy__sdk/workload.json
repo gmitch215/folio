@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-blyssprivacy__sdk",
+	"family": "blyssprivacy/sdk",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "blyssprivacy/sdk",
+		"workload": "nowaset-blyssprivacy__sdk",
+		"commit": "fdb7206517c249603b0c91b65f1f29f95272107c"
+	},
+	"dir": "/d/nowaset/pkgs/blyssprivacy__sdk",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

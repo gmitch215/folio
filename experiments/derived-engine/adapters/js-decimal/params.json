@@ -1,0 +1,4 @@
+{
+	"s": { "prec": 200, "fact": 400, "pow": 1200, "n": 400, "input_bytes": 1000 },
+	"m": { "prec": 400, "fact": 700, "pow": 2400, "n": 700, "input_bytes": 2400 }
+}

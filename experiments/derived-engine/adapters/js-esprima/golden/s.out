@@ -1,0 +1,5 @@
+src 483282 081d9e43
+parse 1600 1600
+tokens 171200 {"Identifier":38400,"Keyword":25600,"Null":1600,"Numeric":9600,"Punctuator":92800,"RegularExpression":1600,"String":1600}
+visit 120001 {"ArrayExpression":1600,"AssignmentExpression":3200,"BinaryExpression":8000,"BlockStatement":8000,"BreakStatement":1600,"CatchClause":1600,"ContinueStatement":1600,"ExpressionStatement":6400,"ForStatement":1600,"FunctionDeclaration":1600,"Identifier":40000,"IfStatement":1600,"Literal":14400,"LogicalExpression":1600,"MemberExpression":3200,"NewExpression":1600,"Program":1,"ReturnStatement":1600,"SwitchCase":3200,"SwitchStatement":1600,"ThrowStatement":1600,"TryStatement":1600,"UpdateExpression":4800,"VariableDeclaration":3200,"VariableDeclarator":4800}
+errors 45 f0

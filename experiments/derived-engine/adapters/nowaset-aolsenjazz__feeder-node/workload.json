@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-aolsenjazz__feeder-node",
+	"family": "aolsenjazz/feeder-node",
+	"domain": "audio-video",
+	"identity": {
+		"application_family": "aolsenjazz/feeder-node",
+		"workload": "nowaset-aolsenjazz__feeder-node",
+		"commit": "8589750d4e388a62c162946f665fb036317e25bb"
+	},
+	"dir": "/d/nowaset/pkgs/aolsenjazz__feeder-node",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

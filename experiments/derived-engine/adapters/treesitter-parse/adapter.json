@@ -1,0 +1,30 @@
+{
+	"id": "treesitter-parse",
+	"family": "tree-sitter",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "488beeff7adb7fd7e21e97cc29a43dc6d031977755eda892d6d96c7f456cfdec",
+		"path": "pkg/web-tree-sitter.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 4,
+			"est_mb": 150
+		},
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"l": {
+			"est_s": 40,
+			"est_mb": 700
+		}
+	},
+	"boundaries": ["init", "load", "parse", "done"],
+	"check": "function, return, rule_set and declaration node counts of parsed generated JavaScript, Python and CSS (full and incremental parse) equal the counts the generator implies",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "web-tree-sitter 0.27.2 with three grammars of @vscode/tree-sitter-wasm 0.3.1 loaded as side modules into the runtime memory (tree-sitter-wasms 0.1.13 grammars use the legacy dylink section and fail to load); grammars live in /d/treesitter-parse/vscode-grammars"
+}

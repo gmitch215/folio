@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-Quramy__pico-ml",
+	"family": "Quramy/pico-ml",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "Quramy/pico-ml",
+		"workload": "nowaset-Quramy__pico-ml",
+		"commit": "aa71d74b15b9030a80a653621437b3cff52aabc4"
+	},
+	"dir": "/d/nowaset/pkgs/Quramy__pico-ml",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

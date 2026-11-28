@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-quicksort",
+	"family": "Sightglass",
+	"domain": "algorithms",
+	"provenance": "benchmark",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "83012a694a086d69e665b4da65af3665083922091d34ebc8c75f22775a9edc55",
+	"ship_module": true,
+	"check": "sha256 of stdout equals the sha256 of the benchmark's own expected output file",
+	"args": ["benchmark"],
+	"preopens": {
+		".": "/d/wasi-sightglass/quicksort"
+	},
+	"mkdirs": ["/tmp/scratch"],
+	"init_on_open": true,
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"s": {
+			"input_bytes": 3
+		}
+	}
+}

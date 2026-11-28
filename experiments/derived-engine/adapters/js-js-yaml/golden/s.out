@@ -1,0 +1,5 @@
+rows 12000
+dump 2144840 16f0bbbb
+load 12000 true 0f6cc659
+many 2000 0ea861cb
+loadAll [{"a":1},{"b":2},["x","y"]]

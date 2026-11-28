@@ -1,0 +1,26 @@
+{
+	"id": "php-fastroute",
+	"family": "fast-route",
+	"domain": "networking",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 26,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "build", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned nikic/fast-route",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: nikic/fast-route 1.3.1 (upstream https://github.com/nikic/FastRoute, commit 7476684f39bb9124b3be69ed3d84b66723920298) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-fastroute. "
+}

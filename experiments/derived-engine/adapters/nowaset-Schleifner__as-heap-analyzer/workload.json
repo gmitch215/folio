@@ -1,0 +1,23 @@
+{
+	"adapter": "nowaset-Schleifner__as-heap-analyzer",
+	"family": "Schleifner/as-heap-analyzer",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "Schleifner/as-heap-analyzer",
+		"workload": "nowaset-Schleifner__as-heap-analyzer",
+		"commit": "85910b5fd0a6b89095ab1415825b4481dc79687c"
+	},
+	"dir": "/d/nowaset/pkgs/Schleifner__as-heap-analyzer",
+	"module_sha256": "4abadfe41db5e099f09a77a1030460d9a36afdc90afd333ea67ae577ab4165e3",
+	"cmd": [
+		"npm",
+		"run",
+		"test:unit",
+		"--",
+		"--json",
+		"--outputFile=/work/jest.json",
+		"--forceExit"
+	],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

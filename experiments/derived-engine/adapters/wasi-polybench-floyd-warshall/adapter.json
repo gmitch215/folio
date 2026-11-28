@@ -1,0 +1,30 @@
+{
+	"id": "wasi-polybench-floyd-warshall",
+	"family": "PolyBench/C",
+	"domain": "scientific",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "fef60599fd0007d0fbe3ab549c3cc5a39a60ca8ec7225d7ff78c94aedb27f082",
+		"path": "module-s.wasm"
+	},
+	"modules": {
+		"s": "fef60599fd0007d0fbe3ab549c3cc5a39a60ca8ec7225d7ff78c94aedb27f082",
+		"m": "f456ad93cdafedf5e6001da117e6c15685d1dbdaeefaa0c2beaa66390f532878"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 143
+		},
+		"m": {
+			"est_s": 39,
+			"est_mb": 284
+		}
+	},
+	"boundaries": ["start", "init", "kernel", "done"],
+	"check": "sha256 of the array dump (stderr) equals the golden from the native gcc build of the same kernel and data set",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "PolyBench/C 4.2.1 (MatthiasJReisinger/PolyBenchC-4.2.1 at 3e872547) kernel floyd-warshall (all pairs shortest paths on integers), MEDIUM data set for s and LARGE for m, one module per size. Built with wasi-sdk 34; polybench.c is patched to call the folio.boundary import when the timer starts (arrays initialised) and stops (kernel finished). Boundaries: start (constructor), init, kernel, done. Only +,-,*,/ and sqrt are used so wasm and the native gcc build (-ffp-contract=off) agree bit for bit; the array dump is the checked output."
+}

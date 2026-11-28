@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-newdash__wasm-native-template",
+	"family": "newdash/wasm-native-template",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "newdash/wasm-native-template",
+		"workload": "nowaset-newdash__wasm-native-template",
+		"commit": "6b309e6d56fc8b4c2528c81f5dbfff62745beb50"
+	},
+	"dir": "/d/nowaset/pkgs/newdash__wasm-native-template",
+	"module_sha256": "c970e48f3dd915c207e3e7b7b88050ae0ca65c41525b966360793ab212cf2b73",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

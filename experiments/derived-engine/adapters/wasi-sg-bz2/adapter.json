@@ -1,0 +1,22 @@
+{
+	"id": "wasi-sg-bz2",
+	"family": "Sightglass",
+	"domain": "compression",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"sha256": "7d2e43fb2b3d2ac1d96a3e5b495033255d372526ef85f68eed785e533ee2673f",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 10,
+			"est_mb": 200
+		}
+	},
+	"boundaries": ["init", "start", "end", "done"],
+	"check": "sha256 of stdout equals the sha256 of the benchmark's own expected output file",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Sightglass benchmark bz2 (bytecodealliance/sightglass f0d2040f, prebuilt benchmark.wasm and its workload files): bzip2 compress and decompress round trip of the default input. bench.start and bench.end are host imports and become the start and end boundaries; init is the first path_open. Only size s exists: the suite ships one workload per benchmark with one expected output, and no independent oracle exists for a rescaled one."
+}

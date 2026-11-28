@@ -1,0 +1,26 @@
+{
+	"id": "lua-serpent",
+	"family": "serpent",
+	"domain": "data-formats",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "95f3f19ddb740125883bc41d5ec670cd0828e7b58c8bdad385323cbff497b55c",
+		"path": "pkg/dist/glue.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 11,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "dump", "reload", "line", "done"],
+	"check": "output text (hashes, counts and sums of every parsed, rendered or serialized result) equals the golden computed by native lua 5.4.7 with the same pinned commit",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: serpent (upstream https://github.com/pkulchenko/serpent, commit 139fc18263bc5ffecc1729147891f1eb383046bf, 0.30-12-g139fc18) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

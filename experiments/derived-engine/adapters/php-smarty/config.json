@@ -1,0 +1,39 @@
+{
+	"id": "php-smarty",
+	"family": "smarty",
+	"domain": "templating",
+	"provenance": "corpus",
+	"module": "/d/wasi-shared/php-cgi-8.2.6.wasm",
+	"module_sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+	"ship_module": false,
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned smarty/smarty",
+	"args": [
+		"php-cgi",
+		"-q",
+		"-d",
+		"memory_limit=1G",
+		"-d",
+		"display_errors=0",
+		"-f",
+		"/prog/prog.php",
+		"--",
+		"/data",
+		"{size}",
+		"/lib"
+	],
+	"preopens": {
+		"/prog": "{dir}",
+		"/data": "/d/php-smarty",
+		"/lib": "/a/lib-hosts/php",
+		"/tmp": "/tmp"
+	},
+	"golden": "golden/{size}.sha256",
+	"sizes": {
+		"m": {
+			"input_bytes": 0
+		},
+		"s": {
+			"input_bytes": 0
+		}
+	}
+}

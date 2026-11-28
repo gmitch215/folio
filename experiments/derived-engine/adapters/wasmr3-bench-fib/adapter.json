@@ -1,0 +1,22 @@
+{
+	"id": "wasmr3-bench-fib",
+	"app": "fib",
+	"family": "wasmr3-bench:fib",
+	"domain": "wasm-r3-bench",
+	"provenance": "benchmark",
+	"host": "node",
+	"module": {
+		"path": "wasm-r3-bench/fib.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 5,
+			"est_mb": 256
+		}
+	},
+	"boundaries": ["init", "replayed", "done"],
+	"check": "self-reported: main() returned without a trap; no oracle, golden or trace ships with wasm-r3-bench",
+	"expected_q": 2,
+	"profile": false,
+	"notes": "wasm-r3-bench fib.wasm from doehyunbaek/wasm-benchmarks 576f499 (wasm-r3-bench/); a published replay with no imports; one main() call; est fields not calibrated; a deterministic replay does not show the original application was deterministic"
+}

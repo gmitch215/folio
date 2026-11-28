@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-mylifenp__string-color",
+	"family": "mylifenp/string-color",
+	"domain": "text-i18n",
+	"identity": {
+		"application_family": "mylifenp/string-color",
+		"workload": "nowaset-mylifenp__string-color",
+		"commit": "313f117ae80c8f3f9714b289cfe33560459bdf36"
+	},
+	"dir": "/d/nowaset/pkgs/mylifenp__string-color",
+	"module_sha256": "e55ee035c712c58277de6db4af193b4db944b7a8dd612eccc08df3f27b9ab6e9",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

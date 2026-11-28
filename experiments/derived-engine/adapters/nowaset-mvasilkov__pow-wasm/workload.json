@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-mvasilkov__pow-wasm",
+	"family": "mvasilkov/pow-wasm",
+	"domain": "crypto",
+	"identity": {
+		"application_family": "mvasilkov/pow-wasm",
+		"workload": "nowaset-mvasilkov__pow-wasm",
+		"commit": "6aea0d843c635143943ea33611bbc120af568570"
+	},
+	"dir": "/d/nowaset/pkgs/mvasilkov__pow-wasm",
+	"module_sha256": "a682b6de06d21cab94a0b207216c48a10eff7c303e9ccf8e3912ab223aae3fe0",
+	"cmd": ["npm", "run", "test", "--", "--tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

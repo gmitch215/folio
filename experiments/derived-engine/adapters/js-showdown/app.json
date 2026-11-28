@@ -1,0 +1,8 @@
+{
+	"id": "js-showdown",
+	"family": "showdown",
+	"domain": "markdown",
+	"package": "showdown 2.1.0",
+	"lib": "dist/showdown.js",
+	"notes": "application: showdown 2.1.0 (upstream https://github.com/showdownjs/showdown.git, commit 9958ba5cfaf01c93ea9e1a48650fb3074eff98ce) from the npm tarball file dist/showdown.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

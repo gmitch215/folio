@@ -1,0 +1,26 @@
+{
+	"id": "py-sqlparse",
+	"family": "sqlparse",
+	"domain": "databases",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 24,
+			"est_mb": 350
+		},
+		"s": {
+			"est_s": 20,
+			"est_mb": 350
+		}
+	},
+	"boundaries": ["init", "load", "gen", "format", "parse", "split", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: sqlparse 0.6.1 (upstream https://github.com/andialbrecht/sqlparse, commit 09dbe1eec31ed1b3cd05366748865f11ba427d32); pure python wheels extracted into /d/py-sqlparse/site and mounted into Pyodide with nodefs. "
+}

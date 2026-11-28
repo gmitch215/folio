@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-cheeriojs__cheerio",
+	"family": "cheeriojs/cheerio",
+	"domain": "database",
+	"identity": {
+		"application_family": "cheeriojs/cheerio",
+		"workload": "nowaset-cheeriojs__cheerio",
+		"commit": "eb9feb4e816efad7c377905f7c2d0c28fb5e7897"
+	},
+	"dir": "/d/nowaset/pkgs/cheeriojs__cheerio",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

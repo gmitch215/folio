@@ -1,0 +1,26 @@
+{
+	"id": "wasi-expat",
+	"family": "expat",
+	"domain": "xml-data",
+	"provenance": "source-built",
+	"host": "node",
+	"module": {
+		"sha256": "c637961ee434b5c96328c4852760b6cc6aa00acb87b80e7009f5b53dc89973c5",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 9,
+			"est_mb": 163
+		},
+		"m": {
+			"est_s": 5,
+			"est_mb": 220
+		}
+	},
+	"boundaries": ["init", "p25", "p50", "p75", "done"],
+	"check": "sha256 of the output (file) equals the golden from the native build of the same source",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "expat 2.11.0 xmlwf -d writing canonical XML of a generated catalog with an internal entity. Built in the folio-wasi-sdk:34 image (wasi-sdk 34, sources pinned in lib/wasi/recipes) and run under node:wasi; boundaries are fractions of input bytes read plus init at the first read and done at exit. Golden from the native gcc build of the same source."
+}

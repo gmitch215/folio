@@ -1,0 +1,14 @@
+{
+	"id": "wasi-lua",
+	"family": "Lua",
+	"domain": "runtimes",
+	"provenance": "source-built",
+	"module": "{dir}/module.wasm",
+	"module_sha256": "b8df07033324b1823d70a5a52b0b94249231ad2d4f1a986f76db6fc2be15fa78",
+	"ship_module": true,
+	"check": "sha256 of stdout equals the golden from the native lua 5.4.8 built from the same source",
+	"args": ["lua", "/prog/prog.lua", "/data", "{size}"],
+	"preopens": { "/prog": "{dir}", "/data": "/d/wasi-shared", "/tmp": "/tmp" },
+	"golden": "golden/{size}.sha256",
+	"sizes": { "s": { "input_bytes": 2000000 }, "m": { "input_bytes": 6000000 } }
+}

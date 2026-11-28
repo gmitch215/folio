@@ -1,0 +1,16 @@
+{
+	"sizes": {
+		"s": { "records": 2000 },
+		"m": { "records": 40000 }
+	},
+	"filters": [
+		"map(.score) | add",
+		"group_by(.grp) | map({grp: .[0].grp, n: length, total: (map(.score) | add)})",
+		"[.[] | select(.score > 500) | .id] | length",
+		"map(.name | ascii_upcase) | unique | length",
+		"sort_by(.score, .id) | .[0:5] | map(.id)",
+		"[.[] | .name | length] | add",
+		"map(select(.name | test(\"ab\"))) | length",
+		"map(.grp) | unique | length"
+	]
+}

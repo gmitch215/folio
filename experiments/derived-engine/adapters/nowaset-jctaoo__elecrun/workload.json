@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-jctaoo__elecrun",
+	"family": "jctaoo/elecrun",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "jctaoo/elecrun",
+		"workload": "nowaset-jctaoo__elecrun",
+		"commit": "c6e6a4d2f308c7b98f0eec34b578b0254ad27e61"
+	},
+	"dir": "/d/nowaset/pkgs/jctaoo__elecrun",
+	"module_sha256": "6e2187a47639cdf2cecbf91b6707ff3897a0ec69437a8a0465cde3299936bc42",
+	"cmd": ["npm", "run", "test", "--", "--json", "--outputFile=/tmp/work/jest.json"],
+	"reporter": "jest-json",
+	"check": "sha256 of the normalised test outcomes (jest-json) equals the golden recorded from a clean offline run"
+}

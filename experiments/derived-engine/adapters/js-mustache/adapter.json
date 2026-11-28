@@ -1,0 +1,26 @@
+{
+	"id": "js-mustache",
+	"family": "mustache.js",
+	"domain": "templating",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "105c3bed22d457e43e3d1c3c1c6959fda62a8fe06f0fc8a985303c3a2be72232",
+		"path": "node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "render", "many", "done"],
+	"check": "output text (hashes, counts and sums of every parsed, rendered or serialized result) equals the golden computed by node (v8) evaluating the same script with the same pinned package",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: mustache 4.2.0 (upstream https://github.com/janl/mustache.js.git, commit 813e273a658677852ab37e6f47c98a9d9352ccde) from the npm tarball file mustache.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

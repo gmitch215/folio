@@ -1,0 +1,26 @@
+{
+	"id": "wabt-assemble",
+	"family": "wabt",
+	"domain": "dev-tools",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "b90355cbb3066b630b2f864f8bf5f6a16c1736aee85fa17c678b7cd948d9daa8",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 2,
+			"est_mb": 90
+		},
+		"m": {
+			"est_s": 2,
+			"est_mb": 90
+		}
+	},
+	"boundaries": ["init", "generate", "assemble", "run", "done"],
+	"check": "i32 results of every assembled function equal the golden from python3 integer arithmetic",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "wabt 1.0.39; the wasm is a binaryDecode string literal in index.js, extracted from index.js into module.wasm; the generated module is assembled with parseWat and toBinary then run"
+}

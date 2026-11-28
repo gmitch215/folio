@@ -1,0 +1,26 @@
+{
+	"id": "php-mustache",
+	"family": "mustache.php",
+	"domain": "templating",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "render", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned mustache/mustache",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: mustache/mustache 3.2.0 (upstream https://github.com/bobthecow/mustache.php, commit bd4fb2e45ac2df0570c0f4da6898054a950d1ed0) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-mustache. "
+}

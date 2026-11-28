@@ -1,0 +1,8 @@
+{
+	"id": "js-esprima",
+	"family": "esprima",
+	"domain": "compiler-tools",
+	"package": "esprima 4.0.1",
+	"lib": "dist/esprima.js",
+	"notes": "application: esprima 4.0.1 (upstream https://github.com/jquery/esprima.git, commit 0ed4b8afdf2abd416f738977672c6232836f410a) from the npm tarball file dist/esprima.js, evaluated as a script inside quickjs-emscripten 0.32.0 (release-sync wasm); golden from node (v8) running the same script in a fresh vm context. Output holds hashes and integers only."
+}

@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-audiojs__audio-decode",
+	"family": "audiojs/audio-decode",
+	"domain": "audio-video",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "24d45be965641a6fa08a9ef5c5a70b13d0a72647290abd04688ecfd6ecafe572",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 87618eab4c059afea0bafc2c1a355b25c07a8fab; test command npm run test; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

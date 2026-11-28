@@ -1,0 +1,26 @@
+{
+	"id": "php-sebastian-diff",
+	"family": "sebastian/diff",
+	"domain": "text-processing",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 15,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "diff", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned sebastian/diff",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: sebastian/diff 6.0.2 (upstream https://github.com/sebastianbergmann/diff, commit b4ccd857127db5d41a5b676f24b51371d76d8544) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-sebastian-diff. "
+}

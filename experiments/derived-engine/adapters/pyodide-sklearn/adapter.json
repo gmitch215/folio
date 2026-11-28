@@ -1,0 +1,30 @@
+{
+	"id": "pyodide-sklearn",
+	"family": "scikit-learn",
+	"domain": "scientific",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 15,
+			"est_mb": 600
+		},
+		"m": {
+			"est_s": 30,
+			"est_mb": 800
+		},
+		"l": {
+			"est_s": 90,
+			"est_mb": 1200
+		}
+	},
+	"boundaries": ["init", "load", "gen", "linear", "kmeans", "logreg", "tree", "knn"],
+	"check": "recovered linear coefficients, k-means partition purity and sizes, perfect logistic, tree and k-nn fits on separable seeded data equal the answers fixed by the generator, computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "interpreter family: pyodide.asm.wasm 314.0.8 (CPython 3.14.2); scikit-learn 1.8.0, scipy 1.18.0, numpy, joblib and threadpoolctl wheels from /d/pyodide; known-answer data (separable clusters, exact linear target); the module is the shared Pyodide interpreter, the family is the workload (scikit-learn)"
+}

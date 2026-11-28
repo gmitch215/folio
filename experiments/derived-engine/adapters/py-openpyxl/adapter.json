@@ -1,0 +1,26 @@
+{
+	"id": "py-openpyxl",
+	"family": "openpyxl",
+	"domain": "documents",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 400
+		},
+		"s": {
+			"est_s": 23,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "gen", "write", "read", "formulas", "done"],
+	"check": "canonical json of the workload results equals the golden computed by native python3 with the same pinned wheels",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: openpyxl 3.1.5 (upstream https://foss.heptapod.net/openpyxl/openpyxl, release 3.1.5, wheel sha256 5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2); pure python wheels extracted into /d/py-openpyxl/site and mounted into Pyodide with nodefs. "
+}

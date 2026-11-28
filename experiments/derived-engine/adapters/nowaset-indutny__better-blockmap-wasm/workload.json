@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-indutny__better-blockmap-wasm",
+	"family": "indutny/better-blockmap-wasm",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "indutny/better-blockmap-wasm",
+		"workload": "nowaset-indutny__better-blockmap-wasm",
+		"commit": "c5c7e69318923b6bb7ddd725ed1bc2d19cddb8aa"
+	},
+	"dir": "/d/nowaset/pkgs/indutny__better-blockmap-wasm",
+	"module_sha256": "c71a157382503cb9c4793702c0a10df572fe4576ee93ee4301e98bb36b01c215",
+	"cmd": ["npm", "run", "test", "--", "--tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

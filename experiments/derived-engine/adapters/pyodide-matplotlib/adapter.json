@@ -1,0 +1,30 @@
+{
+	"id": "pyodide-matplotlib",
+	"family": "matplotlib",
+	"domain": "graphics",
+	"provenance": "pyodide",
+	"host": "pyodide",
+	"module": {
+		"sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+		"path": "/opt/folio/pyodide/pyodide.asm.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 15,
+			"est_mb": 600
+		},
+		"m": {
+			"est_s": 30,
+			"est_mb": 800
+		},
+		"l": {
+			"est_s": 60,
+			"est_mb": 1000
+		}
+	},
+	"boundaries": ["init", "load", "gen", "figimage", "plots", "hist"],
+	"check": "a figimage-placed pixel array survives the Agg png render unchanged (region digest), rendered plot png signature and dimensions, and histogram bin counts equal values computed natively with python3",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "interpreter family: pyodide.asm.wasm 314.0.8 (CPython 3.14.2); matplotlib 3.10.8 with numpy, Pillow, contourpy, kiwisolver, fonttools wheels from /d/pyodide; plot pixel contents beyond the figimage region are not checked (font rasterisation differs by build)"
+}

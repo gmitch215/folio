@@ -1,0 +1,59 @@
+{
+	"id": "wasmfuzz-pcre2",
+	"family": "PCRE2",
+	"domain": "text-processing",
+	"provenance": "source-built",
+	"host": "node",
+	"source": "wasmfuzz",
+	"module": {
+		"sha256": "69cecaae09d55a6c46753673622ee7c18bdf3d28874c20023583dbfdcf532246",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 14,
+			"est_mb": 152
+		},
+		"m": {
+			"est_s": 27,
+			"est_mb": 161
+		}
+	},
+	"boundaries": [
+		"init",
+		"i30",
+		"i60",
+		"i90",
+		"i120",
+		"i150",
+		"i180",
+		"i210",
+		"i240",
+		"i270",
+		"i300",
+		"i330",
+		"i360",
+		"i390",
+		"i420",
+		"i450",
+		"i480",
+		"i510",
+		"i540",
+		"i570",
+		"i600",
+		"i630",
+		"i660",
+		"i690",
+		"i720",
+		"i750",
+		"i780",
+		"i810",
+		"i840",
+		"i870",
+		"done"
+	],
+	"check": "sha256 of the emitted stream (each call output in corpus order) equals the golden from the native driver of the same target",
+	"expected_q": 2,
+	"profile": true,
+	"notes": "PCRE2 (PCRE2Project/pcre2 0705b4a3, 8-bit, Unicode support, no JIT) through a libFuzzer-style target: byte 0 selects options, byte 1 the pattern length, then pattern and subject; the target emits the compile error or up to 16 matches (rc and ovector pairs). Corpus: the first inputs cycle through a hand-written pattern list three times, the rest use random pattern bytes; flags and subjects are random. The target shape is ours; the upstream pcre2 fuzz support (pcre2fuzzcheck, a differential checker) is not used. Inputs per size: {'s': 150, 'm': 900}. Boundaries: init, one every 30 inputs, done."
+}

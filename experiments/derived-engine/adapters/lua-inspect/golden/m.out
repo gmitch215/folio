@@ -1,0 +1,18 @@
+rows 24000
+inspect 4956459 318f8c3a
+each 24000 0eb8bf2c
+options 42002 228d8d11 1004762 3c4bace5 {
+  x = 1,
+  <metatable> = {
+    __index = {
+      y = 2
+    },
+    __tostring = <function 1>
+  }
+} <1>{ 1, 2, <table 1> }
+keys { "a",
+  [2.5] = "f",
+  [3] = "c",
+  [true] = 2,
+  x = 1
+}

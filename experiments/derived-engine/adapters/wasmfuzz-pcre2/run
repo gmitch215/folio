@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/lib/wasi/harness.ts /a/wasmfuzz-pcre2/config.json "$@"

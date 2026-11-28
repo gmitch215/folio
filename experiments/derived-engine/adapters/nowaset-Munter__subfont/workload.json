@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-Munter__subfont",
+	"family": "Munter/subfont",
+	"domain": "image",
+	"identity": {
+		"application_family": "Munter/subfont",
+		"workload": "nowaset-Munter__subfont",
+		"commit": "e66d771ab7a701b84e94ccba6ab25f0be480e7d3"
+	},
+	"dir": "/d/nowaset/pkgs/Munter__subfont",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}

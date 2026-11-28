@@ -1,0 +1,7 @@
+{
+	"id": "lua-serpent",
+	"family": "serpent",
+	"domain": "data-formats",
+	"package": "serpent",
+	"notes": "application: serpent (upstream https://github.com/pkulchenko/serpent, commit 139fc18263bc5ffecc1729147891f1eb383046bf, 0.30-12-g139fc18) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

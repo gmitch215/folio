@@ -1,0 +1,30 @@
+{
+	"id": "hashwasm-kdf",
+	"family": "hash-wasm",
+	"domain": "crypto",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "7902beed531819cd027c3737aefec3c6bf6d37d0db41ecd6cff0cef0b77a0e89",
+		"path": "modules/scrypt.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 6,
+			"est_mb": 150
+		},
+		"m": {
+			"est_s": 12,
+			"est_mb": 300
+		},
+		"l": {
+			"est_s": 40,
+			"est_mb": 400
+		}
+	},
+	"boundaries": ["init", "load", "done"],
+	"check": "scrypt digests equal python3 hashlib.scrypt",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "scrypt module extracted from the base64 embedded in hash-wasm 4.13.0; each call instantiates a fresh instance, so each boundary reads the latest one; data dir is a symlink to hashwasm-digest"
+}

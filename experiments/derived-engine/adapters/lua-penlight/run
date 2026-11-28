@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node /a/lib-hosts/lua/app.ts /a/lua-penlight "$@"

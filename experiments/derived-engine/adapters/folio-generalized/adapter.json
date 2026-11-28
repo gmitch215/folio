@@ -1,0 +1,26 @@
+{
+	"id": "folio-generalized",
+	"family": "Folio",
+	"domain": "regions",
+	"provenance": "production",
+	"host": "node",
+	"module": {
+		"sha256": "9169ad33306925c9d9a890a8049a8c1e1670464bcff78e0be11da78054b0cc19",
+		"path": "module.wasm"
+	},
+	"sizes": {
+		"s": {
+			"est_s": 3,
+			"est_mb": 40
+		},
+		"m": {
+			"est_s": 20,
+			"est_mb": 80
+		}
+	},
+	"boundaries": ["init", "load", "run"],
+	"check": "sum and the sha256 of the final word region equal a python3 port of tests/c/generalized.c",
+	"expected_q": 4,
+	"profile": false,
+	"notes": "Folio's generalized fixture (tests/c/generalized.c, build/generalized.wasm built 2026-11-23): a xorshift kernel over count words of one region, one program() call. The sum comes back on the wasm stack. Not profiled."
+}

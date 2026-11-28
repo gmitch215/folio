@@ -1,0 +1,26 @@
+{
+	"id": "php-semver",
+	"family": "composer/semver",
+	"domain": "dev-tools",
+	"provenance": "corpus",
+	"host": "node",
+	"module": {
+		"sha256": "edb29de7cd80597292670499846db56929af1166459c4a776ef606aef357c93b",
+		"path": "/d/wasi-shared/php-cgi-8.2.6.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 20,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 27,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "gen", "normalize", "sort", "done"],
+	"check": "stdout (hashes of every rendered or parsed result) equals the golden file produced by native php 8.5 with the same extensions on the same program and the pinned composer/semver",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: composer/semver 3.6.0 (upstream https://github.com/composer/semver, commit d92543b7ede9c4ec6b59853cefb061e39866d2cf) run as library code under php-cgi 8.2.6 on node:wasi; vendored with composer into /d/php-semver. "
+}

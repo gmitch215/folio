@@ -1,0 +1,4 @@
+{
+	"result": "roundtrip de33feb3bf734853dc6119654671827c3302c1873ce0c06b28eb9b1be5d8f2d9\nroundtrip de33feb3bf734853dc6119654671827c3302c1873ce0c06b28eb9b1be5d8f2d9\nroundtrip de33feb3bf734853dc6119654671827c3302c1873ce0c06b28eb9b1be5d8f2d9\n",
+	"source": "python3 hashlib sha256 of build/zlib.wasm, 3 iteration(s)"
+}

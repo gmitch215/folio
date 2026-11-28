@@ -1,0 +1,1 @@
+{"result": "{\"kmeans\": {\"distinct\": true, \"pure\": true, \"sizes\": [363, 374, 381, 382]}, \"knn\": {\"all_correct\": true, \"queries\": 750}, \"linear\": {\"close\": true, \"coef\": [3, -2, 5, 0, 7], \"intercept\": 11, \"pred\": true}, \"logreg\": {\"acc_exact\": true, \"rows\": 744}, \"tree\": {\"classes\": [0, 1, 2, 3], \"holdout\": true, \"train\": true}}"}

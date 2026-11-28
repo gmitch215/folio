@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-Tschrock__esbuild-plugin-wasm",
+	"family": "Tschrock/esbuild-plugin-wasm",
+	"domain": "compiler-tools",
+	"identity": {
+		"application_family": "Tschrock/esbuild-plugin-wasm",
+		"workload": "nowaset-Tschrock__esbuild-plugin-wasm",
+		"commit": "04ce98be15b9471980c150eb142d51b20a7dd8bd"
+	},
+	"dir": "/d/nowaset/pkgs/Tschrock__esbuild-plugin-wasm",
+	"module_sha256": "0e6513d04dfe27e7e3ac61678b209ae90c62aa8668fb98ac3c611a64307ff21b",
+	"cmd": ["npm", "run", "test"],
+	"reporter": "none",
+	"check": "sha256 of the normalised test outcomes (exit status only, no machine reporter) equals the golden recorded from a clean offline run"
+}

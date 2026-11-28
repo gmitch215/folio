@@ -1,0 +1,26 @@
+{
+	"id": "lua-etlua",
+	"family": "etlua",
+	"domain": "templating",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "95f3f19ddb740125883bc41d5ec670cd0828e7b58c8bdad385323cbff497b55c",
+		"path": "pkg/dist/glue.wasm"
+	},
+	"sizes": {
+		"m": {
+			"est_s": 10,
+			"est_mb": 300
+		},
+		"s": {
+			"est_s": 10,
+			"est_mb": 300
+		}
+	},
+	"boundaries": ["init", "load", "gen", "compile", "render", "done"],
+	"check": "output text (hashes, counts and sums of every parsed, rendered or serialized result) equals the golden computed by native lua 5.4.7 with the same pinned commit",
+	"expected_q": 4,
+	"profile": true,
+	"notes": "application: etlua (upstream https://github.com/leafo/etlua, commit 8dda2e5aeb4413446172a562a9a374b700054836, v1.3.0-4-g8dda2e5) run as pure lua under wasmoon 1.16.0 (Lua 5.4 in glue.wasm); sources are mounted into the glue file system; golden from native lua 5.4.7 built from lua.org source. Output holds hashes and integers only, never table iteration order."
+}

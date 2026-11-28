@@ -1,0 +1,23 @@
+{
+	"id": "nowaset-mylifenp__string-color",
+	"family": "mylifenp/string-color",
+	"domain": "text-i18n",
+	"provenance": "npm",
+	"host": "node",
+	"module": {
+		"sha256": "e55ee035c712c58277de6db4af193b4db944b7a8dd612eccc08df3f27b9ab6e9",
+		"path": ""
+	},
+	"sizes": {
+		"s": {
+			"est_s": 120,
+			"est_mb": 500
+		}
+	},
+	"boundaries": ["instantiate", "done"],
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run",
+	"expected_q": 3,
+	"profile": false,
+	"notes": "NoWaSet (ICSE 2026) package at pinned commit 313f117ae80c8f3f9714b289cfe33560459bdf36; test command npm run test -- --reporter tap; single size, the tests do not scale with size; domain is a keyword guess",
+	"hydrate": true
+}

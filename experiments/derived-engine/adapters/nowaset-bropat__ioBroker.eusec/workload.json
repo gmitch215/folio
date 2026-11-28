@@ -1,0 +1,15 @@
+{
+	"adapter": "nowaset-bropat__ioBroker.eusec",
+	"family": "bropat/ioBroker.eusec",
+	"domain": "other",
+	"identity": {
+		"application_family": "bropat/ioBroker.eusec",
+		"workload": "nowaset-bropat__ioBroker.eusec",
+		"commit": "1bffc607d127b22d59b79702bc2dfaa7fd1f3dbd"
+	},
+	"dir": "/d/nowaset/pkgs/bropat__ioBroker.eusec",
+	"module_sha256": "cd48aefa974e9fc21adec14ef0c73f0ad501b598078b12568ed129c320318154",
+	"cmd": ["npm", "run", "test", "--", "--reporter", "tap"],
+	"reporter": "tap",
+	"check": "sha256 of the normalised test outcomes (tap) equals the golden recorded from a clean offline run"
+}
