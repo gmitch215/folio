@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// sandbox smoke test: ids starting with _ are never registered
+const fs = require('fs');
+const out = process.env.FOLIO_OUT;
+const m = new WebAssembly.Memory({ initial: 2 });
+fs.mkdirSync(out + '/mem', { recursive: true });
+new Uint8Array(m.buffer).fill(7, 0, 100);
+fs.writeFileSync(out + '/mem/0000-init.mem', new Uint8Array(m.buffer));
+fs.writeFileSync(
+	out + '/manifest.json',
+	JSON.stringify({
+		version: 1,
+		adapter: '_smoke',
+		size: process.env.FOLIO_SIZE,
+		family: 'smoke',
+		domain: 'dev-tools',
+		provenance: 'benchmark',
+		host: { name: 'node', version: process.version },
+		module_sha256: '0'.repeat(64),
+		boundaries: [{ seq: 0, name: 'init', file: 'mem/0000-init.mem', t_ms: 0, ops: 0 }],
+		correctness: { ok: true, check: 'smoke' },
+		metrics: {}
+	})
+);
