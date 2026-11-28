@@ -1,0 +1,2 @@
+ruby/ruby.wasm	\.(wasm|tgz|tar\.gz|tar\.xz|zip)$
+vmware-labs/webassembly-language-runtimes	\.(wasm|tgz|tar\.gz|tar\.xz|zip)$

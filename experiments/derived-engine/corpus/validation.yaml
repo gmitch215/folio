@@ -1,0 +1,42 @@
+corpus: validation
+version: 1
+# local paths are relative to DERIVED_ROOT
+defaults:
+  max_bytes: 536870912
+  tier: 1
+sources:
+  - id: validation-tinyimg
+    kind: local
+    path: keep/import/validation/tinyimg
+    domain: images
+    expect: 8
+    tier: 1
+    notes: 'tinyimg image optimizer (C to wasm32), releases v1.0.0 to v1.2.0 and dev builds; exports tiny_image_create, tiny_jpeg_orientation, tiny_gradient_rgb and color-space converters'
+  - id: validation-drupflare
+    kind: local
+    path: keep/import/validation/drupflare
+    domain: runtimes
+    expect: 60
+    tier: 1
+    notes: 'Drupflare PHP 8.3 to 8.5 interpreter builds (Emscripten, many experiment variants), plus vendored wasm3, sqlite3 and zstddec helpers; PHP builds export php_time and zend_* symbols and import env.posix_spawnp, env.strptime'
+  - id: validation-gmux
+    kind: local
+    path: keep/import/validation/gmux
+    domain: os-emulators
+    expect: 768
+    tier: 1
+    notes: 'gmux Linux kernel as wasm (vmlinux.wasm, vmlinux.async.wasm; exports wasm_syscall_0 to 4, init_task, ret_from_fork), BusyBox guests, Katybug foreign-executable guests, rung ladder and boot experiment builds'
+  - id: validation-bytebox
+    kind: local
+    path: keep/import/validation/bytebox
+    domain: runtimes
+    expect: 93
+    tier: 1
+    notes: 'bytebox (Java on Workers) test, bench, sample and experiment guests: Java and Kotlin modules such as app.wasm, kotlin.wasm, core.wasm and bench.wasm, plus size probes'
+  - id: validation-folio
+    kind: local
+    path: keep/import/validation/folio
+    domain: mixed
+    expect: 52
+    tier: 1
+    notes: "folio's own fixtures (engine test fixtures, tests/c outputs) and experiments modules: bootimage, consumer PHP coordinator, continuation, ranges, managed and sqlite-lanes builds"

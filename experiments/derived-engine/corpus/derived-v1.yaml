@@ -1,0 +1,211 @@
+# Derived-memory corpus v1. Tier 1 is the first 100k target, tier 2 is growth.
+# `expect` is an estimate of binaries unless the comment says otherwise; `unknown` means not estimated.
+corpus: derived-v1
+version: 1
+defaults:
+  max_bytes: 536870912
+  tier: 1
+sources:
+  # 1,280,293,106 bytes (HEAD, 2026-11-25): above the 512 MiB default, so this source sets its own cap.
+  - id: wasmbench-all
+    kind: archive
+    url: https://github.com/sola-st/WasmBench/releases/download/v1.0/all-binaries-metadata.7z
+    max_bytes: 1610612736
+    domain: mixed
+    tier: 1
+    expect: 23413 # release notes: unique after dedup, before filtering
+    license: MIT for the code; binaries are for research use only (repo README)
+    notes: 7z; use this or wasmbench-filtered, not both
+
+  - id: npm-search-wasm
+    kind: npm-search
+    domain: mixed
+    tier: 1
+    expect: unknown # hits are packages; each expands to its own versions
+    queries:
+      [
+        'keywords:wasm',
+        'keywords:webassembly',
+        'keywords:emscripten',
+        'keywords:wasm-bindgen',
+        'keywords:wasi',
+        'keywords:assemblyscript',
+        'keywords:wasm-pack',
+        'keywords:tinygo'
+      ]
+    max: 1000
+    versions: all
+    mode: wasm-files
+
+  - id: esbuild-wasm
+    kind: npm
+    package: esbuild-wasm
+    domain: dev-tools
+    tier: 1
+    expect: unknown # about 490 versions (S1); one .wasm per version where present
+    versions: all
+    mode: wasm-files
+
+  - id: sql-js
+    kind: npm
+    package: sql.js
+    domain: databases
+    tier: 1
+    expect: unknown # 50 versions (S2); 4 .wasm per version in 1.17.0
+    versions: all
+    mode: wasm-files
+
+  - id: web-tree-sitter
+    kind: npm
+    package: web-tree-sitter
+    domain: dev-tools
+    tier: 1
+    expect: unknown # 74 versions (S2)
+    versions: all
+    mode: wasm-files
+
+  - id: tree-sitter-wasms
+    kind: npm
+    package: tree-sitter-wasms
+    domain: dev-tools
+    tier: 1
+    expect: unknown # 13 versions (S2)
+    versions: all
+    mode: wasm-files
+
+  - id: hash-wasm
+    kind: npm
+    package: hash-wasm
+    domain: crypto
+    tier: 1
+    expect: unknown # 38 versions (S2); 4.11.0 lists no .wasm file, so the module is read from JS
+    versions: all
+    mode: wasm-files
+    scan_js: true
+
+  - id: php-wasm-node
+    kind: npm
+    package: '@php-wasm/node'
+    domain: runtimes
+    tier: 1
+    expect: unknown # 270 versions (S2); WASI build not confirmed
+    versions: all
+    mode: wasm-files
+
+  - id: ruby-wasm-wasi-npm
+    kind: npm
+    package: '@ruby/wasm-wasi'
+    domain: runtimes
+    tier: 1
+    expect: unknown # about 273 versions (S2, truncated read); 2.6.2-2024-09-01-a lists no .wasm
+    versions: all
+    mode: wasm-files
+
+  - id: pyodide
+    kind: pyodide
+    package: pyodide
+    domain: runtimes
+    tier: 1
+    expect: unknown # 87 npm versions (S2); packages per version come from each lock file
+    lineage: package
+
+  - id: emscripten-forge
+    kind: conda
+    channel: https://repo.mamba.pm/emscripten-forge
+    subdir: emscripten-wasm32
+    domain: mixed
+    tier: 1
+    expect: unknown # 968 builds on 2026-11-24 (S1 and the brief); package files, not binaries
+    lineage: package
+
+  # newest version of each package; 54,614 packages on 2026-11-25 (registry totalCount), listed by
+  # offset (cursor paging stops near 1,136). `limit` counts packages examined, not items. About 73%
+  # are wasmer-app-deployments: site deployments that bundle a shared staticfile or php runtime, so
+  # they add bytes, not distinct binaries; skipped. Only atoms are read, not volumes.
+  # expect: a 2,100-package sample spread over the offsets had 505 non-deployment packages with a
+  # .webc (10.7 MB mean, 5% over 64 MiB): 54,614 x 505 / 2,100 is about 13,100 items, about 141 GB.
+  # Estimate from the sample, not a full run.
+  - id: wasmer
+    kind: wasmer
+    versions: latest
+    max_bytes: 536870912
+    skip_namespaces:
+      - wasmer-app-deployments
+    domain: mixed
+    tier: 1
+    expect: 13100
+    lineage: package
+
+  - id: wasm-r3-bench
+    kind: url-list
+    file: lists/wasm-r3-bench.txt
+    domain: web-apps
+    tier: 1
+    expect: 27 # 27 .wasm files in the listing; all returned HTTP 200 on 2026-11-25
+    license: CC BY 4.0 for the Zenodo record; apps are not WASI
+
+  - id: vmware-wasi-runtimes
+    kind: github-releases
+    file: lists/github-webassembly-language-runtimes.txt
+    domain: runtimes
+    tier: 1
+    expect: unknown # 73 assets on 2026-11-25; archives, contents not counted
+    lineage: repo
+
+  - id: ruby-wasm-releases
+    kind: github-releases
+    file: lists/github-ruby.wasm.txt
+    domain: runtimes
+    tier: 2
+    limit: 60 # newest 60 release tags; 26,255 distinct assets (about 658 GB) before the cap
+    expect: unknown # about 60 releases of the listed assets; not counted
+    license: MIT (ruby/ruby.wasm repo page)
+    lineage: repo
+
+  - id: ffmpeg-core-npm
+    kind: npm
+    package: '@ffmpeg/core'
+    domain: audio-video
+    tier: 2
+    expect: unknown # 31 versions (S2)
+    versions: all
+    mode: wasm-files
+
+  - id: onnxruntime-web
+    kind: npm
+    package: onnxruntime-web
+    domain: ml
+    tier: 2
+    expect: unknown # listing truncated in S2; 1.19.0 has three .wasm files of 11 to 21 MB
+    versions: all
+    mode: wasm-files
+
+  - id: duckdb-wasm
+    kind: npm
+    package: '@duckdb/duckdb-wasm'
+    domain: databases
+    tier: 2
+    expect: unknown # 277+ versions, many dev builds (S2)
+    versions: all
+    mode: wasm-files
+
+  - id: swc-wasm-web
+    kind: npm
+    package: '@swc/wasm-web'
+    domain: dev-tools
+    tier: 2
+    expect: unknown # 280+ versions, many nightly builds (S2)
+    versions: all
+    mode: wasm-files
+
+  - id: wasi-testsuite
+    kind: archive
+    url: https://github.com/WebAssembly/wasi-testsuite/archive/refs/heads/prod/testsuite-base.zip
+    domain: mixed
+    tier: 2
+    expect: unknown # precompiled test binaries on prod/testsuite-base (S1); not counted
+    license: Apache-2.0 (repo API, S1)
+    lineage: repo
+
+# Not here: Open VSX (no resolver kind), the WASI spec
+# testsuite (.wast needs wast2json), Wasm-R3 zenodo zip (64 MB, apps not verified inside).
