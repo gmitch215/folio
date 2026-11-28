@@ -1,2 +1,2 @@
 #pragma once
-#define assert(x) ((void)0)
+#define assert(x) ((void) 0)
