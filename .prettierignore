@@ -28,3 +28,4 @@ experiments/derived-engine/vendor/yaml/
 experiments/derived-engine/vendor/zstd/
 experiments/derived-engine/adapters/**/golden/
 experiments/derived-engine/adapters/quickjs-eval/scripts/
+.clang-format

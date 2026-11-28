@@ -78,6 +78,8 @@
 		"docs:serve": "typedoc --watch",
 		"prettier": "prettier --write .",
 		"prettier:check": "prettier --check .",
+		"format:c": "git ls-files '*.c' '*.h' '*.cu' | xargs clang-format -i",
+		"format:c:check": "git ls-files '*.c' '*.h' '*.cu' | xargs clang-format --dry-run --Werror",
 		"prepare": "husky",
 		"prepublishOnly": "bun run build"
 	},
@@ -112,6 +114,7 @@
 		"url": "https://github.com/gmitch215/folio/issues"
 	},
 	"lint-staged": {
-		"*.{ts,js,mjs,json,jsonc,md,yml,sh}": "prettier --write"
+		"*.{ts,js,mjs,json,jsonc,md,yml,sh}": "prettier --write",
+		"*.{c,h,cu}": "clang-format -i"
 	}
 }

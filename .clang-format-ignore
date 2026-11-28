@@ -1,0 +1,6 @@
+results/**
+scripts/research/**
+scripts/probe/**
+experiments/elastic-ladder/wasm/**
+experiments/derived-engine/vendor/**
+experiments/derived-engine/tests/fixtures/**
