@@ -1,0 +1,6 @@
+(module
+  (import "go" "runtime.wasmExit" (func (param i32)))
+  (memory (export "memory") 1)
+  (func (export "_start")
+    i32.const 0
+    call 0))

@@ -1,0 +1,10 @@
+(module
+  (memory $a 1)
+  (memory $b 1)
+  (func (export "run")
+    (drop (i32.load $b (i32.const 4)))
+    (memory.copy $b $a (i32.const 0) (i32.const 0) (i32.const 8))
+    (memory.fill $b (i32.const 0) (i32.const 1) (i32.const 8))
+    (i32.store $b (i32.const 4) (i32.const 1))
+    (drop (i32.load $a (i32.const 4096)))
+    unreachable))

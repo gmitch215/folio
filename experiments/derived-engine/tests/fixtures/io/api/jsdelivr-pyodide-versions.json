@@ -1,0 +1,712 @@
+{
+	"type": "npm",
+	"name": "pyodide",
+	"tags": {
+		"beta": "0.19.0-alpha.1",
+		"next": "315.0.0-alpha.2",
+		"latest": "314.0.8",
+		"stable-0.29": "0.29.5",
+		"stable-0.27": "0.27.8"
+	},
+	"versions": [
+		{
+			"version": "315.0.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@315.0.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@315.0.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@315.0.0-alpha.2"
+			}
+		},
+		{
+			"version": "315.0.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@315.0.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@315.0.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@315.0.0-alpha.1"
+			}
+		},
+		{
+			"version": "314.0.8",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.8",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.8/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.8"
+			}
+		},
+		{
+			"version": "314.0.7",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.7",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.7/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.7"
+			}
+		},
+		{
+			"version": "314.0.6",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.6",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.6/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.6"
+			}
+		},
+		{
+			"version": "314.0.5",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.5",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.5/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.5"
+			}
+		},
+		{
+			"version": "314.0.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.4"
+			}
+		},
+		{
+			"version": "314.0.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.3"
+			}
+		},
+		{
+			"version": "314.0.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.2"
+			}
+		},
+		{
+			"version": "314.0.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.1"
+			}
+		},
+		{
+			"version": "314.0.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.0"
+			}
+		},
+		{
+			"version": "314.0.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.0-alpha.2"
+			}
+		},
+		{
+			"version": "314.0.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@314.0.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@314.0.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.29.5",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.5",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.5/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.5"
+			}
+		},
+		{
+			"version": "0.29.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.4"
+			}
+		},
+		{
+			"version": "0.29.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.3"
+			}
+		},
+		{
+			"version": "0.29.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.2"
+			}
+		},
+		{
+			"version": "0.29.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.1"
+			}
+		},
+		{
+			"version": "0.29.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.29.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.29.0"
+			}
+		},
+		{
+			"version": "0.28.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.3"
+			}
+		},
+		{
+			"version": "0.28.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.2"
+			}
+		},
+		{
+			"version": "0.28.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.1"
+			}
+		},
+		{
+			"version": "0.28.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.0"
+			}
+		},
+		{
+			"version": "0.28.0-alpha.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.0-alpha.3"
+			}
+		},
+		{
+			"version": "0.28.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.28.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.28.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.28.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.27.8",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.8",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.8/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.8"
+			}
+		},
+		{
+			"version": "0.27.7",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.7",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.7/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.7"
+			}
+		},
+		{
+			"version": "0.27.6",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.6",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.6/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.6"
+			}
+		},
+		{
+			"version": "0.27.5",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.5",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.5/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.5"
+			}
+		},
+		{
+			"version": "0.27.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.4"
+			}
+		},
+		{
+			"version": "0.27.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.3"
+			}
+		},
+		{
+			"version": "0.27.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.2"
+			}
+		},
+		{
+			"version": "0.27.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.1"
+			}
+		},
+		{
+			"version": "0.27.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.0"
+			}
+		},
+		{
+			"version": "0.27.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.27.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.27.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.26.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.4"
+			}
+		},
+		{
+			"version": "0.26.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.3"
+			}
+		},
+		{
+			"version": "0.26.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.2"
+			}
+		},
+		{
+			"version": "0.26.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.1"
+			}
+		},
+		{
+			"version": "0.26.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0"
+			}
+		},
+		{
+			"version": "0.26.0-dev.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-dev.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-dev.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-dev.0"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.6",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.6",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.6/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.6"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.5",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.5",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.5/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.5"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.4"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.3"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.26.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.26.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.26.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.25.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.25.1"
+			}
+		},
+		{
+			"version": "0.25.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.25.0"
+			}
+		},
+		{
+			"version": "0.25.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.25.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.25.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.25.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.25.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.24.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.24.1"
+			}
+		},
+		{
+			"version": "0.24.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.24.0"
+			}
+		},
+		{
+			"version": "0.24.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.24.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.24.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.23.4",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.4",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.4/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.4"
+			}
+		},
+		{
+			"version": "0.23.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.3"
+			}
+		},
+		{
+			"version": "0.23.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.2"
+			}
+		},
+		{
+			"version": "0.23.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.1"
+			}
+		},
+		{
+			"version": "0.23.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.0"
+			}
+		},
+		{
+			"version": "0.23.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.23.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.23.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.22.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.22.1"
+			}
+		},
+		{
+			"version": "0.22.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.22.0"
+			}
+		},
+		{
+			"version": "0.22.0-alpha.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.22.0-alpha.3"
+			}
+		},
+		{
+			"version": "0.22.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.22.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.22.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.22.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.22.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.21.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.3"
+			}
+		},
+		{
+			"version": "0.21.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.2"
+			}
+		},
+		{
+			"version": "0.21.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.1"
+			}
+		},
+		{
+			"version": "0.21.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.0"
+			}
+		},
+		{
+			"version": "0.21.0-alpha.3",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.3",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.3/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.0-alpha.3"
+			}
+		},
+		{
+			"version": "0.21.0-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.0-alpha.2"
+			}
+		},
+		{
+			"version": "0.21.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.21.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.21.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.20.1-alpha.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.1-alpha.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.1-alpha.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.20.1-alpha.2"
+			}
+		},
+		{
+			"version": "0.20.1-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.1-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.1-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.20.1-alpha.1"
+			}
+		},
+		{
+			"version": "0.20.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.20.0"
+			}
+		},
+		{
+			"version": "0.20.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.20.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.20.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.19.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.19.1"
+			}
+		},
+		{
+			"version": "0.19.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.19.0"
+			}
+		},
+		{
+			"version": "0.19.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.19.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.19.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.18.2",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.2",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.2/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.18.2"
+			}
+		},
+		{
+			"version": "0.18.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.18.1"
+			}
+		},
+		{
+			"version": "0.18.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.18.0"
+			}
+		},
+		{
+			"version": "0.18.0-alpha.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0-alpha.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0-alpha.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.18.0-alpha.1"
+			}
+		},
+		{
+			"version": "0.18.0-alpha.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0-alpha.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.18.0-alpha.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.18.0-alpha.0"
+			}
+		},
+		{
+			"version": "0.1.1",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.1.1",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.1.1/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.1.1"
+			}
+		},
+		{
+			"version": "0.1.0",
+			"links": {
+				"self": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.1.0",
+				"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/pyodide@0.1.0/entrypoints",
+				"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide@0.1.0"
+			}
+		}
+	],
+	"links": {
+		"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/pyodide"
+	}
+}

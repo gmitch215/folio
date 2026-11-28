@@ -1,0 +1,87 @@
+{
+	"type": "npm",
+	"name": "esbuild-wasm",
+	"version": "0.28.2",
+	"default": "/lib/browser.min.js",
+	"files": [
+		{
+			"name": "/bin/esbuild",
+			"hash": "s82vI0/VGnkIsv/EqEs7qkZmVsyyWGSY3kzC93tvHh4=",
+			"size": 3504
+		},
+		{
+			"name": "/esbuild.wasm",
+			"hash": "sYMaXA9s9ogDT7lNBBmBLxZeoxajOA0/wAoVHlYtLq8=",
+			"size": 13978850
+		},
+		{
+			"name": "/esm/browser.d.ts",
+			"hash": "4HgxDyPwzPoopqyBtfrYHycVDpIfkqtuZIyqtC4tmhQ=",
+			"size": 23551
+		},
+		{
+			"name": "/esm/browser.js",
+			"hash": "bWN8+7/zu1x8Tm6D19RqKSoWRmANOd4swSr01NlqjeI=",
+			"size": 130231
+		},
+		{
+			"name": "/esm/browser.min.js",
+			"hash": "DYiQdIzsqFdS1A1idTxsNRfJ/6OuNpsgSFJGrJQDuAU=",
+			"size": 52913
+		},
+		{
+			"name": "/lib/browser.d.ts",
+			"hash": "4HgxDyPwzPoopqyBtfrYHycVDpIfkqtuZIyqtC4tmhQ=",
+			"size": 23551
+		},
+		{
+			"name": "/lib/browser.js",
+			"hash": "kVk7j10QIWAKkkQ3F6UuMRux4bdymB9qq3bND/ujMWk=",
+			"size": 133484
+		},
+		{
+			"name": "/lib/browser.min.js",
+			"hash": "mblXQ97hJFegUpAu6eumbSVre5VOStM1V6ZL/2CTzi0=",
+			"size": 54035
+		},
+		{
+			"name": "/lib/main.d.ts",
+			"hash": "4HgxDyPwzPoopqyBtfrYHycVDpIfkqtuZIyqtC4tmhQ=",
+			"size": 23551
+		},
+		{
+			"name": "/lib/main.js",
+			"hash": "gb8MOS3/QeqOQ8ETcxwev6MbAg0xBAfo4/DAtlzC1Ag=",
+			"size": 89253
+		},
+		{
+			"name": "/LICENSE.md",
+			"hash": "tA7Fuux7s0+lscCVIfo81S1frXra/tdJMqIBDTYSpoE=",
+			"size": 1069
+		},
+		{
+			"name": "/package.json",
+			"hash": "3bOi8kV1lBi5QveGsN8JpFglwRumeyrADdgVbk80Xis=",
+			"size": 425
+		},
+		{
+			"name": "/README.md",
+			"hash": "a/sictuZpDW0kO/6fGUDTPzOE6F1VcTDu2aqRYon/8s=",
+			"size": 226
+		},
+		{
+			"name": "/wasm_exec.js",
+			"hash": "DJSfSZb5qJaY5LXFht4yJJw7abe6rbZNIgBzzASsuhQ=",
+			"size": 16992
+		},
+		{
+			"name": "/wasm_exec_node.js",
+			"hash": "hrjOVG7KpGJUTzc2rcTBkmTu3SV8LsQnyavG3rwe4YQ=",
+			"size": 1186
+		}
+	],
+	"links": {
+		"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/esbuild-wasm@0.28.2",
+		"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/esbuild-wasm@0.28.2/entrypoints"
+	}
+}

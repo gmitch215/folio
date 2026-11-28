@@ -1,0 +1,10 @@
+(module
+  (memory 2)
+  (func (export "run")
+    (memory.fill (i32.const 100) (i32.const 0) (i32.const 10000))
+    (drop (i32.load (i32.const 5000)))
+    (memory.copy (i32.const 70000) (i32.const 100) (i32.const 300))
+    (memory.fill (i32.const 0) (i32.const 0) (i32.const 0))
+    (drop (i32.load8_u (i32.const 131071)))
+    (i32.store16 (i32.const 65535) (i32.const 1))
+    unreachable))

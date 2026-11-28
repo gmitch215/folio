@@ -1,0 +1,17 @@
+(module
+  (import "env" "log" (func $log (param i32)))
+  (type $t (func))
+  (memory $m (export "memory") 2)
+  (table 2 funcref)
+  (global $g (mut i32) (i32.const 5))
+  (data $d "hello world")
+  (elem (i32.const 0) $init $go)
+  (func $init
+    (memory.init $d (i32.const 4096) (i32.const 0) (i32.const 11))
+    (data.drop $d)
+    (global.set $g (i32.load (i32.const 4100))))
+  (func $go (export "go") (param i32) (result i32)
+    (call $log (local.get 0))
+    (i32.store16 offset=3 (local.get 0) (i32.const 1))
+    (i32.load16_s offset=3 (local.get 0)))
+  (start $init))
