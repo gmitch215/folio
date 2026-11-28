@@ -3,6 +3,6 @@
 
 // derived p4 provenance <image.mem>... --module <wasm> --pack <dir> --train <image.mem>... --out
 // <json>
-int dm_p4_prov_main(int argc, char **argv);
+int dm_p4_prov_main(int argc, char** argv);
 
 #endif

@@ -5,11 +5,11 @@
 
 // one rung: coded is what the decoder reads, metadata the layout it needs beside it
 typedef struct dm_p4_rung {
-	int present;       // 0 when the rung does not apply (no parent, no recognized blocks)
+	int present; // 0 when the rung does not apply (no parent, no recognized blocks)
 	uint64_t coded;
 	uint64_t metadata;
 	double enc_s, dec_s;
-	int verified;      // 1 when the decode reproduced the regime's bytes
+	int verified; // 1 when the decode reproduced the regime's bytes
 } dm_p4_rung;
 
 typedef struct dm_p4_image {
@@ -26,10 +26,12 @@ typedef struct dm_p4_image {
 } dm_p4_image;
 
 // measures every rung for one image; par and par_map are NULL for a chain's first image
-int dm_p4_measure(const uint8_t *cur, size_t n, const dm_alloc_map *cur_map, const uint8_t *par,
-	size_t np, const dm_alloc_map *par_map, dm_p4_image *out, dm_error *err);
+int dm_p4_measure(
+	const uint8_t* cur, size_t n, const dm_alloc_map* cur_map, const uint8_t* par, size_t np,
+	const dm_alloc_map* par_map, dm_p4_image* out, dm_error* err
+);
 
 // derived p4 ladder <chain-dir>... --module <wasm> --out <json>
-int dm_p4_main(int argc, char **argv);
+int dm_p4_main(int argc, char** argv);
 
 #endif

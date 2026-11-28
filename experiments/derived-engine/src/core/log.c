@@ -17,40 +17,41 @@ static int64_t limit = 32 << 20;
 static int min_level = DM_LOG_INFO;
 static int to_stderr;
 
-static const char *const secret_env[] = {"CLOUDFLARE_R2_SECRET_ACCESS_KEY",
-	"CLOUDFLARE_R2_KEY_ID", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN",
-	"FREE_CLOUDFLARE_API_TOKEN", "FREE_CLOUDFLARE_ACCOUNT_ID", NULL};
+static const char* const secret_env[] = {
+	"CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+	"CLOUDFLARE_R2_KEY_ID",
+	"CLOUDFLARE_ACCOUNT_ID",
+	"CLOUDFLARE_API_TOKEN",
+	"FREE_CLOUDFLARE_API_TOKEN",
+	"FREE_CLOUDFLARE_ACCOUNT_ID",
+	NULL
+};
 
-void dm_log_init(const char *d)
-{
+void dm_log_init(const char* d) {
 	pthread_mutex_lock(&mu);
 	snprintf(dir, sizeof dir, "%s", d ? d : "");
 	pthread_mutex_unlock(&mu);
 }
 
-void dm_log_set_limit(int64_t bytes)
-{
+void dm_log_set_limit(int64_t bytes) {
 	limit = bytes;
 }
 
-void dm_log_set_level(int level)
-{
+void dm_log_set_level(int level) {
 	min_level = level;
 }
 
-void dm_log_set_stderr(int on)
-{
+void dm_log_set_stderr(int on) {
 	to_stderr = on;
 }
 
 // replace the value of any credential variable that shows up in a message
-static void redact(char *msg)
-{
+static void redact(char* msg) {
 	for (int i = 0; secret_env[i]; i++) {
-		const char *v = getenv(secret_env[i]);
+		const char* v = getenv(secret_env[i]);
 		size_t vl = v ? strlen(v) : 0;
 		if (vl < 8) continue;
-		char *at;
+		char* at;
 		while ((at = strstr(msg, v)) != NULL) {
 			memmove(at + 3, at + vl, strlen(at + vl) + 1);
 			memcpy(at, "***", 3);
@@ -59,8 +60,7 @@ static void redact(char *msg)
 }
 
 // the oldest file is emptied with ftruncate, then the rest shift up by rename
-static void rotate(const char *base)
-{
+static void rotate(const char* base) {
 	char a[600], b[600];
 	snprintf(a, sizeof a, "%s.3", base);
 	int fd = open(a, O_WRONLY | O_CLOEXEC);
@@ -80,8 +80,7 @@ static void rotate(const char *base)
 	}
 }
 
-void dm_logf(const char *name, int level, const char *fmt, ...)
-{
+void dm_logf(const char* name, int level, const char* fmt, ...) {
 	if (level < min_level) return;
 	char msg[2048];
 	va_list ap;
@@ -89,17 +88,17 @@ void dm_logf(const char *name, int level, const char *fmt, ...)
 	vsnprintf(msg, sizeof msg, fmt, ap);
 	va_end(ap);
 	redact(msg);
-	for (char *c = msg; *c; c++)
+	for (char* c = msg; *c; c++)
 		if (*c == '\n' || *c == '\r') *c = ' ';
-	static const char *const lv[] = {"DEBUG", "INFO", "WARN", "ERROR"};
+	static const char* const lv[] = {"DEBUG", "INFO", "WARN", "ERROR"};
 	char ts[20], line[2200];
 	dm_utc(ts, dm_now());
 	int n = snprintf(line, sizeof line, "%s %-5s %s\n", ts, lv[level & 3], msg);
-	if (n >= (int)sizeof line) n = (int)sizeof line - 1;
+	if (n >= (int) sizeof line) n = (int) sizeof line - 1;
 
 	pthread_mutex_lock(&mu);
 	if (!dir[0] || to_stderr) {
-		if (write(2, line, (size_t)n) < 0) {
+		if (write(2, line, (size_t) n) < 0) {
 		}
 	}
 	if (dir[0]) {
@@ -109,7 +108,7 @@ void dm_logf(const char *name, int level, const char *fmt, ...)
 		if (stat(path, &st) == 0 && st.st_size >= limit) rotate(path);
 		int fd = open(path, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0664);
 		if (fd >= 0) {
-			if (write(fd, line, (size_t)n) < 0) {
+			if (write(fd, line, (size_t) n) < 0) {
 			}
 			close(fd);
 		}
@@ -117,8 +116,7 @@ void dm_logf(const char *name, int level, const char *fmt, ...)
 	pthread_mutex_unlock(&mu);
 }
 
-int dm_log_tail(const char *name, int n, dm_buf *out)
-{
+int dm_log_tail(const char* name, int n, dm_buf* out) {
 	char path[600];
 	pthread_mutex_lock(&mu);
 	snprintf(path, sizeof path, "%s/%s.log", dir, name);
@@ -128,16 +126,16 @@ int dm_log_tail(const char *name, int n, dm_buf *out)
 	struct stat st;
 	fstat(fd, &st);
 	off_t span = st.st_size < (1 << 20) ? st.st_size : (1 << 20);
-	char *b = malloc((size_t)span + 1);
+	char* b = malloc((size_t) span + 1);
 	if (!b) {
 		close(fd);
 		return DM_ENOMEM;
 	}
-	ssize_t r = pread(fd, b, (size_t)span, st.st_size - span);
+	ssize_t r = pread(fd, b, (size_t) span, st.st_size - span);
 	close(fd);
 	if (r < 0) r = 0;
 	b[r] = 0;
-	char *p = b + r;
+	char* p = b + r;
 	int lines = 0;
 	while (p > b) {
 		p--;
@@ -146,7 +144,7 @@ int dm_log_tail(const char *name, int n, dm_buf *out)
 			break;
 		}
 	}
-	dm_buf_put(out, p, (size_t)(b + r - p));
+	dm_buf_put(out, p, (size_t) (b + r - p));
 	free(b);
 	return DM_OK;
 }

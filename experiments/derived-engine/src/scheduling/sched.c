@@ -2,12 +2,12 @@
 #include "dsl.h"
 #include "dynq.h"
 #include "lab.h"
+#include "log.h"
 #include "m13.h"
 #include "m13sim.h"
 #include "pools.h"
-#include "scheduler.h"
-#include "log.h"
 #include "safeio.h"
+#include "scheduler.h"
 #include "shard.h"
 #include "stage.h"
 #include "util.h"
@@ -39,7 +39,7 @@ struct dm_sched {
 	int used[DM_NSLOT];
 	int active;
 	struct {
-		const char *table;
+		const char* table;
 		int64_t id;
 		char owner[40];
 	} act[MAXACT];
@@ -51,15 +51,14 @@ struct dm_sched {
 	char paused[1024];
 	int pause_all;
 	char only[24];
-	int wake; // a job thread finished since the last tick
+	int wake;                   // a job thread finished since the last tick
 	double last_try[MAXSTAGES]; // dm_mono() of the stage's last claim attempt, 0 never
 };
 
 // #region lifecycle
 
-dm_sched *dm_sched_new(const char *db_path)
-{
-	dm_sched *s = calloc(1, sizeof *s);
+dm_sched* dm_sched_new(const char* db_path) {
+	dm_sched* s = calloc(1, sizeof *s);
 	if (!s) return NULL;
 	snprintf(s->db_path, sizeof s->db_path, "%s", db_path);
 	pthread_mutex_init(&s->mu, NULL);
@@ -69,44 +68,44 @@ dm_sched *dm_sched_new(const char *db_path)
 	return s;
 }
 
-void dm_sched_free(dm_sched *s)
-{
+void dm_sched_free(dm_sched* s) {
 	free(s);
 }
 
-int dm_sched_register(dm_sched *s, const dm_stage *st)
-{
+int dm_sched_register(dm_sched* s, const dm_stage* st) {
 	if (s->nst == MAXSTAGES) return DM_ELIMIT;
 	s->st[s->nst++] = *st;
 	return DM_OK;
 }
 
-void dm_sched_register_defaults(dm_sched *s)
-{
+void dm_sched_register_defaults(dm_sched* s) {
 	dm_stages_register(s);
 }
 
-const dm_cfg *dm_sched_cfg(dm_sched *s) { return &s->cfg; }
-int dm_sched_run_id(dm_sched *s) { return s->run_id; }
-void dm_sched_set_run_id(dm_sched *s, int run) { s->run_id = run; }
+const dm_cfg* dm_sched_cfg(dm_sched* s) {
+	return &s->cfg;
+}
+int dm_sched_run_id(dm_sched* s) {
+	return s->run_id;
+}
+void dm_sched_set_run_id(dm_sched* s, int run) {
+	s->run_id = run;
+}
 
-unsigned dm_sched_gov_mask(dm_sched *s)
-{
+unsigned dm_sched_gov_mask(dm_sched* s) {
 	pthread_mutex_lock(&s->mu);
 	unsigned m = s->gov_mask;
 	pthread_mutex_unlock(&s->mu);
 	return m;
 }
 
-void dm_sched_set_gov_mask(dm_sched *s, unsigned mask)
-{
+void dm_sched_set_gov_mask(dm_sched* s, unsigned mask) {
 	pthread_mutex_lock(&s->mu);
 	s->gov_mask = mask;
 	pthread_mutex_unlock(&s->mu);
 }
 
-void dm_sched_set_stop(dm_sched *s, int stop)
-{
+void dm_sched_set_stop(dm_sched* s, int stop) {
 	pthread_mutex_lock(&s->mu);
 	s->stop = stop;
 	dm_stop_flag = stop != 0;
@@ -114,20 +113,17 @@ void dm_sched_set_stop(dm_sched *s, int stop)
 	pthread_mutex_unlock(&s->mu);
 }
 
-void dm_sched_own_lock(dm_sched *s, int delta)
-{
+void dm_sched_own_lock(dm_sched* s, int delta) {
 	pthread_mutex_lock(&s->mu);
 	s->own_lock += delta;
 	pthread_mutex_unlock(&s->mu);
 }
 
-int dm_sched_own_lock_held(dm_sched *s)
-{
+int dm_sched_own_lock_held(dm_sched* s) {
 	return s->own_lock > 0;
 }
 
-int dm_sched_slots_used(dm_sched *s, int slot)
-{
+int dm_sched_slots_used(dm_sched* s, int slot) {
 	pthread_mutex_lock(&s->mu);
 	int n = s->used[slot];
 	pthread_mutex_unlock(&s->mu);
@@ -135,16 +131,15 @@ int dm_sched_slots_used(dm_sched *s, int slot)
 }
 
 // each restore runs at its own net_rate / 2 cap, so restores add up like fetch slots
-int64_t dm_sched_own_rate(const dm_cfg *c, int fetching, int uploading, int restoring)
-{
+int64_t dm_sched_own_rate(const dm_cfg* c, int fetching, int uploading, int restoring) {
 	int fp = c->fetch_parallel ? c->fetch_parallel : 1;
-	return (int64_t)fetching * (c->net_rate / fp) + (uploading ? c->net_rate : 0) +
-		(int64_t)restoring * (c->net_rate / 2);
+	return (int64_t) fetching * (c->net_rate / fp) + (uploading ? c->net_rate : 0) +
+		   (int64_t) restoring * (c->net_rate / 2);
 }
 
-// 1 when a job finished since the last call; the daemon loop then ticks without waiting for the second
-static int take_wake(dm_sched *s)
-{
+// 1 when a job finished since the last call; the daemon loop then ticks without waiting for the
+// second
+static int take_wake(dm_sched* s) {
 	pthread_mutex_lock(&s->mu);
 	int w = s->wake;
 	s->wake = 0;
@@ -152,16 +147,14 @@ static int take_wake(dm_sched *s)
 	return w;
 }
 
-int dm_sched_active(dm_sched *s)
-{
+int dm_sched_active(dm_sched* s) {
 	pthread_mutex_lock(&s->mu);
 	int n = s->active;
 	pthread_mutex_unlock(&s->mu);
 	return n;
 }
 
-int dm_sched_wait_idle(dm_sched *s, double timeout_s)
-{
+int dm_sched_wait_idle(dm_sched* s, double timeout_s) {
 	double end = dm_mono() + timeout_s;
 	pthread_mutex_lock(&s->mu);
 	while (s->active > 0) {
@@ -177,23 +170,21 @@ int dm_sched_wait_idle(dm_sched *s, double timeout_s)
 	return idle;
 }
 
-int dm_sched_not_built(dm_sched *s, const char *stage)
-{
+int dm_sched_not_built(dm_sched* s, const char* stage) {
 	for (int i = 0; i < s->nst; i++)
 		if (strcmp(s->st[i].name, stage) == 0) return s->notbuilt[i];
 	return 0;
 }
 
-void dm_sched_renew_leases(dm_sched *s, dm_db *db, int ttl_s)
-{
+void dm_sched_renew_leases(dm_sched* s, dm_db* db, int ttl_s) {
 	struct {
-		const char *table;
+		const char* table;
 		int64_t id;
 		char owner[40];
 	} copy[MAXACT];
 	pthread_mutex_lock(&s->mu);
 	int n = s->nact;
-	memcpy(copy, s->act, (size_t)n * sizeof copy[0]);
+	memcpy(copy, s->act, (size_t) n * sizeof copy[0]);
 	pthread_mutex_unlock(&s->mu);
 	for (int i = 0; i < n; i++) dm_lease_renew(db, copy[i].table, copy[i].id, copy[i].owner, ttl_s);
 }
@@ -203,53 +194,67 @@ void dm_sched_renew_leases(dm_sched *s, dm_db *db, int ttl_s)
 // #region jobs
 
 typedef struct jobarg {
-	dm_sched *s;
+	dm_sched* s;
 	int si;
 	dm_job job;
 } jobarg;
 
-static void default_finish(dm_sched *s, int si, dm_db *db, dm_job *j, int rc, dm_error *err)
-{
-	const dm_stage *st = &s->st[si];
+static void default_finish(dm_sched* s, int si, dm_db* db, dm_job* j, int rc, dm_error* err) {
+	const dm_stage* st = &s->st[si];
 	if (rc == DM_OK && j->release_s > 0) {
 		dm_lease_release(db, st->table, j->id, st->from, j->release_s);
-	} else if (rc == DM_OK) {
+	}
+	else if (rc == DM_OK) {
 		if (!j->deferred)
-			dm_lease_done(db, st->table, j->id, j->owner, strcmp(st->table, "shards") == 0 ? "uploaded" : "done");
-	} else if (rc == DM_ENOTSUP) {
+			dm_lease_done(
+				db, st->table, j->id, j->owner,
+				strcmp(st->table, "shards") == 0 ? "uploaded" : "done"
+			);
+	}
+	else if (rc == DM_ENOTSUP) {
 		s->notbuilt[si] = 1;
 		char k[64];
 		snprintf(k, sizeof k, "notbuilt:%s", st->name);
 		dm_ctl_put(db, k, "1");
 		dm_log(DM_LOG_WARN, "stage %s is not built; jobs stay pending", st->name);
 		dm_lease_release(db, st->table, j->id, st->from, 0);
-	} else if (rc == DM_EDISCARD) {
+	}
+	else if (rc == DM_EDISCARD) {
 		dm_lease_discard(db, st->table, j->id, j->owner, err->msg[0] ? err->msg : "discarded");
-		dm_log(DM_LOG_INFO, "%s job %lld discarded: %s", st->name, (long long)j->id, err->msg);
-	} else if (dm_stop_flag) {
+		dm_log(DM_LOG_INFO, "%s job %lld discarded: %s", st->name, (long long) j->id, err->msg);
+	}
+	else if (dm_stop_flag) {
 		// interrupted by a stop, not a failure: the job reruns at the next start without an attempt
 		dm_lease_release(db, st->table, j->id, st->from, 0);
-		dm_log(DM_LOG_INFO, "%s job %lld interrupted by stop; back to pending", st->name, (long long)j->id);
-	} else {
-		dm_lease_fail(db, st->table, j->id, j->owner, st->from, err->msg[0] ? err->msg : "failed",
-			s->cfg.max_attempts);
-		dm_log(DM_LOG_WARN, "%s job %lld failed: %s", st->name, (long long)j->id, err->msg);
+		dm_log(
+			DM_LOG_INFO, "%s job %lld interrupted by stop; back to pending", st->name,
+			(long long) j->id
+		);
+	}
+	else {
+		dm_lease_fail(
+			db, st->table, j->id, j->owner, st->from, err->msg[0] ? err->msg : "failed",
+			s->cfg.max_attempts
+		);
+		dm_log(DM_LOG_WARN, "%s job %lld failed: %s", st->name, (long long) j->id, err->msg);
 	}
 }
 
-static void *job_main(void *p)
-{
-	jobarg *a = p;
-	dm_sched *s = a->s;
-	const dm_stage *st = &s->st[a->si];
-	dm_db *db = NULL;
+static void* job_main(void* p) {
+	jobarg* a = p;
+	dm_sched* s = a->s;
+	const dm_stage* st = &s->st[a->si];
+	dm_db* db = NULL;
 	dm_error err = {0};
 	if (dm_db_open(s->db_path, &db, &err) == DM_OK) {
 		int rc = st->run(s, db, &a->job, &err);
-		if (st->finish) st->finish(s, db, &a->job, rc, &err);
-		else default_finish(s, a->si, db, &a->job, rc, &err);
+		if (st->finish)
+			st->finish(s, db, &a->job, rc, &err);
+		else
+			default_finish(s, a->si, db, &a->job, rc, &err);
 		dm_db_close(db);
-	} else {
+	}
+	else {
 		dm_log(DM_LOG_ERROR, "job thread cannot open db: %s", err.msg);
 	}
 	pthread_mutex_lock(&s->mu);
@@ -269,41 +274,39 @@ static void *job_main(void *p)
 	return NULL;
 }
 
-static int in_list(const char *list, const char *name)
-{
+static int in_list(const char* list, const char* name) {
 	size_t n = strlen(name);
-	for (const char *p = list; *p;) {
-		const char *e = strchr(p, ',');
-		size_t l = e ? (size_t)(e - p) : strlen(p);
+	for (const char* p = list; *p;) {
+		const char* e = strchr(p, ',');
+		size_t l = e ? (size_t) (e - p) : strlen(p);
 		if (l == n && strncmp(p, name, n) == 0) return 1;
 		p += l + (e ? 1 : 0);
 	}
 	return 0;
 }
 
-static int slot_cap(const dm_sched *s, int slot)
-{
+static int slot_cap(const dm_sched* s, int slot) {
 	switch (slot) {
-	case DM_SLOT_CPU: return s->cfg.cpu_slots;
-	case DM_SLOT_FETCH: return s->cfg.fetch_parallel;
-	case DM_SLOT_DYN: return s->cfg.dyn_parallel;
-	// one stream to R2 carries about 1.2 MiB/s from paisley and four carry 3.1
-	case DM_SLOT_UPLOAD: return s->cfg.upload_parallel > 0 ? s->cfg.upload_parallel : 1;
-	default: return 1;
+		case DM_SLOT_CPU: return s->cfg.cpu_slots;
+		case DM_SLOT_FETCH: return s->cfg.fetch_parallel;
+		case DM_SLOT_DYN: return s->cfg.dyn_parallel;
+		// one stream to R2 carries about 1.2 MiB/s from paisley and four carry 3.1
+		case DM_SLOT_UPLOAD: return s->cfg.upload_parallel > 0 ? s->cfg.upload_parallel : 1;
+		default: return 1;
 	}
 }
 
 // caller holds mu; reserves the slots when it returns 1
-static int reserve(dm_sched *s, int si)
-{
-	const dm_stage *st = &s->st[si];
+static int reserve(dm_sched* s, int si) {
+	const dm_stage* st = &s->st[si];
 	if (s->stop || s->notbuilt[si] || s->pause_all) return 0;
 	if (s->only[0] && strcmp(s->only, st->name) != 0) return 0;
 	char needle[40];
 	snprintf(needle, sizeof needle, "|%s|", st->name);
 	if (strstr(s->paused, needle)) return 0;
 	if (!in_list(s->cfg.stages, "all") &&
-		!in_list(s->cfg.stages, strcmp(st->name, "snappack") == 0 ? "store" : st->name)) return 0;
+		!in_list(s->cfg.stages, strcmp(st->name, "snappack") == 0 ? "store" : st->name))
+		return 0;
 	if (st->pause_bit && (s->gov_mask & st->pause_bit)) return 0;
 	if (s->used[st->slot] >= slot_cap(s, st->slot)) return 0;
 	if (st->take_cpu && s->used[DM_SLOT_CPU] >= s->cfg.cpu_slots) return 0;
@@ -316,9 +319,8 @@ static int reserve(dm_sched *s, int si)
 	return 1;
 }
 
-static void unreserve(dm_sched *s, int si)
-{
-	const dm_stage *st = &s->st[si];
+static void unreserve(dm_sched* s, int si) {
+	const dm_stage* st = &s->st[si];
 	pthread_mutex_lock(&s->mu);
 	s->used[st->slot]--;
 	if (st->take_cpu) s->used[DM_SLOT_CPU]--;
@@ -328,11 +330,11 @@ static void unreserve(dm_sched *s, int si)
 	pthread_mutex_unlock(&s->mu);
 }
 
-static int pause_cb(void *u, sqlite3_stmt *st)
-{
-	dm_sched *s = u;
-	const char *k = (const char *)sqlite3_column_text(st, 0) + 6;
-	if (strcmp(k, "all") == 0) s->pause_all = 1;
+static int pause_cb(void* u, sqlite3_stmt* st) {
+	dm_sched* s = u;
+	const char* k = (const char*) sqlite3_column_text(st, 0) + 6;
+	if (strcmp(k, "all") == 0)
+		s->pause_all = 1;
 	else if (strlen(s->paused) + strlen(k) + 2 < sizeof s->paused) {
 		strcat(s->paused, k);
 		strcat(s->paused, "|");
@@ -340,37 +342,38 @@ static int pause_cb(void *u, sqlite3_stmt *st)
 	return 0;
 }
 
-static int claim_generic(dm_sched *s, const dm_stage *st, dm_db *db, dm_job *j)
-{
+static int claim_generic(dm_sched* s, const dm_stage* st, dm_db* db, dm_job* j) {
 	char extra[512];
 	if (strcmp(st->table, "jobs") == 0)
-		snprintf(extra, sizeof extra, "stage='%s'%s%s", st->name, st->extra ? " AND " : "",
-			st->extra ? st->extra : "");
-	else snprintf(extra, sizeof extra, "%s", st->extra ? st->extra : "");
+		snprintf(
+			extra, sizeof extra, "stage='%s'%s%s", st->name, st->extra ? " AND " : "",
+			st->extra ? st->extra : ""
+		);
+	else
+		snprintf(extra, sizeof extra, "%s", st->extra ? st->extra : "");
 	int rc = dm_lease_claim(db, st->table, st->from, extra, j->owner, DM_LEASE_TTL, &j->id);
 	if (rc == 1 && strcmp(st->table, "jobs") == 0)
 		j->ref = dm_db_i64(db, 0, "SELECT ref FROM jobs WHERE id=?", "l", j->id);
-	(void)s;
+	(void) s;
 	return rc;
 }
 
 // reserves, claims and starts one job of stage si; 1 when a job started
-static int start_one(dm_sched *s, dm_db *db, int si)
-{
+static int start_one(dm_sched* s, dm_db* db, int si) {
 	pthread_mutex_lock(&s->mu);
 	int ok = reserve(s, si);
 	uint64_t n = ++s->seq;
 	pthread_mutex_unlock(&s->mu);
 	if (!ok) return 0;
-	const dm_stage *st = &s->st[si];
-	jobarg *a = calloc(1, sizeof *a);
+	const dm_stage* st = &s->st[si];
+	jobarg* a = calloc(1, sizeof *a);
 	if (!a) {
 		unreserve(s, si);
 		return 0;
 	}
 	a->s = s;
 	a->si = si;
-	snprintf(a->job.owner, sizeof a->job.owner, "%d.%llu", (int)getpid(), (unsigned long long)n);
+	snprintf(a->job.owner, sizeof a->job.owner, "%d.%llu", (int) getpid(), (unsigned long long) n);
 	int c = st->claim ? st->claim(s, db, &s->cfg, &a->job) : claim_generic(s, st, db, &a->job);
 	s->last_try[si] = dm_mono();
 	if (c != 1) {
@@ -405,8 +408,7 @@ static int start_one(dm_sched *s, dm_db *db, int si)
 	return 1;
 }
 
-int dm_sched_tick(dm_sched *s, dm_db *db)
-{
+int dm_sched_tick(dm_sched* s, dm_db* db) {
 	dm_cfg cfg;
 	dm_cfg_load(db, &cfg);
 	pthread_mutex_lock(&s->mu);
@@ -453,31 +455,29 @@ static volatile int g_discovery_on, g_analysis_busy, g_discovery_stop, g_pools_b
 #define STOP_INFLIGHT_S 45
 #define STOP_BUDGET_S 80
 
-static void on_term(int sig)
-{
-	(void)sig;
+static void on_term(int sig) {
+	(void) sig;
 	g_term = 1;
 	dm_stop_flag = 1;
 }
 
 typedef struct {
-	dm_sched *s;
+	dm_sched* s;
 } pthread_arg;
 
-// M12: one lab run of LAB_RUN_S every LAB_EVERY_S (about 6% of GPU time; the lab cap is 25%), a new seed
-// each run so recall carries a spread; a run cut short by a stop or a GPU pause is not recorded
+// M12: one lab run of LAB_RUN_S every LAB_EVERY_S (about 6% of GPU time; the lab cap is 25%), a new
+// seed each run so recall carries a spread; a run cut short by a stop or a GPU pause is not
+// recorded
 #define LAB_EVERY_S (6 * 3600)
 #define LAB_RUN_S 1200
 
-static int lab_go(void *u)
-{
-	dm_sched *s = u;
-	return !g_discovery_stop && !g_term && s->cfg.gpu && !(dm_sched_gov_mask(s) & DM_PAUSE_GPU) && !s->stop &&
-		!s->pause_all && !strstr(s->paused, "|discovery|");
+static int lab_go(void* u) {
+	dm_sched* s = u;
+	return !g_discovery_stop && !g_term && s->cfg.gpu && !(dm_sched_gov_mask(s) & DM_PAUSE_GPU) &&
+		   !s->stop && !s->pause_all && !strstr(s->paused, "|discovery|");
 }
 
-static void lab_maybe(dm_sched *s, dm_db *db)
-{
+static void lab_maybe(dm_sched* s, dm_db* db) {
 	char v[64];
 	int64_t last = dm_ctl_get(db, "lab:last_at", v, sizeof v) == 0 ? atoll(v) : 0;
 	if (dm_now() - last < LAB_EVERY_S) return;
@@ -488,20 +488,23 @@ static void lab_maybe(dm_sched *s, dm_db *db)
 	dm_lab_cfg c;
 	dm_lab_cfg_defaults(&c);
 	c.dir = dir;
-	c.seed = (uint64_t)runs + 1;
+	c.seed = (uint64_t) runs + 1;
 	c.duration_s = LAB_RUN_S;
 	c.nthreads = 1;
 	c.go = lab_go;
 	c.go_u = s;
 	dm_lab_report r;
 	dm_error e = {0};
-	// the GPU's sample slots are global: a live discovery search would screen against lab samples and
-	// lose the GPU when the lab's search is freed
-	if (dm_discovery_suspend(&e)) dm_log(DM_LOG_WARN, "lab: discovery checkpoint before the run failed: %s", e.msg);
-	dm_log(DM_LOG_INFO, "lab: run %lld starting (seed %llu, %d s)", (long long)runs + 1,
-		(unsigned long long)c.seed, LAB_RUN_S);
+	// the GPU's sample slots are global: a live discovery search would screen against lab samples
+	// and lose the GPU when the lab's search is freed
+	if (dm_discovery_suspend(&e))
+		dm_log(DM_LOG_WARN, "lab: discovery checkpoint before the run failed: %s", e.msg);
+	dm_log(
+		DM_LOG_INFO, "lab: run %lld starting (seed %llu, %d s)", (long long) runs + 1,
+		(unsigned long long) c.seed, LAB_RUN_S
+	);
 	int rc = dm_lab_run(&c, &r, &e);
-	snprintf(v, sizeof v, "%lld", (long long)dm_now());
+	snprintf(v, sizeof v, "%lld", (long long) dm_now());
 	if (rc) {
 		dm_ctl_put(db, "lab:last_at", v);
 		dm_log(DM_LOG_WARN, "lab: run failed: %s", e.msg);
@@ -511,8 +514,8 @@ static void lab_maybe(dm_sched *s, dm_db *db)
 		dm_log(DM_LOG_INFO, "lab: run interrupted after %.0f s, not recorded", r.elapsed_s);
 		return;
 	}
-	char *js = dm_lab_report_json(&r, c.seed, dm_now());
-	snprintf(path, sizeof path, "%s/%llu.json", rdir, (unsigned long long)c.seed);
+	char* js = dm_lab_report_json(&r, c.seed, dm_now());
+	snprintf(path, sizeof path, "%s/%llu.json", rdir, (unsigned long long) c.seed);
 	if (!js || dm_mkdir_p(rdir, &e) || dm_write_file(path, js, strlen(js), &e)) {
 		dm_log(DM_LOG_WARN, "lab: cannot write %s: %s", path, js ? e.msg : "out of memory");
 		free(js);
@@ -526,18 +529,20 @@ static void lab_maybe(dm_sched *s, dm_db *db)
 		mat += r.op[k].status >= 1;
 	}
 	dm_ctl_put(db, "lab:last_at", v);
-	snprintf(v, sizeof v, "%lld", (long long)runs + 1);
+	snprintf(v, sizeof v, "%lld", (long long) runs + 1);
 	dm_ctl_put(db, "lab:runs", v);
-	dm_log(DM_LOG_INFO, "lab: run %lld: %d of %d planted operators recovered, %d matched, %llu programs",
-		(long long)runs + 1, rec, LAB_NPLANTED, mat, (unsigned long long)r.evaluated);
+	dm_log(
+		DM_LOG_INFO,
+		"lab: run %lld: %d of %d planted operators recovered, %d matched, %llu programs",
+		(long long) runs + 1, rec, LAB_NPLANTED, mat, (unsigned long long) r.evaluated
+	);
 }
 
-static void *discovery_main(void *p)
-{
-	dm_sched *s = ((pthread_arg *)p)->s;
+static void* discovery_main(void* p) {
+	dm_sched* s = ((pthread_arg*) p)->s;
 	free(p);
 	g_discovery_on = 1;
-	dm_db *ddb = NULL;
+	dm_db* ddb = NULL;
 	int q4_listed = 0;
 	while (!g_discovery_stop && !g_term) {
 		unsigned mask = dm_sched_gov_mask(s);
@@ -555,8 +560,9 @@ static void *discovery_main(void *p)
 		if (ddb) {
 			char v[16];
 			int sh[3];
-			static const char *const key[3] = {"disc_share_residual", "disc_share_access",
-				"disc_share_mutation"};
+			static const char* const key[3] = {
+				"disc_share_residual", "disc_share_access", "disc_share_mutation"
+			};
 			static const int dflt[3] = {50, 30, 20};
 			for (int i = 0; i < 3; i++)
 				sh[i] = dm_set_get(ddb, key[i], v, sizeof v) == 0 ? atoi(v) : dflt[i];
@@ -565,7 +571,8 @@ static void *discovery_main(void *p)
 				char qp[PATH_MAX];
 				dm_path(qp, sizeof qp, "keep/discovery/q4.u32");
 				dm_error qe = {0};
-				// the residual batch weights Q4 workloads through this list; the first start builds it
+				// the residual batch weights Q4 workloads through this list; the first start builds
+				// it
 				if (access(qp, F_OK) != 0 && dm_pool_q4_refresh(ddb, dm_root(), &qe) < 0)
 					dm_log(DM_LOG_WARN, "discovery: Q4 list not built: %s", qe.msg);
 				q4_listed = 1;
@@ -574,7 +581,7 @@ static void *discovery_main(void *p)
 		dm_error de = {0};
 		int rc = dm_discovery_turn(dm_root(), &de);
 		if (rc == DM_ENOTSUP) {
-			dm_db *db = NULL;
+			dm_db* db = NULL;
 			if (dm_db_open(s->db_path, &db, NULL) == DM_OK) {
 				dm_ctl_put(db, "notbuilt:discovery", "1");
 				dm_db_close(db);
@@ -586,7 +593,8 @@ static void *discovery_main(void *p)
 			dm_log(DM_LOG_WARN, "discovery tick failed: %s", de.msg);
 			struct timespec ts = {5, 0};
 			nanosleep(&ts, NULL);
-		} else {
+		}
+		else {
 			if (!ddb) dm_db_open(s->db_path, &ddb, NULL);
 			if (ddb) dm_discovery_record(ddb, 0);
 		}
@@ -600,14 +608,13 @@ static void *discovery_main(void *p)
 	return NULL;
 }
 
-static void *analysis_main(void *p)
-{
-	dm_sched *s = ((pthread_arg *)p)->s;
+static void* analysis_main(void* p) {
+	dm_sched* s = ((pthread_arg*) p)->s;
 	free(p);
 	pthread_mutex_lock(&s->mu);
 	s->used[DM_SLOT_CPU]++;
 	pthread_mutex_unlock(&s->mu);
-	dm_db *db = NULL;
+	dm_db* db = NULL;
 	if (dm_db_open(s->db_path, &db, NULL) == DM_OK) {
 		dm_error e = {0};
 		char rows[PATH_MAX], out[PATH_MAX], ts[20];
@@ -616,13 +623,23 @@ static void *analysis_main(void *p)
 		char rel[96];
 		snprintf(rel, sizeof rel, "reports/analysis-%s.json", ts);
 		dm_path(out, sizeof out, rel);
-		// real and synthetic snapshots are analysed apart; with no real snapshot the real pass is skipped
-		int real_n = (int)dm_db_i64(db, 0,
-			"SELECT count(*) FROM snap_stats ss JOIN snapshots sn ON sn.id=ss.snapshot JOIN binaries b ON"
-			" b.id=sn.binary WHERE b.validation=0 AND sn.validation=0 AND sn.ladder IS NOT 4 AND b.domain<>'synthetic'", "");
-		int syn_n = (int)dm_db_i64(db, 0,
-			"SELECT count(*) FROM snap_stats ss JOIN snapshots sn ON sn.id=ss.snapshot JOIN binaries b ON"
-			" b.id=sn.binary WHERE b.domain='synthetic' AND sn.validation=0 AND sn.ladder IS NOT 4", "");
+		// real and synthetic snapshots are analysed apart; with no real snapshot the real pass is
+		// skipped
+		int real_n = (int) dm_db_i64(
+			db, 0,
+			"SELECT count(*) FROM snap_stats ss JOIN snapshots sn ON sn.id=ss.snapshot JOIN "
+			"binaries b ON"
+			" b.id=sn.binary WHERE b.validation=0 AND sn.validation=0 AND sn.ladder IS NOT 4 AND "
+			"b.domain<>'synthetic'",
+			""
+		);
+		int syn_n = (int) dm_db_i64(
+			db, 0,
+			"SELECT count(*) FROM snap_stats ss JOIN snapshots sn ON sn.id=ss.snapshot JOIN "
+			"binaries b ON"
+			" b.id=sn.binary WHERE b.domain='synthetic' AND sn.validation=0 AND sn.ladder IS NOT 4",
+			""
+		);
 		int syn_rc = DM_OK;
 		if (syn_n > 0) {
 			char sr[PATH_MAX], so[PATH_MAX], sd[PATH_MAX], rel2[96];
@@ -636,25 +653,34 @@ static void *analysis_main(void *p)
 			if (src == DM_OK) src = dm_analysis_inputs_synthetic(db, &se);
 			if (src == DM_OK) src = dm_analysis_run(sr, so, &se);
 			syn_rc = src;
-			if (src < 0 && src != DM_ENOTSUP) dm_log(DM_LOG_WARN, "synthetic analysis failed: %s", se.msg);
-			else if (src == DM_OK) dm_log(DM_LOG_INFO, "synthetic analysis written to %s", so);
+			if (src < 0 && src != DM_ENOTSUP)
+				dm_log(DM_LOG_WARN, "synthetic analysis failed: %s", se.msg);
+			else if (src == DM_OK)
+				dm_log(DM_LOG_INFO, "synthetic analysis written to %s", so);
 		}
 		int rc = DM_OK;
 		if (real_n > 0) {
 			rc = dm_analysis_inputs(db, &e);
 			if (rc == DM_OK) rc = dm_analysis_run(rows, out, &e);
-		} else if (syn_rc == DM_ENOTSUP) rc = DM_ENOTSUP;
+		}
+		else if (syn_rc == DM_ENOTSUP)
+			rc = DM_ENOTSUP;
 		if (rc == DM_ENOTSUP) {
 			dm_ctl_put(db, "notbuilt:analysis", "1");
 			dm_log(DM_LOG_WARN, "analysis is not built");
-		} else {
+		}
+		else {
 			if (rc < 0) {
 				dm_db_event(db, "warn", "analysis failed: %s", e.msg);
 				dm_log(DM_LOG_WARN, "analysis failed: %s", e.msg);
-			} else if (real_n > 0) {
+			}
+			else if (real_n > 0) {
 				dm_buf js = {0};
 				if (dm_read_file(out, &js, 64u << 20, NULL) == DM_OK)
-					dm_db_run(db, "INSERT INTO analysis_runs(at, json) VALUES(?,?)", "ls", dm_now(), (const char *)js.p);
+					dm_db_run(
+						db, "INSERT INTO analysis_runs(at, json) VALUES(?,?)", "ls", dm_now(),
+						(const char*) js.p
+					);
 				dm_buf_free(&js);
 				dm_log(DM_LOG_INFO, "analysis written to %s", out);
 				char keep[PATH_MAX], mo[PATH_MAX], rel3[96];
@@ -665,23 +691,31 @@ static void *analysis_main(void *p)
 				// simulations first, priced with the previous report's cost table, so this report
 				// carries them
 				char prev[PATH_MAX];
-				if (dm_ctl_get(db, "m13:last_report", prev, sizeof prev) == 0 && access(prev, R_OK) == 0) {
+				if (dm_ctl_get(db, "m13:last_report", prev, sizeof prev) == 0 &&
+					access(prev, R_OK) == 0) {
 					int ran, skipped, failed;
 					dm_m13sim_refresh(keep, prev, &ran, &skipped, &failed, &me);
 					if (ran || failed)
-						dm_log(DM_LOG_INFO, "m13 simulate: %d simulated, %d under two boundaries, %d failed",
-							ran, skipped, failed);
+						dm_log(
+							DM_LOG_INFO,
+							"m13 simulate: %d simulated, %d under two boundaries, %d failed", ran,
+							skipped, failed
+						);
 				}
-				if (dm_m13_analysis_run(keep, mo, &me)) dm_log(DM_LOG_WARN, "m13 report failed: %s", me.msg);
+				if (dm_m13_analysis_run(keep, mo, &me))
+					dm_log(DM_LOG_WARN, "m13 report failed: %s", me.msg);
 				else {
 					dm_ctl_put(db, "m13:last_report", mo);
 					dm_log(DM_LOG_INFO, "m13 report written to %s", mo);
 				}
 			}
 			char b[32];
-			snprintf(b, sizeof b, "%lld", (long long)dm_now());
+			snprintf(b, sizeof b, "%lld", (long long) dm_now());
 			dm_ctl_put(db, "analysis:last_at", b);
-			snprintf(b, sizeof b, "%lld", (long long)dm_db_i64(db, 0, "SELECT count(*) FROM snap_stats", ""));
+			snprintf(
+				b, sizeof b, "%lld",
+				(long long) dm_db_i64(db, 0, "SELECT count(*) FROM snap_stats", "")
+			);
 			dm_ctl_put(db, "analysis:last_count", b);
 		}
 		dm_db_close(db);
@@ -695,14 +729,13 @@ static void *analysis_main(void *p)
 }
 
 // a queued `derived pools build`, run as the engine user on its own connection and cpu slot
-static void *pools_main(void *p)
-{
-	dm_sched *s = ((pthread_arg *)p)->s;
+static void* pools_main(void* p) {
+	dm_sched* s = ((pthread_arg*) p)->s;
 	free(p);
 	pthread_mutex_lock(&s->mu);
 	s->used[DM_SLOT_CPU]++;
 	pthread_mutex_unlock(&s->mu);
-	dm_db *db = NULL;
+	dm_db* db = NULL;
 	if (dm_db_open(s->db_path, &db, NULL) == DM_OK) {
 		char which[16] = "all";
 		dm_ctl_get(db, "pools:request", which, sizeof which);
@@ -711,8 +744,10 @@ static void *pools_main(void *p)
 		int rc = dm_pools_build(db, which, &e);
 		// cleared only once the build ends, so a restart in the middle resumes it
 		if (!(rc && dm_stop_flag)) dm_ctl_put(db, "pools:request", "");
-		if (rc) dm_log(DM_LOG_WARN, "pools build (%s) failed: %s", which, e.msg);
-		else dm_log(DM_LOG_INFO, "pools build (%s) done", which);
+		if (rc)
+			dm_log(DM_LOG_WARN, "pools build (%s) failed: %s", which, e.msg);
+		else
+			dm_log(DM_LOG_INFO, "pools build (%s) done", which);
 		dm_db_close(db);
 	}
 	pthread_mutex_lock(&s->mu);
@@ -724,14 +759,13 @@ static void *pools_main(void *p)
 }
 
 // the queued import-snapshots requests, run as the engine user on its own connection and cpu slot
-static void *imports_main(void *p)
-{
-	dm_sched *s = ((pthread_arg *)p)->s;
+static void* imports_main(void* p) {
+	dm_sched* s = ((pthread_arg*) p)->s;
 	free(p);
 	pthread_mutex_lock(&s->mu);
 	s->used[DM_SLOT_CPU]++;
 	pthread_mutex_unlock(&s->mu);
-	dm_db *db = NULL;
+	dm_db* db = NULL;
 	if (dm_db_open(s->db_path, &db, NULL) == DM_OK) {
 		dm_import_pending(db);
 		dm_retag_pending(db);
@@ -745,9 +779,8 @@ static void *imports_main(void *p)
 	return NULL;
 }
 
-static void spawn_thread(void *(*fn)(void *), dm_sched *s)
-{
-	pthread_arg *a = malloc(sizeof *a);
+static void spawn_thread(void* (*fn)(void*), dm_sched* s) {
+	pthread_arg* a = malloc(sizeof *a);
 	if (!a) return;
 	a->s = s;
 	pthread_t th;
@@ -762,14 +795,15 @@ static void spawn_thread(void *(*fn)(void *), dm_sched *s)
 
 // #region daemon
 
-static void write_flags(dm_db *db)
-{
+static void write_flags(dm_db* db) {
 	char path[PATH_MAX];
 	dm_buf b = {0};
 	dm_buf_printf(&b, "# mirror of the control table, rewritten every heartbeat\n");
-	sqlite3_stmt *st;
-	if (sqlite3_prepare_v2(db->h, "SELECT k, v FROM control WHERE k LIKE 'pause:%' OR k='stop' ORDER BY k",
-		-1, &st, NULL) == SQLITE_OK) {
+	sqlite3_stmt* st;
+	if (sqlite3_prepare_v2(
+			db->h, "SELECT k, v FROM control WHERE k LIKE 'pause:%' OR k='stop' ORDER BY k", -1,
+			&st, NULL
+		) == SQLITE_OK) {
 		while (sqlite3_step(st) == SQLITE_ROW)
 			dm_buf_printf(&b, "%s=%s\n", sqlite3_column_text(st, 0), sqlite3_column_text(st, 1));
 		sqlite3_finalize(st);
@@ -778,18 +812,17 @@ static void write_flags(dm_db *db)
 	dm_buf_free(&b);
 }
 
-static void update_rates(dm_db *db, double dt)
-{
+static void update_rates(dm_db* db, double dt) {
 	static int64_t prev[32];
 	static double ewma[32];
 	static int init;
-	const char *const *names;
+	const char* const* names;
 	int n = dm_stage_names(&names);
 	for (int i = 0; i < n && i < 32; i++) {
 		dm_counts c;
 		dm_stage_counts(db, names[i], &c);
 		if (init) {
-			double rate = (double)(c.done - prev[i]) * 3600.0 / dt;
+			double rate = (double) (c.done - prev[i]) * 3600.0 / dt;
 			ewma[i] = ewma[i] == 0 ? rate : 0.3 * rate + 0.7 * ewma[i];
 			char k[64], v[32];
 			snprintf(k, sizeof k, "rate:%s", names[i]);
@@ -801,14 +834,14 @@ static void update_rates(dm_db *db, double dt)
 	init = 1;
 }
 
-static int shards_outstanding(dm_db *db, int run)
-{
-	return (int)dm_db_i64(db, 0,
-		"SELECT count(*) FROM shards WHERE run=? AND status IN ('open','sealed','running')", "i", run);
+static int shards_outstanding(dm_db* db, int run) {
+	return (int) dm_db_i64(
+		db, 0, "SELECT count(*) FROM shards WHERE run=? AND status IN ('open','sealed','running')",
+		"i", run
+	);
 }
 
-static void check_archive(dm_db *db, dm_sched *s)
-{
+static void check_archive(dm_db* db, dm_sched* s) {
 	char k[64];
 	snprintf(k, sizeof k, "archive:%d", s->run_id);
 	char v[32];
@@ -822,22 +855,21 @@ static void check_archive(dm_db *db, dm_sched *s)
 	}
 }
 
-static void queue_readme(dm_db *db, int run)
-{
+static void queue_readme(dm_db* db, int run) {
 	char v[8];
 	if (dm_ctl_get(db, "readme:uploaded", v, sizeof v) == 0 && strcmp(v, "1") == 0) return;
 	char path[PATH_MAX];
 	dm_error e;
 	snprintf(path, sizeof path, "%s/out/README-v%d.md", dm_spool_root(), DM_SCHEMA);
-	const char *t = dm_readme_text();
+	const char* t = dm_readme_text();
 	if (dm_write_file(path, t, strlen(t), &e) == DM_OK &&
 		dm_shard_add_file(db, "readme", run, path, "derived/v1/README.md", &e) == DM_OK)
 		dm_ctl_put(db, "readme:uploaded", "1");
-	else dm_log(DM_LOG_WARN, "readme not queued: %s", e.msg);
+	else
+		dm_log(DM_LOG_WARN, "readme not queued: %s", e.msg);
 }
 
-static void recover_all(dm_db *db)
-{
+static void recover_all(dm_db* db) {
 	int n = dm_lease_recover(db, "sources", "pending", 1);
 	n += dm_lease_recover(db, "items", "pending", 1);
 	n += dm_lease_recover(db, "jobs", "pending", 1);
@@ -846,8 +878,7 @@ static void recover_all(dm_db *db)
 	dm_shard_recover(db);
 }
 
-static void expire_leases(dm_db *db)
-{
+static void expire_leases(dm_db* db) {
 	int n = dm_lease_recover(db, "sources", "pending", 0);
 	n += dm_lease_recover(db, "items", "pending", 0);
 	n += dm_lease_recover(db, "jobs", "pending", 0);
@@ -855,14 +886,18 @@ static void expire_leases(dm_db *db)
 	if (n) dm_log(DM_LOG_WARN, "%d leases expired and went back to pending", n);
 }
 
-static void drain_uploads(dm_sched *s, dm_db *db, double budget)
-{
+static void drain_uploads(dm_sched* s, dm_db* db, double budget) {
 	if (!getenv("CLOUDFLARE_R2_KEY_ID")) {
-		dm_log(DM_LOG_WARN, "no R2 credentials in the environment; sealed shards stay in the spool");
+		dm_log(
+			DM_LOG_WARN, "no R2 credentials in the environment; sealed shards stay in the spool"
+		);
 		return;
 	}
 	if (budget < 5) {
-		dm_log(DM_LOG_INFO, "no time left to drain uploads; sealed shards stay queued for the next start");
+		dm_log(
+			DM_LOG_INFO,
+			"no time left to drain uploads; sealed shards stay queued for the next start"
+		);
 		return;
 	}
 	snprintf(s->only, sizeof s->only, "upload");
@@ -873,7 +908,9 @@ static void drain_uploads(dm_sched *s, dm_db *db, double budget)
 		dm_sched_wait_idle(s, 1);
 		if (started == 0 && dm_sched_active(s) == 0) break;
 		if (dm_mono() > end) {
-			dm_log(DM_LOG_WARN, "upload drain stopped after %.0f s; sealed shards stay queued", budget);
+			dm_log(
+				DM_LOG_WARN, "upload drain stopped after %.0f s; sealed shards stay queued", budget
+			);
 			dm_run_killall(SIGTERM);
 			dm_sched_wait_idle(s, 5);
 			break;
@@ -883,15 +920,14 @@ static void drain_uploads(dm_sched *s, dm_db *db, double budget)
 }
 
 // the wasmtime every dyn and profile run mounts; its version is provenance for their results
-static void record_wasmtime(dm_db *db)
-{
-	const char *home = getenv("HOME");
+static void record_wasmtime(dm_db* db) {
+	const char* home = getenv("HOME");
 	char wt[PATH_MAX], v[128] = "unknown";
 	snprintf(wt, sizeof wt, "%s/.wasmtime/bin/wasmtime", home ? home : "");
-	const char *av[] = {wt, "--version", NULL};
+	const char* av[] = {wt, "--version", NULL};
 	dm_buf out = {0};
 	dm_run_opts o = {0};
-	o.argv = (char *const *)av, o.out = &out, o.out_cap = 256, o.stderr_path = "/dev/null";
+	o.argv = (char* const*) av, o.out = &out, o.out_cap = 256, o.stderr_path = "/dev/null";
 	o.timeout_ms = 10000;
 	int st = 0;
 	dm_error e;
@@ -906,9 +942,7 @@ static void record_wasmtime(dm_db *db)
 	dm_log(DM_LOG_INFO, "wasmtime: %s", v);
 }
 
-
-int dm_daemon_run(int foreground)
-{
+int dm_daemon_run(int foreground) {
 	dm_error err;
 	char pidp[PATH_MAX], dbp[PATH_MAX];
 	dm_path(pidp, sizeof pidp, "state/daemon.pid");
@@ -927,8 +961,8 @@ int dm_daemon_run(int foreground)
 	if (ftruncate(pfd, 0) != 0) {
 	}
 	char pb[32];
-	int pl = snprintf(pb, sizeof pb, "%d\n", (int)getpid());
-	if (pwrite(pfd, pb, (size_t)pl, 0) < 0) {
+	int pl = snprintf(pb, sizeof pb, "%d\n", (int) getpid());
+	if (pwrite(pfd, pb, (size_t) pl, 0) < 0) {
 	}
 	dm_log_set_stderr(foreground);
 
@@ -939,37 +973,37 @@ int dm_daemon_run(int foreground)
 	signal(SIGHUP, SIG_IGN);
 	signal(SIGPIPE, SIG_IGN);
 
-	dm_db *db;
+	dm_db* db;
 	if (dm_db_open(dbp, &db, &err)) {
 		fprintf(stderr, "db: %s\n", err.msg);
 		return 1;
 	}
 	// before any thread: localtime_r reads TZ, and setenv is not thread-safe
 	dm_tz_init(db);
-	dm_sched *s = dm_sched_new(dbp);
+	dm_sched* s = dm_sched_new(dbp);
 	dm_sched_register_defaults(s);
 	recover_all(db);
 
-	const char *clear[] = {"stop", "restart", NULL};
+	const char* clear[] = {"stop", "restart", NULL};
 	for (int i = 0; clear[i]; i++) dm_ctl_del(db, clear[i]);
 	dm_db_run(db, "DELETE FROM control WHERE k LIKE 'notbuilt:%'", "");
 	if (dm_db_i64(db, 0, "SELECT count(*) FROM runs", "") == 0) {
 		dm_db_run(db, "INSERT INTO runs(label, started) VALUES('default', ?)", "l", dm_now());
 		char b[16];
-		snprintf(b, sizeof b, "%lld", (long long)dm_db_last_id(db));
+		snprintf(b, sizeof b, "%lld", (long long) dm_db_last_id(db));
 		dm_ctl_put(db, "run", b);
 	}
-	s->run_id = (int)dm_ctl_i64(db, "run", dm_db_i64(db, 1, "SELECT max(id) FROM runs", ""));
+	s->run_id = (int) dm_ctl_i64(db, "run", dm_db_i64(db, 1, "SELECT max(id) FROM runs", ""));
 	char b[32];
-	snprintf(b, sizeof b, "%d", (int)getpid());
+	snprintf(b, sizeof b, "%d", (int) getpid());
 	dm_ctl_put(db, "daemon:pid", b);
-	snprintf(b, sizeof b, "%lld", (long long)dm_now());
+	snprintf(b, sizeof b, "%lld", (long long) dm_now());
 	dm_ctl_put(db, "daemon:started", b);
 	dm_ctl_put(db, "daemon:state", "running");
 	queue_readme(db, s->run_id);
-	dm_log(DM_LOG_INFO, "daemon started pid=%d run=%d", (int)getpid(), s->run_id);
+	dm_log(DM_LOG_INFO, "daemon started pid=%d run=%d", (int) getpid(), s->run_id);
 	record_wasmtime(db);
-	int stale = dm_dyn_kill_stale("docker", (long)getpid());
+	int stale = dm_dyn_kill_stale("docker", (long) getpid());
 	if (stale > 0) dm_log(DM_LOG_INFO, "killed %d dyn containers left by an earlier daemon", stale);
 
 	dm_gov gov;
@@ -979,14 +1013,14 @@ int dm_daemon_run(int foreground)
 	int stop_req = 0;
 	for (;;) {
 		double now = dm_mono();
-		stop_req = (int)dm_ctl_i64(db, "stop", 0);
+		stop_req = (int) dm_ctl_i64(db, "stop", 0);
 		if (g_term && !stop_req) stop_req = 1;
 		if (stop_req) break;
 		// a finished job frees a slot: claim again within 0.1 s instead of at the next whole second
 		int woke = now - t_tick >= 0.1 && take_wake(s);
 		if (now - t_tick >= 1.0 || woke) {
 			t_tick = now;
-			int run_now = (int)dm_ctl_i64(db, "run", s->run_id);
+			int run_now = (int) dm_ctl_i64(db, "run", s->run_id);
 			if (run_now != s->run_id) {
 				dm_shard_flush(db, &s->cfg, s->run_id, 1);
 				dm_pack_tick(db, &s->cfg, 1);
@@ -1011,10 +1045,14 @@ int dm_daemon_run(int foreground)
 			t_gov = now;
 			dm_gov_in in;
 			int active = dm_sched_active(s);
-			dm_gov_sample(&in, dm_root(), active,
-				dm_sched_own_rate(&s->cfg, dm_sched_slots_used(s, DM_SLOT_FETCH),
-					dm_sched_slots_used(s, DM_SLOT_UPLOAD), dm_restore_active()),
-				dm_sched_own_lock_held(s) || dm_restore_lock_held());
+			dm_gov_sample(
+				&in, dm_root(), active,
+				dm_sched_own_rate(
+					&s->cfg, dm_sched_slots_used(s, DM_SLOT_FETCH),
+					dm_sched_slots_used(s, DM_SLOT_UPLOAD), dm_restore_active()
+				),
+				dm_sched_own_lock_held(s) || dm_restore_lock_held()
+			);
 			dm_restore_set_rate(s->cfg.net_rate);
 			in.spool_bytes = dm_spool_size(db);
 			unsigned old = gov.mask;
@@ -1025,7 +1063,7 @@ int dm_daemon_run(int foreground)
 		}
 		if (now - t_hb >= 5.0) {
 			t_hb = now;
-			snprintf(b, sizeof b, "%lld", (long long)dm_now());
+			snprintf(b, sizeof b, "%lld", (long long) dm_now());
 			dm_ctl_put(db, "daemon:hb", b);
 			write_flags(db);
 		}
@@ -1043,23 +1081,30 @@ int dm_daemon_run(int foreground)
 			dm_cover_pass(db);
 			check_archive(db, s);
 			char last[32];
-			int64_t last_at = dm_ctl_get(db, "analysis:last_at", last, sizeof last) ? 0 : atoll(last);
+			int64_t last_at =
+				dm_ctl_get(db, "analysis:last_at", last, sizeof last) ? 0 : atoll(last);
 			int64_t snaps = dm_db_i64(db, 0, "SELECT count(*) FROM snap_stats", "");
 			int64_t last_n = dm_ctl_i64(db, "analysis:last_count", 0);
 			char nb[8];
 			if (!g_analysis_busy && dm_ctl_get(db, "notbuilt:analysis", nb, sizeof nb) != 0 &&
 				!(gov.mask & DM_PAUSE_CPU) &&
-				(dm_now() - last_at >= s->cfg.analysis_every || snaps - last_n >= 500) && snaps > 0) {
+				(dm_now() - last_at >= s->cfg.analysis_every || snaps - last_n >= 500) &&
+				snaps > 0) {
 				g_analysis_busy = 1;
 				spawn_thread(analysis_main, s);
 			}
 			char preq[16] = "";
-			if (!g_pools_busy && dm_ctl_get(db, "pools:request", preq, sizeof preq) == 0 && preq[0]) {
+			if (!g_pools_busy && dm_ctl_get(db, "pools:request", preq, sizeof preq) == 0 &&
+				preq[0]) {
 				g_pools_busy = 1;
 				spawn_thread(pools_main, s);
 			}
-			if (!g_imports_busy && dm_db_i64(db, 0, "SELECT count(*) FROM control WHERE k LIKE 'import:req:%'"
-				" OR k LIKE 'retag:req:%'", "")) {
+			if (!g_imports_busy && dm_db_i64(
+									   db, 0,
+									   "SELECT count(*) FROM control WHERE k LIKE 'import:req:%'"
+									   " OR k LIKE 'retag:req:%'",
+									   ""
+								   )) {
 				g_imports_busy = 1;
 				spawn_thread(imports_main, s);
 			}
@@ -1095,7 +1140,8 @@ int dm_daemon_run(int foreground)
 	dm_ctl_put(db, "daemon:state", "stopping");
 	dm_sched_set_stop(s, 1);
 	// one budget for the whole stop, inside systemd's default 90 s stop timeout: in-flight jobs get
-	// 45 s, then their subprocesses are ended and the jobs go back to pending; uploads get what is left
+	// 45 s, then their subprocesses are ended and the jobs go back to pending; uploads get what is
+	// left
 	double t_stop = dm_mono(), end = t_stop + STOP_INFLIGHT_S;
 	double hb = 0;
 	int idle = 0;
@@ -1108,14 +1154,16 @@ int dm_daemon_run(int foreground)
 		}
 		if (dm_mono() - hb > 5) {
 			hb = dm_mono();
-			snprintf(b, sizeof b, "%lld", (long long)dm_now());
+			snprintf(b, sizeof b, "%lld", (long long) dm_now());
 			dm_ctl_put(db, "daemon:hb", b);
 			dm_sched_renew_leases(s, db, DM_LEASE_TTL);
 		}
 	}
 	if (!idle) {
-		dm_log(DM_LOG_WARN, "graceful stop: jobs still running after %d s; ending their subprocesses",
-			STOP_INFLIGHT_S);
+		dm_log(
+			DM_LOG_WARN, "graceful stop: jobs still running after %d s; ending their subprocesses",
+			STOP_INFLIGHT_S
+		);
 		dm_run_killall(SIGTERM);
 		if (!dm_sched_wait_idle(s, 10)) {
 			dm_run_killall(SIGKILL);
@@ -1132,8 +1180,7 @@ int dm_daemon_run(int foreground)
 }
 
 // a restart exits non-zero so systemd's Restart=on-failure starts the new binary without sudo
-int dm_daemon_exit_code(dm_db *db)
-{
+int dm_daemon_exit_code(dm_db* db) {
 	int restart = dm_ctl_i64(db, "restart", 0) > 0;
 	dm_ctl_put(db, "daemon:state", restart ? "restarting" : "stopped");
 	dm_ctl_del(db, "stop");

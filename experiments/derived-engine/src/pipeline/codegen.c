@@ -21,11 +21,11 @@
 static double now_s(void) {
 	struct timespec t;
 	clock_gettime(CLOCK_MONOTONIC, &t);
-	return (double)t.tv_sec + (double)t.tv_nsec * 1e-9;
+	return (double) t.tv_sec + (double) t.tv_nsec * 1e-9;
 }
 
 // lazy: defaults; liftoff: baseline only; turbofan: optimizing only, compiled eagerly
-static int mode_flags(const char *mode, const char **flags) {
+static int mode_flags(const char* mode, const char** flags) {
 	if (!strcmp(mode, "lazy")) return 0;
 	if (!strcmp(mode, "liftoff")) {
 		flags[0] = "--liftoff";
@@ -42,22 +42,24 @@ static int mode_flags(const char *mode, const char **flags) {
 }
 
 // runs node on the probe script; keeps stdout (one JSON line), drops stderr, caps address space
-int dm_codegen_probe(const char *node, const char *script, const char *wasm, const char *mode,
-	uint64_t as_bytes, dm_buf *out, dm_error *err) {
-	const char *flags[3];
+int dm_codegen_probe(
+	const char* node, const char* script, const char* wasm, const char* mode, uint64_t as_bytes,
+	dm_buf* out, dm_error* err
+) {
+	const char* flags[3];
 	int nf = mode_flags(mode, flags);
 	if (nf < 0) {
 		err->code = DM_EINVAL;
 		snprintf(err->msg, sizeof err->msg, "unknown mode");
 		return DM_EINVAL;
 	}
-	char *argv[12];
+	char* argv[12];
 	int k = 0;
-	argv[k++] = (char *)node;
+	argv[k++] = (char*) node;
 	argv[k++] = "--expose-gc";
-	for (int i = 0; i < nf; i++) argv[k++] = (char *)flags[i];
-	argv[k++] = (char *)script;
-	argv[k++] = (char *)wasm;
+	for (int i = 0; i < nf; i++) argv[k++] = (char*) flags[i];
+	argv[k++] = (char*) script;
+	argv[k++] = (char*) wasm;
 	argv[k] = NULL;
 
 	int pfd[2];
@@ -111,9 +113,12 @@ int dm_codegen_probe(const char *node, const char *script, const char *wasm, con
 	close(pfd[0]);
 	while (got && (buf[got - 1] == '\n' || buf[got - 1] == '\r')) got--;
 	int exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
-	int rc = dm_buf_printf(out, "{\"mode\":\"%s\",\"wall_s\":%.3f,\"exit\":%d,\"timed_out\":%s,"
-		"\"address_space_bytes\":%llu,\"probe\":", mode, now_s() - t0, exit_code,
-		timed_out ? "true" : "false", (unsigned long long)as_bytes);
+	int rc = dm_buf_printf(
+		out,
+		"{\"mode\":\"%s\",\"wall_s\":%.3f,\"exit\":%d,\"timed_out\":%s,"
+		"\"address_space_bytes\":%llu,\"probe\":",
+		mode, now_s() - t0, exit_code, timed_out ? "true" : "false", (unsigned long long) as_bytes
+	);
 	if (!rc) rc = dm_buf_put(out, got ? buf : "null", got ? got : 4);
 	if (!rc) rc = dm_buf_put(out, "}", 1);
 	return rc;
@@ -124,16 +129,21 @@ int dm_codegen_probe(const char *node, const char *script, const char *wasm, con
 // #region cli
 
 #ifdef DM_CODEGEN_CLI
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 	if (argc != 6) {
-		fprintf(stderr, "usage: %s <node> <codegen.ts> <file.wasm> <lazy|liftoff|turbofan> "
-			"<address-space bytes, 0 for none>\n", argv[0]);
+		fprintf(
+			stderr,
+			"usage: %s <node> <codegen.ts> <file.wasm> <lazy|liftoff|turbofan> "
+			"<address-space bytes, 0 for none>\n",
+			argv[0]
+		);
 		return 2;
 	}
 	dm_buf out = {0};
 	dm_error err = {0};
-	int rc = dm_codegen_probe(argv[1], argv[2], argv[3], argv[4],
-		strtoull(argv[5], NULL, 10), &out, &err);
+	int rc = dm_codegen_probe(
+		argv[1], argv[2], argv[3], argv[4], strtoull(argv[5], NULL, 10), &out, &err
+	);
 	if (rc) {
 		fprintf(stderr, "codegen: %s\n", err.msg);
 		return 1;

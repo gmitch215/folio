@@ -7,10 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(int argc, char **argv)
-{
-	if (argc < 2 || !strcmp(argv[1], "help") || !strcmp(argv[1], "--help")) return dm_ctl_main(0, argv + 1);
-	const char *root = getenv("DERIVED_ROOT");
+int main(int argc, char** argv) {
+	if (argc < 2 || !strcmp(argv[1], "help") || !strcmp(argv[1], "--help"))
+		return dm_ctl_main(0, argv + 1);
+	const char* root = getenv("DERIVED_ROOT");
 	if (!root || !*root) {
 		fprintf(stderr, "derived: DERIVED_ROOT is not set\n");
 		return 1;

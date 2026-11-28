@@ -8,32 +8,41 @@
 // a byte of the page comes from its offset and a few parameters, plus exact exceptions in the
 // exact-tier payload (sorted u16 offsets or a bitmap with superblock counts), so one byte reads
 // without decoding the page. These are measured beside the base predictors, not inside DM_P_*
-enum { DM_DA_AFFINE, DM_DA_QUAD, DM_DA_PERIOD, DM_DA_XORI, DM_DA_N };
+enum
+{
+	DM_DA_AFFINE,
+	DM_DA_QUAD,
+	DM_DA_PERIOD,
+	DM_DA_XORI,
+	DM_DA_N
+};
 
 #define DM_DA_TAG 0xD0u // first encoded byte is DM_DA_TAG | kind
 #define DM_DA_MAX_PERIOD 64
 
 typedef struct dm_da_plan {
 	int kind;
-	int w;          // word bytes (1, 2, 4, 8), or the period in bytes for DM_DA_PERIOD
-	uint64_t p[3];  // affine a, b; quad a, b, c (Newton form); xori c
+	int w;         // word bytes (1, 2, 4, 8), or the period in bytes for DM_DA_PERIOD
+	uint64_t p[3]; // affine a, b; quad a, b, c (Newton form); xori c
 	uint8_t table[DM_DA_MAX_PERIOD];
-	int k;          // exceptions
-	int cost;       // bytes including header, params and padded payload; DM_PAGE + 4 when unusable
+	int k;    // exceptions
+	int cost; // bytes including header, params and padded payload; DM_PAGE + 4 when unusable
 } dm_da_plan;
 
 // best plan of one kind over its widths or periods; live may be NULL (every byte live)
-int dm_da_plan_page(int kind, const uint8_t *page, const uint8_t *live, dm_da_plan *pl);
-int dm_da_encode(const dm_da_plan *pl, const uint8_t *page, const uint8_t *live, dm_buf *out);
-int dm_da_decode(const uint8_t *enc, size_t n, const uint8_t *live, uint8_t *page);
+int dm_da_plan_page(int kind, const uint8_t* page, const uint8_t* live, dm_da_plan* pl);
+int dm_da_encode(const dm_da_plan* pl, const uint8_t* page, const uint8_t* live, dm_buf* out);
+int dm_da_decode(const uint8_t* enc, size_t n, const uint8_t* live, uint8_t* page);
 // one byte without decoding the page; dead bytes read 0, as in a full decode
-int dm_da_get(const uint8_t *enc, size_t n, const uint8_t *live, uint32_t off, uint8_t *v);
+int dm_da_get(const uint8_t* enc, size_t n, const uint8_t* live, uint32_t off, uint8_t* v);
 
-// one byte of an exact-tier encoding (zero, const, module, temporal, match, lut) from dm_codec_encode
-int dm_exact_get(int pred, const uint8_t *enc, size_t n, const dm_codec_ctx *c, uint32_t off,
-	uint8_t *v);
+// one byte of an exact-tier encoding (zero, const, module, temporal, match, lut) from
+// dm_codec_encode
+int dm_exact_get(
+	int pred, const uint8_t* enc, size_t n, const dm_codec_ctx* c, uint32_t off, uint8_t* v
+);
 
-const char *dm_da_name(int kind);
+const char* dm_da_name(int kind);
 int dm_codec_internal_exc_tier(int k); // codec.c
 
 // #endregion
@@ -47,7 +56,7 @@ int dm_codec_internal_exc_tier(int k); // codec.c
 typedef struct dm_m13_rec {
 	uint32_t page;
 	uint16_t cost[DM_DA_N];
-	uint8_t w[DM_DA_N];   // width or period of each plan
+	uint8_t w[DM_DA_N]; // width or period of each plan
 } dm_m13_rec;
 
 _Static_assert(sizeof(dm_m13_rec) == 16, "dm_m13_rec must stay 16 bytes");
@@ -60,8 +69,10 @@ typedef struct dm_m13_stats {
 	uint64_t best[DM_DA_N];
 } dm_m13_stats;
 
-int dm_m13_snapshot(const dm_mem *cur, const dm_alloc_map *live, const dm_row *rows, size_t rows_n,
-	int verify_every, dm_m13_rec *recs, dm_m13_stats *st, dm_error *err);
+int dm_m13_snapshot(
+	const dm_mem* cur, const dm_alloc_map* live, const dm_row* rows, size_t rows_n,
+	int verify_every, dm_m13_rec* recs, dm_m13_stats* st, dm_error* err
+);
 
 // #endregion
 
@@ -76,18 +87,19 @@ int dm_m13_snapshot(const dm_mem *cur, const dm_alloc_map *live, const dm_row *r
 typedef struct dm_m13_profile_in {
 	uint64_t bin_id;
 	uint32_t family;
-	const char *wfamily;    // optional: an adapter workload's family name, which is not the binary family
-	const char *input;
-	uint64_t fuel;          // budget of the coredump's run
+	const char*
+		wfamily; // optional: an adapter workload's family name, which is not the binary family
+	const char* input;
+	uint64_t fuel; // budget of the coredump's run
 	const dm_mem *mem0, *counters, *module_img;
-	const dm_alloc_map *live;
+	const dm_alloc_map* live;
 	uint32_t nsites, skipped_sites;
 	// optional: the simulator's class table (m13sim.h), 8 bytes a page from the standalone oracle's
 	// pick: u32 bytes, u8 direct (implicit, self or ref forms), u8 predictor, u16 0
-	dm_buf *classes;
+	dm_buf* classes;
 } dm_m13_profile_in;
 
-int dm_m13_profile(const dm_m13_profile_in *in, dm_buf *out, dm_error *err);
+int dm_m13_profile(const dm_m13_profile_in* in, dm_buf* out, dm_error* err);
 
 // #endregion
 
@@ -95,7 +107,7 @@ int dm_m13_profile(const dm_m13_profile_in *in, dm_buf *out, dm_error *err);
 
 // reads keep/rows, keep/init-rows and keep/rows-validation with their sidecars under keep/m13,
 // keep/snap_stats.jsonl for q and parents, and writes the M13 report to out_json
-int dm_m13_analysis_run(const char *keep_dir, const char *out_json, dm_error *err);
+int dm_m13_analysis_run(const char* keep_dir, const char* out_json, dm_error* err);
 
 // #endregion
 

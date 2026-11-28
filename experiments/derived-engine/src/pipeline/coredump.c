@@ -16,47 +16,47 @@
 #define WASM_PAGE 65536ull
 
 typedef struct rd {
-	const uint8_t *p;
+	const uint8_t* p;
 	size_t n;
 	size_t pos;
 } rd;
 
-static int fail(dm_error *err, int code, const char *msg) {
+static int fail(dm_error* err, int code, const char* msg) {
 	err->code = code;
 	snprintf(err->msg, sizeof err->msg, "%s", msg);
 	return code;
 }
 
-static int rd_u8(rd *r, uint8_t *v) {
+static int rd_u8(rd* r, uint8_t* v) {
 	if (r->pos >= r->n) return DM_EINVAL;
 	*v = r->p[r->pos++];
 	return DM_OK;
 }
 
-static int rd_uleb(rd *r, uint64_t *v) {
+static int rd_uleb(rd* r, uint64_t* v) {
 	uint64_t x = 0;
 	for (unsigned shift = 0;; shift += 7) {
 		uint8_t b;
 		if (rd_u8(r, &b)) return DM_EINVAL;
 		if (shift == 63 ? (b & 0x7e) : shift > 63) return DM_EINVAL;
-		x |= (uint64_t)(b & 0x7f) << shift;
+		x |= (uint64_t) (b & 0x7f) << shift;
 		if (!(b & 0x80)) break;
 	}
 	*v = x;
 	return DM_OK;
 }
 
-static int rd_sleb(rd *r, int64_t *v) {
+static int rd_sleb(rd* r, int64_t* v) {
 	uint64_t x = 0;
 	unsigned shift = 0;
 	uint8_t b;
 	do {
 		if (shift > 63 || rd_u8(r, &b)) return DM_EINVAL;
-		x |= (uint64_t)(b & 0x7f) << shift;
+		x |= (uint64_t) (b & 0x7f) << shift;
 		shift += 7;
 	} while (b & 0x80);
 	if (shift < 64 && (b & 0x40)) x |= ~0ull << shift;
-	*v = (int64_t)x;
+	*v = (int64_t) x;
 	return DM_OK;
 }
 
@@ -65,7 +65,7 @@ static int rd_sleb(rd *r, int64_t *v) {
 // #region sections
 
 // the limits of memory `want`; with multi 0 a section with more than one memory is refused
-static int read_memory(rd *s, uint32_t want, int multi, dm_mem *out, int *is64, dm_error *err) {
+static int read_memory(rd* s, uint32_t want, int multi, dm_mem* out, int* is64, dm_error* err) {
 	uint64_t count, min = 0;
 	if (rd_uleb(s, &count) || count == 0) return fail(err, DM_EINVAL, "memory section empty");
 	if (count > 1 && !multi) return fail(err, DM_ENOTSUP, "multiple memories");
@@ -88,7 +88,7 @@ static int read_memory(rd *s, uint32_t want, int multi, dm_mem *out, int *is64, 
 	return rc ? fail(err, rc, "memory allocation failed") : DM_OK;
 }
 
-static int read_data(rd *s, uint32_t want, int multi, dm_mem *m, int is64, dm_error *err) {
+static int read_data(rd* s, uint32_t want, int multi, dm_mem* m, int is64, dm_error* err) {
 	uint64_t count;
 	if (rd_uleb(s, &count) || count > s->n - s->pos) return fail(err, DM_EINVAL, "bad data count");
 	for (uint64_t i = 0; i < count; i++) {
@@ -110,9 +110,11 @@ static int read_data(rd *s, uint32_t want, int multi, dm_mem *m, int is64, dm_er
 		if (rd_u8(s, &op)) return fail(err, DM_EINVAL, "truncated offset");
 		if (op == 0x41) {
 			if (rd_sleb(s, &off)) return fail(err, DM_EINVAL, "bad i32 offset");
-		} else if (op == 0x42 && (is64 || midx != want)) {
+		}
+		else if (op == 0x42 && (is64 || midx != want)) {
 			if (rd_sleb(s, &off)) return fail(err, DM_EINVAL, "bad i64 offset");
-		} else {
+		}
+		else {
 			return fail(err, DM_ENOTSUP, "offset is not a constant");
 		}
 		if (rd_u8(s, &end) || end != 0x0b) return fail(err, DM_ENOTSUP, "offset not an expression");
@@ -123,15 +125,15 @@ static int read_data(rd *s, uint32_t want, int multi, dm_mem *m, int is64, dm_er
 			s->pos += len;
 			continue;
 		}
-		uint64_t base = is64 ? (uint64_t)off : (uint64_t)(uint32_t)off;
+		uint64_t base = is64 ? (uint64_t) off : (uint64_t) (uint32_t) off;
 		if (len > m->size || base > m->size - len)
 			return fail(err, DM_EINVAL, "data segment past memory");
 		for (uint64_t done = 0; done < len;) {
 			uint64_t at = base + done;
-			size_t in_page = (size_t)(at % DM_PAGE);
+			size_t in_page = (size_t) (at % DM_PAGE);
 			size_t chunk = DM_PAGE - in_page;
-			if (chunk > len - done) chunk = (size_t)(len - done);
-			uint8_t *pg = dm_mem_page_rw(m, (uint32_t)(at / DM_PAGE));
+			if (chunk > len - done) chunk = (size_t) (len - done);
+			uint8_t* pg = dm_mem_page_rw(m, (uint32_t) (at / DM_PAGE));
 			if (!pg) return fail(err, DM_ENOMEM, "page allocation failed");
 			memcpy(pg + in_page, s->p + s->pos + done, chunk);
 			done += chunk;
@@ -145,7 +147,7 @@ static int read_data(rd *s, uint32_t want, int multi, dm_mem *m, int is64, dm_er
 
 // #region load
 
-static int read_file(const char *path, uint8_t **buf, size_t *len, dm_error *err) {
+static int read_file(const char* path, uint8_t** buf, size_t* len, dm_error* err) {
 	int fd = open(path, O_RDONLY | O_CLOEXEC);
 	if (fd < 0) return fail(err, DM_EIO, "cannot open coredump");
 	struct stat st;
@@ -153,11 +155,11 @@ static int read_file(const char *path, uint8_t **buf, size_t *len, dm_error *err
 		close(fd);
 		return fail(err, DM_EREFUSE, "coredump is not a regular file");
 	}
-	if ((uint64_t)st.st_size > COREDUMP_MAX_FILE) {
+	if ((uint64_t) st.st_size > COREDUMP_MAX_FILE) {
 		close(fd);
 		return fail(err, DM_ELIMIT, "coredump over 1.1 GiB");
 	}
-	*len = (size_t)st.st_size;
+	*len = (size_t) st.st_size;
 	*buf = malloc(*len ? *len : 1);
 	if (!*buf) {
 		close(fd);
@@ -171,13 +173,15 @@ static int read_file(const char *path, uint8_t **buf, size_t *len, dm_error *err
 			close(fd);
 			return fail(err, DM_EIO, "short read on coredump");
 		}
-		got += (size_t)k;
+		got += (size_t) k;
 	}
 	close(fd);
 	return DM_OK;
 }
 
-static int parse(const uint8_t *buf, size_t n, uint32_t want, int multi, dm_mem *out, dm_error *err) {
+static int parse(
+	const uint8_t* buf, size_t n, uint32_t want, int multi, dm_mem* out, dm_error* err
+) {
 	static const uint8_t magic[8] = {0x00, 'a', 's', 'm', 0x01, 0x00, 0x00, 0x00};
 	if (n < 8 || memcmp(buf, magic, 8)) return fail(err, DM_EINVAL, "not a wasm module");
 	rd top = {buf, n, 8};
@@ -188,28 +192,27 @@ static int parse(const uint8_t *buf, size_t n, uint32_t want, int multi, dm_mem 
 		if (rd_u8(&top, &id) || rd_uleb(&top, &size))
 			return fail(err, DM_EINVAL, "truncated section header");
 		if (size > n - top.pos) return fail(err, DM_EINVAL, "section past end of file");
-		rd sec = {buf + top.pos, (size_t)size, 0};
-		top.pos += (size_t)size;
+		rd sec = {buf + top.pos, (size_t) size, 0};
+		top.pos += (size_t) size;
 		int rc = DM_OK;
 		switch (id) {
-		case 0: { // custom: the coredump marker is the section named "core"
-			uint64_t nl;
-			if (rd_uleb(&sec, &nl) || nl > sec.n - sec.pos)
-				return fail(err, DM_EINVAL, "bad custom section name");
-			if (nl == 4 && !memcmp(sec.p + sec.pos, "core", 4)) have_core = 1;
-			break;
-		}
-		case 5:
-			if (have_mem) return fail(err, DM_EINVAL, "second memory section");
-			rc = read_memory(&sec, want, multi, out, &is64, err);
-			have_mem = rc == DM_OK;
-			break;
-		case 11:
-			if (!have_mem) return fail(err, DM_EINVAL, "data before memory");
-			rc = read_data(&sec, want, multi, out, is64, err);
-			break;
-		default:
-			break;
+			case 0: { // custom: the coredump marker is the section named "core"
+				uint64_t nl;
+				if (rd_uleb(&sec, &nl) || nl > sec.n - sec.pos)
+					return fail(err, DM_EINVAL, "bad custom section name");
+				if (nl == 4 && !memcmp(sec.p + sec.pos, "core", 4)) have_core = 1;
+				break;
+			}
+			case 5:
+				if (have_mem) return fail(err, DM_EINVAL, "second memory section");
+				rc = read_memory(&sec, want, multi, out, &is64, err);
+				have_mem = rc == DM_OK;
+				break;
+			case 11:
+				if (!have_mem) return fail(err, DM_EINVAL, "data before memory");
+				rc = read_data(&sec, want, multi, out, is64, err);
+				break;
+			default: break;
 		}
 		if (rc) return rc;
 	}
@@ -218,9 +221,9 @@ static int parse(const uint8_t *buf, size_t n, uint32_t want, int multi, dm_mem 
 	return DM_OK;
 }
 
-static int load(const char *path, uint32_t want, int multi, dm_mem *out, dm_error *err) {
+static int load(const char* path, uint32_t want, int multi, dm_mem* out, dm_error* err) {
 	memset(out, 0, sizeof *out);
-	uint8_t *buf = NULL;
+	uint8_t* buf = NULL;
 	size_t n = 0;
 	int rc = read_file(path, &buf, &n, err);
 	if (rc) return rc;
@@ -230,11 +233,11 @@ static int load(const char *path, uint32_t want, int multi, dm_mem *out, dm_erro
 	return rc;
 }
 
-int dm_coredump_load(const char *path, dm_mem *out, dm_error *err) {
+int dm_coredump_load(const char* path, dm_mem* out, dm_error* err) {
 	return load(path, 0, 0, out, err);
 }
 
-int dm_coredump_load_mem(const char *path, uint32_t index, dm_mem *out, dm_error *err) {
+int dm_coredump_load_mem(const char* path, uint32_t index, dm_mem* out, dm_error* err) {
 	return load(path, index, 1, out, err);
 }
 
