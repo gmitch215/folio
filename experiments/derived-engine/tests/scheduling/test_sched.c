@@ -1,9 +1,9 @@
-#include "core_test.h"
 #include "../../src/core/log.h"
-#include "../../src/scheduling/scheduler.h"
 #include "../../src/core/shard.h"
 #include "../../src/pipeline/stage.h"
+#include "../../src/scheduling/scheduler.h"
 #include "../../vendor/zstd/lib/zstd.h"
+#include "core_test.h"
 
 #include <pthread.h>
 #include <time.h>
@@ -11,17 +11,15 @@
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static int cur, peak, total_runs;
 
-static void nap(int ms)
-{
+static void nap(int ms) {
 	struct timespec ts = {0, ms * 1000000L};
 	nanosleep(&ts, NULL);
 }
 
-// behaviour by ref: below 100 succeeds, 101 fails, 102 not built, 103 deferred, 104 released, 105 slow,
-// 106 discarded
-static int fake_run(dm_sched *s, dm_db *db, dm_job *j, dm_error *err)
-{
-	(void)s, (void)db;
+// behaviour by ref: below 100 succeeds, 101 fails, 102 not built, 103 deferred, 104 released, 105
+// slow, 106 discarded
+static int fake_run(dm_sched* s, dm_db* db, dm_job* j, dm_error* err) {
+	(void) s, (void) db;
 	pthread_mutex_lock(&mu);
 	cur++;
 	if (cur > peak) peak = cur;
@@ -32,23 +30,22 @@ static int fake_run(dm_sched *s, dm_db *db, dm_job *j, dm_error *err)
 	cur--;
 	pthread_mutex_unlock(&mu);
 	switch (j->ref) {
-	case 101: return dm_err_set(err, DM_EIO, "boom");
-	case 102: return dm_err_set(err, DM_ENOTSUP, "not built");
-	case 103: j->deferred = 1; return DM_OK;
-	case 104: j->release_s = 90; return DM_OK;
-	case 106: return dm_err_set(err, DM_EDISCARD, "rejected by design");
-	default: return DM_OK;
+		case 101: return dm_err_set(err, DM_EIO, "boom");
+		case 102: return dm_err_set(err, DM_ENOTSUP, "not built");
+		case 103: j->deferred = 1; return DM_OK;
+		case 104: j->release_s = 90; return DM_OK;
+		case 106: return dm_err_set(err, DM_EDISCARD, "rejected by design");
+		default: return DM_OK;
 	}
 }
 
 typedef struct {
 	char root[600], dbp[700];
-	dm_db *db;
-	dm_sched *s;
+	dm_db* db;
+	dm_sched* s;
 } env;
 
-static void setup(env *v)
-{
+static void setup(env* v) {
 	make_root(v->root, sizeof v->root);
 	snprintf(v->dbp, sizeof v->dbp, "%s/state/engine.db", v->root);
 	dm_error e;
@@ -57,20 +54,19 @@ static void setup(env *v)
 		exit(2);
 	}
 	v->s = dm_sched_new(v->dbp);
-	dm_stage st = {"fake", DM_SLOT_CPU, 0, DM_PAUSE_CPU, 0, "jobs", "pending", NULL, NULL, fake_run, NULL, NULL};
+	dm_stage st = {"fake",    DM_SLOT_CPU, 0,    DM_PAUSE_CPU, 0,    "jobs",
+				   "pending", NULL,        NULL, fake_run,     NULL, NULL};
 	dm_sched_register(v->s, &st);
 	cur = peak = total_runs = 0;
 }
 
-static void teardown(env *v)
-{
+static void teardown(env* v) {
 	dm_sched_wait_idle(v->s, 5);
 	dm_sched_free(v->s);
 	dm_db_close(v->db);
 }
 
-static void drive(env *v)
-{
+static void drive(env* v) {
 	for (int i = 0; i < 400; i++) {
 		int started = dm_sched_tick(v->s, v->db);
 		dm_sched_wait_idle(v->s, 5);
@@ -78,13 +74,13 @@ static void drive(env *v)
 	}
 }
 
-static int64_t status_count(env *v, const char *stage, const char *status)
-{
-	return dm_db_i64(v->db, 0, "SELECT count(*) FROM jobs WHERE stage=? AND status=?", "ss", stage, status);
+static int64_t status_count(env* v, const char* stage, const char* status) {
+	return dm_db_i64(
+		v->db, 0, "SELECT count(*) FROM jobs WHERE stage=? AND status=?", "ss", stage, status
+	);
 }
 
-static void test_caps(void)
-{
+static void test_caps(void) {
 	env v;
 	setup(&v);
 	dm_error e;
@@ -97,13 +93,14 @@ static void test_caps(void)
 	teardown(&v);
 }
 
-// a downstream stage with a steady backlog cannot keep an upstream stage off the slot past starve_ms
-static void test_starvation(void)
-{
+// a downstream stage with a steady backlog cannot keep an upstream stage off the slot past
+// starve_ms
+static void test_starvation(void) {
 	env v;
 	setup(&v);
 	dm_error e;
-	dm_stage st = {"fakeup", DM_SLOT_CPU, 0, DM_PAUSE_CPU, 0, "jobs", "pending", NULL, NULL, fake_run, NULL, NULL};
+	dm_stage st = {"fakeup",  DM_SLOT_CPU, 0,    DM_PAUSE_CPU, 0,    "jobs",
+				   "pending", NULL,        NULL, fake_run,     NULL, NULL};
 	dm_sched_register(v.s, &st);
 	dm_set_put(v.db, "cpu_slots", "1", &e);
 	dm_set_put(v.db, "starve_ms", "50", &e);
@@ -121,12 +118,12 @@ static void test_starvation(void)
 }
 
 // uploads run upload_parallel at a time, with no cpu slot held
-static void test_upload_parallel(void)
-{
+static void test_upload_parallel(void) {
 	env v;
 	setup(&v);
 	dm_error e;
-	dm_stage st = {"fakeup", DM_SLOT_UPLOAD, 0, 0, 0, "jobs", "pending", NULL, NULL, fake_run, NULL, NULL};
+	dm_stage st = {"fakeup",  DM_SLOT_UPLOAD, 0,    0,        0,    "jobs",
+				   "pending", NULL,           NULL, fake_run, NULL, NULL};
 	dm_sched_register(v.s, &st);
 	dm_set_put(v.db, "upload_parallel", "3", &e);
 	dm_set_put(v.db, "cpu_slots", "1", &e);
@@ -138,12 +135,12 @@ static void test_upload_parallel(void)
 }
 
 // m13 runs m13_parallel at a time, live
-static void test_m13_parallel(void)
-{
+static void test_m13_parallel(void) {
 	env v;
 	setup(&v);
 	dm_error e;
-	dm_stage st = {"m13", DM_SLOT_CPU, 0, 0, 1, "jobs", "pending", NULL, NULL, fake_run, NULL, NULL};
+	dm_stage st = {"m13",     DM_SLOT_CPU, 0,    0,        1,    "jobs",
+				   "pending", NULL,        NULL, fake_run, NULL, NULL};
 	dm_sched_register(v.s, &st);
 	for (int i = 1; i <= 10; i++) dm_job_enqueue(v.db, "m13", i);
 	drive(&v);
@@ -158,8 +155,7 @@ static void test_m13_parallel(void)
 	teardown(&v);
 }
 
-static void test_own_rate(void)
-{
+static void test_own_rate(void) {
 	dm_cfg c = {0};
 	c.net_rate = 4 << 20, c.fetch_parallel = 4;
 	CHECK(dm_sched_own_rate(&c, 0, 0, 0) == 0);
@@ -171,14 +167,19 @@ static void test_own_rate(void)
 	CHECK(dm_sched_own_rate(&c, 1, 0, 1) == (4 << 20) + (2 << 20));
 }
 
-static void test_failure_and_retry(void)
-{
+static void test_failure_and_retry(void) {
 	env v;
 	setup(&v);
 	dm_error e;
 	dm_job_enqueue(v.db, "fake", 101);
 	drive(&v);
-	CHECK(dm_db_i64(v.db, 0, "SELECT attempts=1 AND status='pending' AND error='boom' AND next_try>=? FROM jobs", "l", dm_now() + 59) == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0,
+			"SELECT attempts=1 AND status='pending' AND error='boom' AND next_try>=? FROM jobs",
+			"l", dm_now() + 59
+		) == 1
+	);
 	CHECK(dm_sched_tick(v.s, v.db) == 0);
 	dm_set_put(v.db, "max_attempts", "2", &e);
 	dm_db_run(v.db, "UPDATE jobs SET next_try=0", "");
@@ -190,8 +191,7 @@ static void test_failure_and_retry(void)
 
 // a stop exits 0; a stop that `derived restart` asked for exits DM_EXIT_RESTART (75) so systemd's
 // Restart=on-failure starts the daemon again; both clear their keys
-static void test_exit_code(void)
-{
+static void test_exit_code(void) {
 	env v;
 	setup(&v);
 	dm_ctl_put(v.db, "stop", "1");
@@ -208,34 +208,41 @@ static void test_exit_code(void)
 }
 
 // a deliberate rejection ends discarded on the first run with its reason, no attempt counted
-static void test_discard(void)
-{
+static void test_discard(void) {
 	env v;
 	setup(&v);
 	dm_job_enqueue(v.db, "fake", 106);
 	drive(&v);
-	CHECK(dm_db_i64(v.db, 0, "SELECT status='discarded' AND attempts=0 AND error='rejected by design' AND"
-		" lease_owner IS NULL FROM jobs", "") == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0,
+			"SELECT status='discarded' AND attempts=0 AND error='rejected by design' AND"
+			" lease_owner IS NULL FROM jobs",
+			""
+		) == 1
+	);
 	CHECK(total_runs == 1 && dm_sched_tick(v.s, v.db) == 0);
 	teardown(&v);
 }
 
-// a job that ends in an error while the daemon is stopping was interrupted, not failed: it goes back
-// to pending without an attempt (first live run, 2026-11-25)
-static void test_failure_during_stop(void)
-{
+// a job that ends in an error while the daemon is stopping was interrupted, not failed: it goes
+// back to pending without an attempt (first live run, 2026-11-25)
+static void test_failure_during_stop(void) {
 	env v;
 	setup(&v);
 	dm_job_enqueue(v.db, "fake", 101);
 	dm_stop_flag = 1;
 	drive(&v);
 	dm_stop_flag = 0;
-	CHECK(dm_db_i64(v.db, 0, "SELECT attempts=0 AND status='pending' AND lease_owner IS NULL FROM jobs", "") == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0, "SELECT attempts=0 AND status='pending' AND lease_owner IS NULL FROM jobs", ""
+		) == 1
+	);
 	teardown(&v);
 }
 
-static void test_not_built_and_flags(void)
-{
+static void test_not_built_and_flags(void) {
 	env v;
 	setup(&v);
 	dm_job_enqueue(v.db, "fake", 102);
@@ -282,8 +289,7 @@ static void test_not_built_and_flags(void)
 	teardown(&v);
 }
 
-static void test_deferred_release_renew(void)
-{
+static void test_deferred_release_renew(void) {
 	env v;
 	setup(&v);
 	dm_job_enqueue(v.db, "fake", 103);
@@ -296,24 +302,41 @@ static void test_deferred_release_renew(void)
 
 	dm_job_enqueue(v.db, "fake", 104);
 	drive(&v);
-	CHECK(dm_db_i64(v.db, 0, "SELECT attempts=0 AND status='pending' AND next_try>=? FROM jobs WHERE ref=104", "l", dm_now() + 89) == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0,
+			"SELECT attempts=0 AND status='pending' AND next_try>=? FROM jobs WHERE ref=104", "l",
+			dm_now() + 89
+		) == 1
+	);
 
 	dm_job_enqueue(v.db, "fake", 105);
 	CHECK(dm_sched_tick(v.s, v.db) == 1);
 	nap(50);
 	dm_sched_renew_leases(v.s, v.db, 5000);
-	CHECK(dm_db_i64(v.db, 0, "SELECT lease_until>? FROM jobs WHERE ref=105", "l", dm_now() + 1000) == 1);
+	CHECK(
+		dm_db_i64(v.db, 0, "SELECT lease_until>? FROM jobs WHERE ref=105", "l", dm_now() + 1000) ==
+		1
+	);
 	dm_sched_wait_idle(v.s, 5);
 	CHECK(status_count(&v, "fake", "done") == 2);
 	teardown(&v);
 }
 
-static void test_dyn_family_cap(void)
-{
+static void test_dyn_family_cap(void) {
 	env v;
 	setup(&v);
 	for (int i = 1; i <= 6; i++) {
-		dm_db_run(v.db, "INSERT INTO binaries(id, sha256, family) VALUES(?,?,?)", "isi", i, i == 1 ? "a1" : i == 2 ? "a2" : i == 3 ? "a3" : i == 4 ? "a4" : i == 5 ? "a5" : "a6", i <= 5 ? 1 : 2);
+		dm_db_run(
+			v.db, "INSERT INTO binaries(id, sha256, family) VALUES(?,?,?)", "isi", i,
+			i == 1   ? "a1"
+			: i == 2 ? "a2"
+			: i == 3 ? "a3"
+			: i == 4 ? "a4"
+			: i == 5 ? "a5"
+					 : "a6",
+			i <= 5 ? 1 : 2
+		);
 		dm_job_enqueue(v.db, "dyn", i);
 	}
 	dm_cfg cfg;
@@ -337,14 +360,23 @@ static void test_dyn_family_cap(void)
 	dm_lease_done(v.db, "jobs", j2.id, "d2", "done");
 	dm_lease_done(v.db, "jobs", j4.id, "d4", "done");
 	CHECK(dm_dyn_discard_capped(v.db, 3) == 2);
-	CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM jobs WHERE stage='dyn' AND status='discarded' AND"
-		" error='family cap 3 reached' AND ref IN (4,5)", "") == 2);
-	CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM jobs WHERE stage='dyn' AND status='pending'", "") == 0);
+	CHECK(
+		dm_db_i64(
+			v.db, 0,
+			"SELECT count(*) FROM jobs WHERE stage='dyn' AND status='discarded' AND"
+			" error='family cap 3 reached' AND ref IN (4,5)",
+			""
+		) == 2
+	);
+	CHECK(
+		dm_db_i64(
+			v.db, 0, "SELECT count(*) FROM jobs WHERE stage='dyn' AND status='pending'", ""
+		) == 0
+	);
 	teardown(&v);
 }
 
-static void test_default_stages_with_stubs(void)
-{
+static void test_default_stages_with_stubs(void) {
 	env v;
 	setup(&v);
 	dm_sched_register_defaults(v.s);
@@ -358,14 +390,19 @@ static void test_default_stages_with_stubs(void)
 	dm_kv kv[2] = {{"file", "urls.txt"}, {"note", "a=b"}};
 	src.kv = kv;
 	src.nkv = 2;
-	char *json = dm_source_to_json(&src, 12345);
+	char* json = dm_source_to_json(&src, 12345);
 	dm_source_h h;
 	int64_t mb = 0;
 	CHECK(dm_source_load(json, &h, &mb) == DM_OK && mb == 12345 && !strcmp(h.src.id, "s1"));
-	CHECK(h.src.tier == 1 && h.src.expect == 10 && h.src.nkv == 2 && !strcmp(h.src.kv[0].key, "file") && !strcmp(h.src.kv[1].val, "a=b"));
+	CHECK(
+		h.src.tier == 1 && h.src.expect == 10 && h.src.nkv == 2 &&
+		!strcmp(h.src.kv[0].key, "file") && !strcmp(h.src.kv[1].val, "a=b")
+	);
 	dm_source_h_free(&h);
 	CHECK(dm_source_load("not json", &h, NULL) == DM_EINVAL);
-	dm_db_run(v.db, "INSERT INTO sources(id, kind, tier, spec) VALUES('s1', 'url-list', 1, ?)", "s", json);
+	dm_db_run(
+		v.db, "INSERT INTO sources(id, kind, tier, spec) VALUES('s1', 'url-list', 1, ?)", "s", json
+	);
 	free(json);
 
 	char path[700], sha[65];
@@ -375,22 +412,38 @@ static void test_default_stages_with_stubs(void)
 	snprintf(dir, sizeof dir, "%s/bin/%.2s", dm_spool_root(), sha);
 	dm_mkdir_p(dir, NULL);
 	put_file(path, "x");
-	dm_db_run(v.db, "INSERT INTO binaries(id, sha256, size, path) VALUES(1, ?, 1, ?)", "ss", sha, path);
+	dm_db_run(
+		v.db, "INSERT INTO binaries(id, sha256, size, path) VALUES(1, ?, 1, ?)", "ss", sha, path
+	);
 	dm_job_enqueue(v.db, "static", 1);
 	dm_job_enqueue(v.db, "static", 2);
 	drive(&v);
 	dm_error se;
-	dm_static *probe = NULL;
-	int stubbed = dm_static_analyze((const uint8_t *)"x", 1, &probe, &se) == DM_ENOTSUP;
+	dm_static* probe = NULL;
+	int stubbed = dm_static_analyze((const uint8_t*) "x", 1, &probe, &se) == DM_ENOTSUP;
 	if (stubbed) {
 		CHECK(dm_sched_not_built(v.s, "resolve") && dm_sched_not_built(v.s, "static"));
-		CHECK(dm_db_i64(v.db, 0, "SELECT status='pending' AND attempts=0 FROM sources WHERE id='s1'", "") == 1);
-		CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM jobs WHERE stage='static' AND status='pending'", "") >= 1);
-	} else {
+		CHECK(
+			dm_db_i64(
+				v.db, 0, "SELECT status='pending' AND attempts=0 FROM sources WHERE id='s1'", ""
+			) == 1
+		);
+		CHECK(
+			dm_db_i64(
+				v.db, 0, "SELECT count(*) FROM jobs WHERE stage='static' AND status='pending'", ""
+			) >= 1
+		);
+	}
+	else {
 		// the real static stage records a malformed module instead of dropping it
 		dm_static_free(probe);
 		CHECK(!dm_sched_not_built(v.s, "static"));
-		CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM binaries WHERE id=1 AND parse_ok=0 AND status='done'", "") == 1);
+		CHECK(
+			dm_db_i64(
+				v.db, 0,
+				"SELECT count(*) FROM binaries WHERE id=1 AND parse_ok=0 AND status='done'", ""
+			) == 1
+		);
 		dm_cfg fc;
 		dm_cfg_defaults(&fc);
 		dm_shard_flush(v.db, &fc, 1, 1); // the record sits in the process-wide shard buffer
@@ -399,16 +452,16 @@ static void test_default_stages_with_stubs(void)
 	teardown(&v);
 }
 
-static int unzstd_all(const char *path, dm_buf *out)
-{
+static int unzstd_all(const char* path, dm_buf* out) {
 	dm_buf raw = {0};
 	if (dm_read_file(path, &raw, 0, NULL)) return -1;
 	size_t pos = 0;
 	while (pos < raw.n) {
 		size_t fs = ZSTD_findFrameCompressedSize(raw.p + pos, raw.n - pos);
 		unsigned long long cs = ZSTD_getFrameContentSize(raw.p + pos, fs);
-		if (ZSTD_isError(fs) || cs == ZSTD_CONTENTSIZE_ERROR || cs == ZSTD_CONTENTSIZE_UNKNOWN) return -1;
-		uint8_t *tmp = malloc(cs ? cs : 1);
+		if (ZSTD_isError(fs) || cs == ZSTD_CONTENTSIZE_ERROR || cs == ZSTD_CONTENTSIZE_UNKNOWN)
+			return -1;
+		uint8_t* tmp = malloc(cs ? cs : 1);
 		size_t got = ZSTD_decompress(tmp, cs, raw.p + pos, fs);
 		if (ZSTD_isError(got)) return -1;
 		dm_buf_put(out, tmp, got);
@@ -419,8 +472,7 @@ static int unzstd_all(const char *path, dm_buf *out)
 	return 0;
 }
 
-static void test_shards(void)
-{
+static void test_shards(void) {
 	env v;
 	setup(&v);
 	dm_cfg cfg;
@@ -441,7 +493,10 @@ static void test_shards(void)
 	CHECK(status_count(&v, "static", "running") == 3);
 	CHECK(dm_shard_flush(v.db, &cfg, 1, 0) == DM_OK);
 	CHECK(dm_shard_buffered() == 0 && status_count(&v, "static", "done") == 3);
-	CHECK(dm_db_i64(v.db, 0, "SELECT status='open' AND rows=3 FROM shards WHERE kind='static'", "") == 1);
+	CHECK(
+		dm_db_i64(v.db, 0, "SELECT status='open' AND rows=3 FROM shards WHERE kind='static'", "") ==
+		1
+	);
 	char key[300];
 	dm_db_str(v.db, key, sizeof key, "SELECT r2_key FROM shards WHERE kind='static'", "");
 	CHECK(!strcmp(key, "derived/v1/runs/1/static/shard-000001.ndjson.zst"));
@@ -454,16 +509,27 @@ static void test_shards(void)
 	char path[700];
 	dm_db_str(v.db, path, sizeof path, "SELECT path FROM shards WHERE kind='static'", "");
 	CHECK(exists(path) && !strstr(path, ".part"));
-	CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM spool_files WHERE path=? AND owner_kind='shard'", "s", path) == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0, "SELECT count(*) FROM spool_files WHERE path=? AND owner_kind='shard'", "s",
+			path
+		) == 1
+	);
 	dm_buf all = {0};
-	CHECK(unzstd_all(path, &all) == 0 && !strcmp((char *)all.p, "{\"n\":0}\n{\"n\":1}\n{\"n\":2}\n{\"n\":3}\n"));
+	CHECK(
+		unzstd_all(path, &all) == 0 &&
+		!strcmp((char*) all.p, "{\"n\":0}\n{\"n\":1}\n{\"n\":2}\n{\"n\":3}\n")
+	);
 	dm_buf_free(&all);
 
 	// rows get their header as the first frame
 	dm_shard_put("rows", "1\t2\n", 4, 1, NULL);
 	dm_shard_flush(v.db, &cfg, 1, 1);
 	dm_db_str(v.db, path, sizeof path, "SELECT path FROM shards WHERE kind='rows'", "");
-	CHECK(unzstd_all(path, &all) == 0 && !strncmp((char *)all.p, "bin_id\tsnap_id\tpage", 19) && strstr((char *)all.p, "\n1\t2\n"));
+	CHECK(
+		unzstd_all(path, &all) == 0 && !strncmp((char*) all.p, "bin_id\tsnap_id\tpage", 19) &&
+		strstr((char*) all.p, "\n1\t2\n")
+	);
 	dm_buf_free(&all);
 
 	// the next shard of a kind gets the next sequence number
@@ -475,7 +541,11 @@ static void test_shards(void)
 	cfg.shard_target = 10;
 	dm_shard_put("static", "{\"big\":\"0123456789\"}\n", 21, 1, NULL);
 	dm_shard_flush(v.db, &cfg, 1, 0);
-	CHECK(dm_db_i64(v.db, 0, "SELECT count(*) FROM shards WHERE kind='static' AND status='sealed'", "") == 2);
+	CHECK(
+		dm_db_i64(
+			v.db, 0, "SELECT count(*) FROM shards WHERE kind='static' AND status='sealed'", ""
+		) == 2
+	);
 
 	// age trigger
 	cfg.shard_target = 1 << 30;
@@ -500,40 +570,64 @@ static void test_shards(void)
 	snprintf(side, sizeof side, "%s/out/README-v1.md", dm_spool_root());
 	put_file(side, "hello");
 	CHECK(dm_shard_add_file(v.db, "readme", 1, side, "derived/v1/README.md", &e) == DM_OK);
-	CHECK(dm_db_i64(v.db, 0, "SELECT status='sealed' AND bytes=5 AND r2_key='derived/v1/README.md' AND run=1 FROM shards WHERE kind='readme'", "") == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0,
+			"SELECT status='sealed' AND bytes=5 AND r2_key='derived/v1/README.md' AND run=1 FROM "
+			"shards WHERE kind='readme'",
+			""
+		) == 1
+	);
 
 	// packs need pack.c: with the stub the call reports not built and leaves nothing open
 	int64_t sid;
 	uint64_t off, clen;
-	int prc = dm_pack_put(v.db, &cfg, 1, "bin", "x", (const uint8_t *)"x", 1, "", &sid, &off, &clen, &e);
+	int prc =
+		dm_pack_put(v.db, &cfg, 1, "bin", "x", (const uint8_t*) "x", 1, "", &sid, &off, &clen, &e);
 	CHECK(prc == DM_ENOTSUP || prc == DM_OK);
 	if (prc == DM_OK) CHECK(dm_pack_tick(v.db, &cfg, 1) == DM_OK); // the real pack stage opened one
-	CHECK(dm_pack_put(v.db, &cfg, 1, "bogus", "x", (const uint8_t *)"x", 1, "", &sid, &off, &clen, &e) == DM_EINVAL);
+	CHECK(
+		dm_pack_put(
+			v.db, &cfg, 1, "bogus", "x", (const uint8_t*) "x", 1, "", &sid, &off, &clen, &e
+		) == DM_EINVAL
+	);
 	CHECK(dm_pack_tick(v.db, &cfg, 1) == DM_OK);
 	// a pack file left without its row is skipped, not reopened
 	if (prc == DM_OK) {
 		char orphan[700];
 		snprintf(orphan, sizeof orphan, "%s/out/snap-1-pack-000001.zst", dm_spool_root());
 		put_file(orphan, "left from a lost row");
-		CHECK(dm_pack_put(v.db, &cfg, 1, "snap", "snap-9", (const uint8_t *)"core", 4, "", &sid, &off, &clen, &e) == DM_OK);
-		CHECK(dm_db_i64(v.db, 0, "SELECT seq FROM shards WHERE kind='snap' AND id=?", "l", sid) == 2);
+		CHECK(
+			dm_pack_put(
+				v.db, &cfg, 1, "snap", "snap-9", (const uint8_t*) "core", 4, "", &sid, &off, &clen,
+				&e
+			) == DM_OK
+		);
+		CHECK(
+			dm_db_i64(v.db, 0, "SELECT seq FROM shards WHERE kind='snap' AND id=?", "l", sid) == 2
+		);
 		CHECK(dm_pack_tick(v.db, &cfg, 1) == DM_OK);
 	}
 
 	// an open bin pack that never sealed sends its binaries back to the store stage
-	dm_db_run(v.db, "INSERT INTO shards(id, kind, path, status) VALUES(77, 'bin', '/x', 'open')", "");
+	dm_db_run(
+		v.db, "INSERT INTO shards(id, kind, path, status) VALUES(77, 'bin', '/x', 'open')", ""
+	);
 	dm_db_run(v.db, "INSERT INTO binaries(id, sha256, pack) VALUES(500, 'zz500', 77)", "");
 	dm_job_enqueue(v.db, "store", 500);
 	dm_db_run(v.db, "UPDATE jobs SET status='done' WHERE stage='store'", "");
 	dm_shard_recover(v.db);
 	CHECK(dm_db_i64(v.db, 0, "SELECT status='abandoned' FROM shards WHERE id=77", "") == 1);
 	CHECK(dm_db_i64(v.db, 0, "SELECT pack IS NULL FROM binaries WHERE id=500", "") == 1);
-	CHECK(dm_db_i64(v.db, 0, "SELECT status='pending' FROM jobs WHERE stage='store' AND ref=500", "") == 1);
+	CHECK(
+		dm_db_i64(
+			v.db, 0, "SELECT status='pending' FROM jobs WHERE stage='store' AND ref=500", ""
+		) == 1
+	);
 	teardown(&v);
 }
 
-static int64_t reg(env *v, const char *rel, const char *kind, int64_t owner)
-{
+static int64_t reg(env* v, const char* rel, const char* kind, int64_t owner) {
 	char p[800];
 	dm_error e;
 	snprintf(p, sizeof p, "%s/%s", dm_spool_root(), rel);
@@ -542,17 +636,15 @@ static int64_t reg(env *v, const char *rel, const char *kind, int64_t owner)
 	return 0;
 }
 
-static int64_t covered(env *v, const char *rel)
-{
+static int64_t covered(env* v, const char* rel) {
 	char p[800];
 	snprintf(p, sizeof p, "%s/%s", dm_spool_root(), rel);
 	return dm_db_i64(v->db, -1, "SELECT uploaded FROM spool_files WHERE path=?", "s", p);
 }
 
-// a snapshot whose pack is sealed locally but not uploaded is covered once its frame reads back byte
-// for byte; a mismatching file and a pack still open stay uncovered
-static void test_cover_local(void)
-{
+// a snapshot whose pack is sealed locally but not uploaded is covered once its frame reads back
+// byte for byte; a mismatching file and a pack still open stay uncovered
+static void test_cover_local(void) {
 	env v;
 	setup(&v);
 	const char good[] = "snapshot bytes that the pack holds";
@@ -571,13 +663,25 @@ static void test_cover_local(void)
 	dm_error e;
 	CHECK(dm_mkdir_p(dir, &e) == DM_OK && dm_write_file(packp, pack, 16 + fl, &e) == DM_OK);
 	// a sealed pack has no md5 yet, as in production
-	dm_db_run(v.db, "INSERT INTO shards(id, kind, status, r2_key, md5, path) VALUES(7, 'snap', 'sealed',"
-		" 'derived/v1/runs/1/snap/pack-000007.zst', NULL, ?)", "s", packp);
-	dm_db_run(v.db, "INSERT INTO shards(id, kind, status, r2_key, md5, path) VALUES(8, 'snap', 'open',"
-		" 'derived/v1/runs/1/snap/pack-000008.zst', 'md5eight', ?)", "s", packp);
+	dm_db_run(
+		v.db,
+		"INSERT INTO shards(id, kind, status, r2_key, md5, path) VALUES(7, 'snap', 'sealed',"
+		" 'derived/v1/runs/1/snap/pack-000007.zst', NULL, ?)",
+		"s", packp
+	);
+	dm_db_run(
+		v.db,
+		"INSERT INTO shards(id, kind, status, r2_key, md5, path) VALUES(8, 'snap', 'open',"
+		" 'derived/v1/runs/1/snap/pack-000008.zst', 'md5eight', ?)",
+		"s", packp
+	);
 	dm_db_run(v.db, "INSERT INTO binaries(id, sha256) VALUES(5, 'b5')", "");
-	dm_db_run(v.db, "INSERT INTO snapshots(id, binary, pack, pack_off, pack_clen) VALUES(21, 5, 7, 16, ?),"
-		" (22, 5, 7, 16, ?), (23, 5, 8, 16, ?)", "lll", (int64_t)fl, (int64_t)fl, (int64_t)fl);
+	dm_db_run(
+		v.db,
+		"INSERT INTO snapshots(id, binary, pack, pack_off, pack_clen) VALUES(21, 5, 7, 16, ?),"
+		" (22, 5, 7, 16, ?), (23, 5, 8, 16, ?)",
+		"lll", (int64_t) fl, (int64_t) fl, (int64_t) fl
+	);
 	put_file(snapa, good);
 	put_file(snapb, "a different snapshot of the same len");
 	char snapc[800];
@@ -604,14 +708,27 @@ static void test_cover_local(void)
 	teardown(&v);
 }
 
-static void test_cover_and_reap(void)
-{
+static void test_cover_and_reap(void) {
 	env v;
 	setup(&v);
 	dm_error e;
-	dm_db_run(v.db, "INSERT INTO shards(id, kind, status, r2_key, md5) VALUES(1, 'bin', 'uploaded', 'derived/v1/bin/pack-000001.zst', 'md5one')", "");
-	dm_db_run(v.db, "INSERT INTO shards(id, kind, status, r2_key, md5) VALUES(2, 'bin', 'sealed', 'derived/v1/bin/pack-000002.zst', NULL)", "");
-	dm_db_run(v.db, "INSERT INTO binaries(id, sha256, pack) VALUES(1, 'b1', 1), (2, 'b2', 2), (3, 'b3', NULL)", "");
+	dm_db_run(
+		v.db,
+		"INSERT INTO shards(id, kind, status, r2_key, md5) VALUES(1, 'bin', 'uploaded', "
+		"'derived/v1/bin/pack-000001.zst', 'md5one')",
+		""
+	);
+	dm_db_run(
+		v.db,
+		"INSERT INTO shards(id, kind, status, r2_key, md5) VALUES(2, 'bin', 'sealed', "
+		"'derived/v1/bin/pack-000002.zst', NULL)",
+		""
+	);
+	dm_db_run(
+		v.db,
+		"INSERT INTO binaries(id, sha256, pack) VALUES(1, 'b1', 1), (2, 'b2', 2), (3, 'b3', NULL)",
+		""
+	);
 	reg(&v, "bin/b1.wasm", "binary", 1);
 	reg(&v, "bin/b2.wasm", "binary", 2);
 	reg(&v, "bin/b3.wasm", "binary", 3);
@@ -620,7 +737,10 @@ static void test_cover_and_reap(void)
 	CHECK(covered(&v, "bin/b1.wasm") == 0);
 	dm_db_run(v.db, "UPDATE jobs SET status='done'", "");
 	dm_cover_pass(v.db);
-	CHECK(covered(&v, "bin/b1.wasm") == 1 && covered(&v, "bin/b2.wasm") == 0 && covered(&v, "bin/b3.wasm") == 0);
+	CHECK(
+		covered(&v, "bin/b1.wasm") == 1 && covered(&v, "bin/b2.wasm") == 0 &&
+		covered(&v, "bin/b3.wasm") == 0
+	);
 	char key[200], md5[40];
 	char p1[800];
 	snprintf(p1, sizeof p1, "%s/bin/b1.wasm", dm_spool_root());
@@ -672,8 +792,7 @@ static void test_cover_and_reap(void)
 	teardown(&v);
 }
 
-int main(void)
-{
+int main(void) {
 	char r[600];
 	make_root(r, sizeof r);
 	char dir[700];

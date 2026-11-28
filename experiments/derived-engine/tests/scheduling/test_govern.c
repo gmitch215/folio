@@ -1,8 +1,7 @@
-#include "core_test.h"
 #include "../../src/scheduling/govern.h"
+#include "core_test.h"
 
-static dm_gov_in healthy(double now)
-{
+static dm_gov_in healthy(double now) {
 	dm_gov_in in = {0};
 	in.now = now;
 	in.free_root = 800LL << 30;
@@ -16,15 +15,13 @@ static dm_gov_in healthy(double now)
 	return in;
 }
 
-static int has_trip(const dm_gov *g, const char *name)
-{
+static int has_trip(const dm_gov* g, const char* name) {
 	for (int i = 0; i < g->ntrips; i++)
 		if (!strcmp(g->trips[i].name, name)) return 1;
 	return 0;
 }
 
-static void test_thresholds(void)
-{
+static void test_thresholds(void) {
 	dm_cfg c;
 	dm_cfg_defaults(&c);
 	dm_gov g;
@@ -90,8 +87,7 @@ static void test_thresholds(void)
 	CHECK(m == (DM_PAUSE_FETCH | DM_PAUSE_DYN | DM_PAUSE_BIGFETCH) && g.ntrips == 3);
 }
 
-static void test_memory_hysteresis(void)
-{
+static void test_memory_hysteresis(void) {
 	dm_cfg c;
 	dm_cfg_defaults(&c);
 	dm_gov g;
@@ -99,7 +95,10 @@ static void test_memory_hysteresis(void)
 	dm_gov_in in = healthy(10);
 	in.rss = 8LL << 30;
 	unsigned m = dm_gov_eval(&g, &in, &c);
-	CHECK((m & DM_PAUSE_CPU) && (m & DM_PAUSE_FETCH) && (m & DM_PAUSE_DYN) && (m & DM_PAUSE_GPU) && has_trip(&g, "mem"));
+	CHECK(
+		(m & DM_PAUSE_CPU) && (m & DM_PAUSE_FETCH) && (m & DM_PAUSE_DYN) && (m & DM_PAUSE_GPU) &&
+		has_trip(&g, "mem")
+	);
 	in.rss = 6600LL << 20;
 	CHECK(dm_gov_eval(&g, &in, &c) != 0);
 	in.rss = 5900LL << 20;
@@ -108,8 +107,7 @@ static void test_memory_hysteresis(void)
 	CHECK(dm_gov_eval(&g, &in, &c) == 0);
 }
 
-static void test_net(void)
-{
+static void test_net(void) {
 	dm_cfg c;
 	dm_cfg_defaults(&c);
 	dm_gov g;
@@ -132,7 +130,8 @@ static void test_net(void)
 		}
 	}
 	CHECK(tripped_at == 11);
-	// own traffic is subtracted: still tripped while quiet < 60 s, and a burst resets the quiet clock
+	// own traffic is subtracted: still tripped while quiet < 60 s, and a burst resets the quiet
+	// clock
 	for (int s = 1; s <= 60; s++) {
 		t += 1;
 		bytes += 100;
@@ -166,14 +165,18 @@ static void test_net(void)
 	CHECK((dm_gov_eval(&g, &in, &c) & DM_PAUSE_FETCH) == 0);
 }
 
-static void test_parsers(void)
-{
-	const char *route = "Iface\tDestination\tGateway\tFlags\nwlan0\t00000000\t0100A8C0\t0003\neth1\t0000A8C0\t00000000\t0001\n";
+static void test_parsers(void) {
+	const char* route = "Iface\tDestination\tGateway\tFlags\nwlan0\t00000000\t0100A8C0\t0003\neth1"
+						"\t0000A8C0\t00000000\t0001\n";
 	char ifc[32];
 	CHECK(dm_gov_parse_default_iface(route, ifc, sizeof ifc) == 0 && !strcmp(ifc, "wlan0"));
-	CHECK(dm_gov_parse_default_iface("Iface\tDestination\neth1\t0000A8C0\n", ifc, sizeof ifc) == -1);
-	const char *dev = "Inter-|   Receive                                                |  Transmit\n"
-		" face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
+	CHECK(
+		dm_gov_parse_default_iface("Iface\tDestination\neth1\t0000A8C0\n", ifc, sizeof ifc) == -1
+	);
+	const char* dev =
+		"Inter-|   Receive                                                |  Transmit\n"
+		" face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs "
+		"drop fifo colls carrier compressed\n"
 		"    lo: 1000 10 0 0 0 0 0 0 1000 10 0 0 0 0 0 0\n"
 		"wlan0: 5000 20 0 0 0 0 0 0 7000 15 0 0 0 0 0 0\n";
 	uint64_t tot = 0;
@@ -184,8 +187,7 @@ static void test_parsers(void)
 	CHECK(dm_gov_parse_gpu_mib("N/A\n") == -1 && dm_gov_parse_gpu_mib("") == -1);
 }
 
-static void test_sample_and_store(const char *root)
-{
+static void test_sample_and_store(const char* root) {
 	dm_gov_in in;
 	dm_gov_sample(&in, root, 3, 1000, 1);
 	CHECK(in.free_root > 0 && in.free_sys > 0 && in.load1 >= 0 && in.rss > 0 && in.mem_avail > 0);
@@ -201,20 +203,22 @@ static void test_sample_and_store(const char *root)
 	dm_gov_eval(&g, &h, &c);
 	char p[700];
 	snprintf(p, sizeof p, "%s/state/engine.db", root);
-	dm_db *db;
+	dm_db* db;
 	dm_error e;
 	CHECK(dm_db_open(p, &db, &e) == DM_OK);
 	dm_gov_store(&g, db);
 	char v[512];
-	CHECK(dm_ctl_get(db, "gov:mask", v, sizeof v) == 0 && atoi(v) == (int)(DM_PAUSE_FETCH | DM_PAUSE_DYN));
+	CHECK(
+		dm_ctl_get(db, "gov:mask", v, sizeof v) == 0 &&
+		atoi(v) == (int) (DM_PAUSE_FETCH | DM_PAUSE_DYN)
+	);
 	CHECK(dm_ctl_get(db, "gov:trips", v, sizeof v) == 0 && strstr(v, "free-root|3|"));
 	dm_db_close(db);
 }
 
 // Tctl held at the trip for 30 s pauses CPU, dyn and GPU work (fetch goes on) until it is 10 C
 // lower; 95 C, the firmware's own target, never trips; 0 turns it off
-static void test_temperature(void)
-{
+static void test_temperature(void) {
 	dm_cfg c;
 	dm_cfg_defaults(&c);
 	dm_gov g;
@@ -248,8 +252,7 @@ static void test_temperature(void)
 	CHECK(dm_gov_eval(&g, &in, &c) == 0);
 }
 
-int main(void)
-{
+int main(void) {
 	char root[600];
 	make_root(root, sizeof root);
 	test_thresholds();

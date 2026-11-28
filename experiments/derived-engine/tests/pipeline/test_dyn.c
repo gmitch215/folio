@@ -7,7 +7,7 @@
 
 static int checks;
 
-static void check(int ok, const char *what) {
+static void check(int ok, const char* what) {
 	checks++;
 	if (!ok) {
 		fprintf(stderr, "FAIL: %s\n", what);
@@ -15,22 +15,22 @@ static void check(int ok, const char *what) {
 	}
 }
 
-static char *slurp(const char *path, size_t *n) {
-	FILE *f = fopen(path, "rb");
+static char* slurp(const char* path, size_t* n) {
+	FILE* f = fopen(path, "rb");
 	check(f != NULL, path);
 	fseek(f, 0, SEEK_END);
 	long sz = ftell(f);
 	fseek(f, 0, SEEK_SET);
-	char *b = malloc((size_t)sz + 1);
-	check(fread(b, 1, (size_t)sz, f) == (size_t)sz, "read fixture");
+	char* b = malloc((size_t) sz + 1);
+	check(fread(b, 1, (size_t) sz, f) == (size_t) sz, "read fixture");
 	fclose(f);
-	*n = (size_t)sz;
+	*n = (size_t) sz;
 	return b;
 }
 
-static dm_run kind_of(const char *fixture, char *invoke, size_t invlen, char *why) {
+static dm_run kind_of(const char* fixture, char* invoke, size_t invlen, char* why) {
 	size_t n;
-	uint8_t *b = (uint8_t *)slurp(fixture, &n);
+	uint8_t* b = (uint8_t*) slurp(fixture, &n);
 	dm_scan s;
 	check(scan_module(b, n, &s) == DM_OK, "scan parses fixture");
 	dm_run k = classify(&s, invoke, invlen, why, 128);
@@ -41,25 +41,29 @@ static dm_run kind_of(const char *fixture, char *invoke, size_t invlen, char *wh
 
 static void test_classify(void) {
 	char inv[128], why[128];
-	const char *w = "tests/fixtures/wat-dyn/";
+	const char* w = "tests/fixtures/wat-dyn/";
 	char p[256];
 	snprintf(p, sizeof p, "%s%s", w, "work.wasm");
 	check(kind_of(p, inv, sizeof inv, why) == RUN_COMMAND, "work is a command");
 	snprintf(p, sizeof p, "%s%s", w, "args.wasm");
 	check(kind_of(p, inv, sizeof inv, why) == RUN_COMMAND, "args is a command");
 	snprintf(p, sizeof p, "%s%s", w, "nullary.wasm");
-	check(kind_of(p, inv, sizeof inv, why) == RUN_NONE,
-		"a nullary export not named as an entry is not invoked");
+	check(
+		kind_of(p, inv, sizeof inv, why) == RUN_NONE,
+		"a nullary export not named as an entry is not invoked"
+	);
 	snprintf(p, sizeof p, "%s%s", w, "reactor.wasm");
-	check(kind_of(p, inv, sizeof inv, why) == RUN_INVOKE && !strcmp(inv, "_initialize"),
-		"reactor without imports invokes _initialize");
+	check(
+		kind_of(p, inv, sizeof inv, why) == RUN_INVOKE && !strcmp(inv, "_initialize"),
+		"reactor without imports invokes _initialize"
+	);
 	snprintf(p, sizeof p, "%s%s", w, "imports-env.wasm");
 	check(kind_of(p, inv, sizeof inv, why) == RUN_NONE, "non-WASI import is not runnable");
 	check(!strcmp(why, "imports outside WASI"), "reason for non-WASI import");
 	snprintf(p, sizeof p, "%s", "tests/fixtures/tinyimg.wasm");
 	memset(why, 0, sizeof why);
 	dm_run tk = kind_of(p, inv, sizeof inv, why);
-	printf("tinyimg: class=%d invoke=%s why=%s\n", (int)tk, inv, why);
+	printf("tinyimg: class=%d invoke=%s why=%s\n", (int) tk, inv, why);
 }
 
 static void test_scan_refuses_garbage(void) {
@@ -73,7 +77,7 @@ static void test_scan_refuses_garbage(void) {
 static void test_inputs(void) {
 	uint8_t *a, *b;
 	size_t na, nb;
-	const char *args;
+	const char* args;
 	check(make_input("stdin-text", &a, &na, &args) == DM_OK && na == 4096, "text is 4 KiB");
 	check(make_input("stdin-text", &b, &nb, &args) == DM_OK && !memcmp(a, b, na), "text fixed");
 	free(a);
@@ -82,17 +86,32 @@ static void test_inputs(void) {
 	check(make_input("stdin-bin", &b, &nb, &args) == DM_OK && !memcmp(a, b, na), "prng fixed");
 	free(a);
 	free(b);
-	check(make_input("help", &a, &na, &args) == DM_OK && na == 0 && !strcmp(args, "--help"),
-		"help is an argument");
+	check(
+		make_input("help", &a, &na, &args) == DM_OK && na == 0 && !strcmp(args, "--help"),
+		"help is an argument"
+	);
 	check(make_input("noargs", &a, &na, &args) == DM_OK && na == 0 && args == NULL, "noargs");
 	check(make_input("nope", &a, &na, &args) == DM_EINVAL, "unknown input refused");
 }
 
 static void test_argv(void) {
-	dm_plan p = {.name = "derived-test-argv-1", .docker = "docker", .image = "ubuntu:24.04",
-		.wasmtime = "/opt/wt/wasmtime", .module = "/w/m.wasm", .input = "/o/in.bin",
-		.out_dir = "/o", .uid = 1001, .gid = 1002, .mode = RUN_COMMAND, .args = "--help",
-		.timeout_s = 30, .fuel = 1048576, .mem_limit = 0, .coredump = "fuel-20.coredump"};
+	dm_plan p = {
+		.name = "derived-test-argv-1",
+		.docker = "docker",
+		.image = "ubuntu:24.04",
+		.wasmtime = "/opt/wt/wasmtime",
+		.module = "/w/m.wasm",
+		.input = "/o/in.bin",
+		.out_dir = "/o",
+		.uid = 1001,
+		.gid = 1002,
+		.mode = RUN_COMMAND,
+		.args = "--help",
+		.timeout_s = 30,
+		.fuel = 1048576,
+		.mem_limit = 0,
+		.coredump = "fuel-20.coredump"
+	};
 	argv_t a = {0};
 	check(docker_argv(&p, &a) == DM_OK, "argv builds");
 	char line[4096] = "";
@@ -100,12 +119,23 @@ static void test_argv(void) {
 		strcat(line, a.v[i]);
 		strcat(line, " ");
 	}
-	const char *want[] = {"--network none", "--read-only", "--tmpfs /tmp:size=64m",
-		"--memory 2g", "--cpus 1", "--pids-limit 64", "--user 1001:1002",
-		"--security-opt no-new-privileges", "--cap-drop ALL", "/opt/wt/wasmtime:/opt/wasmtime:ro",
-		"/w/m.wasm:/w/module.wasm:ro", "/o/in.bin:/in/input:ro", "/o:/out:rw",
+	const char* want[] = {
+		"--network none",
+		"--read-only",
+		"--tmpfs /tmp:size=64m",
+		"--memory 2g",
+		"--cpus 1",
+		"--pids-limit 64",
+		"--user 1001:1002",
+		"--security-opt no-new-privileges",
+		"--cap-drop ALL",
+		"/opt/wt/wasmtime:/opt/wasmtime:ro",
+		"/w/m.wasm:/w/module.wasm:ro",
+		"/o/in.bin:/in/input:ro",
+		"/o:/out:rw",
 		"ubuntu:24.04 /opt/wasmtime run -C cache=n -W fuel=1048576 -W timeout=30s",
-		"-D coredump=/out/fuel-20.coredump /w/module.wasm --help"};
+		"-D coredump=/out/fuel-20.coredump /w/module.wasm --help"
+	};
 	for (size_t i = 0; i < sizeof want / sizeof *want; i++)
 		check(strstr(line, want[i]) != NULL, want[i]);
 	check(strstr(line, "--invoke") == NULL, "no invoke in command mode");
@@ -125,8 +155,10 @@ static void test_argv(void) {
 	}
 	check(strstr(line, "run --invoke tiny_init -C cache=n") != NULL, "invoke after run");
 	check(strstr(line, "--invoke") < strstr(line, " /w/module.wasm "), "invoke before module");
-	check(strstr(line, "-W max-memory-size=4096 ") != NULL && !strstr(line, "trap-on-grow"),
-		"growth flags: a memory limit and no trap-on-grow-failure");
+	check(
+		strstr(line, "-W max-memory-size=4096 ") != NULL && !strstr(line, "trap-on-grow"),
+		"growth flags: a memory limit and no trap-on-grow-failure"
+	);
 	av_free(&a);
 
 	p.cache_dir = "/c";
@@ -137,43 +169,63 @@ static void test_argv(void) {
 		strcat(line, " ");
 	}
 	check(strstr(line, "-v /c:/cache:rw ") != NULL, "cache dir mounted read-write");
-	check(strstr(line, "-C cache-config=/cache/cache.toml ") != NULL && !strstr(line, "cache=n"),
-		"cache config instead of cache=n");
+	check(
+		strstr(line, "-C cache-config=/cache/cache.toml ") != NULL && !strstr(line, "cache=n"),
+		"cache config instead of cache=n"
+	);
 	av_free(&a);
 }
 
-static void fake_docker(const char *path, const char *body);
+static void fake_docker(const char* path, const char* body);
 
-// with a cache, the first compile runs at fuel 1 under compile_s; one over it fails the run as a limit
+// with a cache, the first compile runs at fuel 1 under compile_s; one over it fails the run as a
+// limit
 static void test_compile_limit(void) {
 	char dir[128], docker[160], cache[160], toml[200], wp[] = "tests/fixtures/wat-dyn/work.wasm";
-	snprintf(dir, sizeof dir, "/tmp/dm-dyn-compile-%ld", (long)getpid());
+	snprintf(dir, sizeof dir, "/tmp/dm-dyn-compile-%ld", (long) getpid());
 	mkdir(dir, 0700);
 	snprintf(docker, sizeof docker, "%s/docker", dir);
 	snprintf(cache, sizeof cache, "%s/cache", dir);
 	mkdir(cache, 0700);
-	fake_docker(docker, "case $1 in info) echo '[name=seccomp]' ;; kill) ;;\n"
-		"*) echo \"$@\" > \"$(dirname \"$0\")/args\"; sleep 2 ;; esac");
-	dm_dyn_cfg c = {.wasmtime = "/bin/true", .docker = docker, .image = "ubuntu:24.04", .out_dir = dir,
-		.timeout_s = 30, .max_memory = 1ull << 30, .fuel_lo_log2 = 20, .fuel_hi_log2 = 22,
-		.cache_dir = cache, .compile_s = 1};
+	fake_docker(
+		docker, "case $1 in info) echo '[name=seccomp]' ;; kill) ;;\n"
+				"*) echo \"$@\" > \"$(dirname \"$0\")/args\"; sleep 2 ;; esac"
+	);
+	dm_dyn_cfg c = {
+		.wasmtime = "/bin/true",
+		.docker = docker,
+		.image = "ubuntu:24.04",
+		.out_dir = dir,
+		.timeout_s = 30,
+		.max_memory = 1ull << 30,
+		.fuel_lo_log2 = 20,
+		.fuel_hi_log2 = 22,
+		.cache_dir = cache,
+		.compile_s = 1
+	};
 	dm_dyn_result r;
 	dm_error e = {0};
-	check(dm_dyn_run_obs(&c, wp, "noargs", &r, NULL, &e) == DM_ELIMIT, "compile over the limit is a limit");
+	check(
+		dm_dyn_run_obs(&c, wp, "noargs", &r, NULL, &e) == DM_ELIMIT,
+		"compile over the limit is a limit"
+	);
 	check(strstr(e.msg, "compiling the module took over 1 s") != NULL, "the limit is named");
 	check(r.nsnaps == 0, "no fuel run after a failed compile");
 	snprintf(toml, sizeof toml, "%s/cache.toml", cache);
 	check(access(toml, F_OK) == 0, "cache config written");
 	char args[200];
 	snprintf(args, sizeof args, "%s/args", dir);
-	FILE *f = fopen(args, "r");
+	FILE* f = fopen(args, "r");
 	char line[2048] = "";
 	if (f) {
 		if (!fgets(line, sizeof line, f)) line[0] = 0;
 		fclose(f);
 	}
-	check(strstr(line, "-W fuel=1 ") != NULL && strstr(line, "cache-config=/cache/cache.toml") != NULL,
-		"the warm compile runs at fuel 1 against the cache");
+	check(
+		strstr(line, "-W fuel=1 ") != NULL &&
+			strstr(line, "cache-config=/cache/cache.toml") != NULL,
+		"the warm compile runs at fuel 1 against the cache"
+	);
 	dm_dyn_result_free(&r);
 }
 
@@ -182,19 +234,25 @@ static void test_compile_limit(void) {
 static void test_outcome(void) {
 	dm_proc p = {.code = 1};
 	int st = -1;
-	snprintf(p.err, sizeof p.err, "Error: failed to open wasm module \"/w/module.wasm\"\n\n"
-		"Caused by:\n    Permission denied (os error 13)\n");
+	snprintf(
+		p.err, sizeof p.err,
+		"Error: failed to open wasm module \"/w/module.wasm\"\n\n"
+		"Caused by:\n    Permission denied (os error 13)\n"
+	);
 	check(outcome(&p, &st) == OUT_DOCKER, "unreadable module is a setup error");
-	snprintf(p.err, sizeof p.err, "Error: failed to run main module\n\nCaused by:\n"
-		"    wasm trap: wasm `unreachable` instruction executed\n");
+	snprintf(
+		p.err, sizeof p.err,
+		"Error: failed to run main module\n\nCaused by:\n"
+		"    wasm trap: wasm `unreachable` instruction executed\n"
+	);
 	check(outcome(&p, &st) == OUT_TRAP, "a guest trap stays a trap");
 	p.err[0] = '\0';
 	p.code = 125;
 	check(outcome(&p, &st) == OUT_DOCKER, "docker exit 125");
 }
 
-static void fake_docker(const char *path, const char *body) {
-	FILE *f = fopen(path, "w");
+static void fake_docker(const char* path, const char* body) {
+	FILE* f = fopen(path, "w");
 	fprintf(f, "#!/bin/sh\n%s\n", body);
 	fclose(f);
 	chmod(path, 0700);
@@ -203,15 +261,17 @@ static void fake_docker(const char *path, const char *body) {
 // a restart kills the earlier daemon's dyn containers and leaves its own and unrelated ones
 static void test_kill_stale(void) {
 	char dir[128], docker[160], killed[160];
-	snprintf(dir, sizeof dir, "/tmp/dm-dyn-stale-%ld", (long)getpid());
+	snprintf(dir, sizeof dir, "/tmp/dm-dyn-stale-%ld", (long) getpid());
 	mkdir(dir, 0700);
 	snprintf(docker, sizeof docker, "%s/docker", dir);
 	snprintf(killed, sizeof killed, "%s/killed", dir);
-	fake_docker(docker, "case $1 in ps) printf 'derived-dyn-111-1\\nderived-dyn-222-3\\nother-1\\n' ;;\n"
-		"kill) echo \"$2\" >> \"$(dirname \"$0\")/killed\" ;; esac");
+	fake_docker(
+		docker, "case $1 in ps) printf 'derived-dyn-111-1\\nderived-dyn-222-3\\nother-1\\n' ;;\n"
+				"kill) echo \"$2\" >> \"$(dirname \"$0\")/killed\" ;; esac"
+	);
 	check(dm_dyn_kill_stale(docker, 222) == 1, "one stale container");
 	char line[256] = "";
-	FILE *f = fopen(killed, "r");
+	FILE* f = fopen(killed, "r");
 	if (f) {
 		size_t k = fread(line, 1, sizeof line - 1, f);
 		line[k] = 0;
@@ -224,7 +284,7 @@ static void test_kill_stale(void) {
 
 static void test_rootless(void) {
 	char dir[128], a[192], b[192], c[192];
-	snprintf(dir, sizeof dir, "/tmp/dm-dyn-rootless-%ld", (long)getpid());
+	snprintf(dir, sizeof dir, "/tmp/dm-dyn-rootless-%ld", (long) getpid());
 	mkdir(dir, 0700);
 	snprintf(a, sizeof a, "%s/rootless", dir);
 	snprintf(b, sizeof b, "%s/rootful", dir);
@@ -247,7 +307,10 @@ static void test_differing_pages(void) {
 	int sd = 0;
 	check(differing_pages(&a, &b, &sd) == 0 && sd == 1, "same content, different size");
 	dm_mem_page_rw(&b, 20)[0] = 1; // a holds 16 pages of 4 KiB
-	check(differing_pages(&a, &b, &sd) == 0, "pages past the shorter memory are not counted as differing");
+	check(
+		differing_pages(&a, &b, &sd) == 0,
+		"pages past the shorter memory are not counted as differing"
+	);
 	dm_mem_page_rw(&b, 1)[7] = 8;
 	check(differing_pages(&a, &b, &sd) == 1, "one differing page");
 	dm_mem_free(&a);
@@ -265,17 +328,17 @@ static void test_json(void) {
 	dm_buf b = {0};
 	check(dm_dyn_result_to_json(&r, &b) == DM_OK, "json writes");
 	dm_buf_put(&b, "\0", 1);
-	check(strstr((char *)b.p, "\"note\":\"say \\\"hi\\\"\\\\\\u000a\"") != NULL, "note escaped");
-	check(strstr((char *)b.p, "\"path\":\"fuel-20.coredump\"") != NULL, "snap basename");
+	check(strstr((char*) b.p, "\"note\":\"say \\\"hi\\\"\\\\\\u000a\"") != NULL, "note escaped");
+	check(strstr((char*) b.p, "\"path\":\"fuel-20.coredump\"") != NULL, "snap basename");
 	dm_buf_free(&b);
 	dm_dyn_result_free(&r);
 }
 
 // #region quality
 
-static unsigned env_of(const char *fixture) {
+static unsigned env_of(const char* fixture) {
 	size_t n;
-	uint8_t *b = (uint8_t *)slurp(fixture, &n);
+	uint8_t* b = (uint8_t*) slurp(fixture, &n);
 	dm_scan s;
 	check(scan_module(b, n, &s) == DM_OK, "scan parses fixture");
 	unsigned m = s.env_mask;
@@ -288,13 +351,16 @@ static void test_env_mask(void) {
 	check(env_of("tests/fixtures/wat-dyn/work.wasm") == 0, "work declares no environment imports");
 	check(env_of("tests/fixtures/wat-dyn/random.wasm") == DM_ENV_RANDOM, "random_get is E > 0");
 	check(env_of("tests/fixtures/wat-dyn/sleep.wasm") == DM_ENV_POLL, "poll_oneoff is E > 0");
-	check(env_of("tests/fixtures/wat-dyn/imports-env.wasm") == 0, "a non-wasi import is not a wasi environment import");
+	check(
+		env_of("tests/fixtures/wat-dyn/imports-env.wasm") == 0,
+		"a non-wasi import is not a wasi environment import"
+	);
 }
 
-static dm_mem mem_with(uint32_t pages, const uint32_t *set, size_t nset) {
+static dm_mem mem_with(uint32_t pages, const uint32_t* set, size_t nset) {
 	dm_mem m;
-	check(dm_mem_init(&m, (uint64_t)pages * DM_PAGE) == DM_OK, "mem init");
-	for (size_t i = 0; i < nset; i++) dm_mem_page_rw(&m, set[i])[7] = (uint8_t)(i + 1);
+	check(dm_mem_init(&m, (uint64_t) pages * DM_PAGE) == DM_OK, "mem init");
+	for (size_t i = 0; i < nset; i++) dm_mem_page_rw(&m, set[i])[7] = (uint8_t) (i + 1);
 	return m;
 }
 
@@ -342,13 +408,24 @@ static void test_q_level(void) {
 }
 
 static void test_obs_json(void) {
-	dm_dyn_obs o = {.stdout_bytes = 6, .stderr_bytes = 120, .fuel_lo = 1ull << 21, .fuel_hi = 1ull << 22,
-		.env_mask = DM_ENV_CLOCK | DM_ENV_POLL};
+	dm_dyn_obs o = {
+		.stdout_bytes = 6,
+		.stderr_bytes = 120,
+		.fuel_lo = 1ull << 21,
+		.fuel_hi = 1ull << 22,
+		.env_mask = DM_ENV_CLOCK | DM_ENV_POLL
+	};
 	dm_buf b = {0};
 	check(dm_dyn_obs_json(&o, &b) == DM_OK, "obs json");
 	dm_buf_put(&b, "\0", 1);
-	check(!strcmp((char *)b.p, "\"stdout_bytes\":6,\"stderr_bytes\":120,\"fuel_lo\":2097152,\"fuel_hi\":4194304,"
-		"\"env_mask\":6"), "obs members");
+	check(
+		!strcmp(
+			(char*) b.p,
+			"\"stdout_bytes\":6,\"stderr_bytes\":120,\"fuel_lo\":2097152,\"fuel_hi\":4194304,"
+			"\"env_mask\":6"
+		),
+		"obs members"
+	);
 	dm_buf_free(&b);
 }
 
@@ -360,27 +437,35 @@ static int slow_enabled(void) {
 	return getenv("DM_SLOW") && getenv("DM_SLOW")[0] == '1' && getenv("DM_WASMTIME");
 }
 
-static dm_dyn_cfg slow_cfg(const char *out) {
-	dm_dyn_cfg c = {.wasmtime = getenv("DM_WASMTIME"), .docker = "docker", .image = "ubuntu:24.04",
-		.out_dir = out, .timeout_s = 30, .max_memory = 1ull << 30, .fuel_lo_log2 = 20,
-		.fuel_hi_log2 = 22, .growth_steps = 0};
+static dm_dyn_cfg slow_cfg(const char* out) {
+	dm_dyn_cfg c = {
+		.wasmtime = getenv("DM_WASMTIME"),
+		.docker = "docker",
+		.image = "ubuntu:24.04",
+		.out_dir = out,
+		.timeout_s = 30,
+		.max_memory = 1ull << 30,
+		.fuel_lo_log2 = 20,
+		.fuel_hi_log2 = 22,
+		.growth_steps = 0
+	};
 	return c;
 }
 
-static void run_fixture(const char *fixture, dm_dyn_cfg *c, dm_dyn_result *r, const char *input) {
+static void run_fixture(const char* fixture, dm_dyn_cfg* c, dm_dyn_result* r, const char* input) {
 	dm_error err = {0};
 	int rc = dm_dyn_run(c, fixture, input, r, &err);
 	if (rc) fprintf(stderr, "dm_dyn_run: %s (%d)\n", err.msg, rc);
 	check(rc == DM_OK, "dm_dyn_run returned ok");
 	dm_buf b = {0};
 	dm_dyn_result_to_json(r, &b);
-	printf("%.*s\n", (int)b.n, (char *)b.p);
+	printf("%.*s\n", (int) b.n, (char*) b.p);
 	dm_buf_free(&b);
 }
 
 static void test_slow(void) {
 	char dir[128];
-	snprintf(dir, sizeof dir, "/tmp/dm-dyn-test-%ld", (long)getpid());
+	snprintf(dir, sizeof dir, "/tmp/dm-dyn-test-%ld", (long) getpid());
 	mkdir(dir, 0700);
 	check(access(dir, W_OK) == 0, "scratch dir");
 	dm_dyn_cfg c;
@@ -454,19 +539,25 @@ static void test_slow(void) {
 	check(strstr(r.note, "timeout") != NULL && r.wall_s < 10, "docker kill ends the sleep");
 	kill_after_s = 0;
 	dm_dyn_result_free(&r);
-	// a guest that writes six bytes to stdout and exits at the first budget: stdout is counted, no snapshot
-	static const uint8_t hello[] = {0, 'a', 's', 'm', 1, 0, 0, 0,
-		1, 12, 2, 0x60, 4, 0x7f, 0x7f, 0x7f, 0x7f, 1, 0x7f, 0x60, 0, 0,
-		2, 35, 1, 22, 'w', 'a', 's', 'i', '_', 's', 'n', 'a', 'p', 's', 'h', 'o', 't', '_', 'p', 'r', 'e', 'v', 'i',
-		'e', 'w', '1', 8, 'f', 'd', '_', 'w', 'r', 'i', 't', 'e', 0, 0,
-		3, 2, 1, 1, 5, 3, 1, 0, 1,
-		7, 19, 2, 6, '_', 's', 't', 'a', 'r', 't', 0, 1, 6, 'm', 'e', 'm', 'o', 'r', 'y', 2, 0,
-		10, 16, 1, 14, 0, 0x41, 1, 0x41, 0, 0x41, 1, 0x41, 0xe4, 0, 0x10, 0, 0x1a, 0x0b,
-		11, 20, 1, 0, 0x41, 0, 0x0b, 14, 8, 0, 0, 0, 6, 0, 0, 0, 'h', 'e', 'l', 'l', 'o', '\n'};
+	// a guest that writes six bytes to stdout and exits at the first budget: stdout is counted, no
+	// snapshot
+	static const uint8_t hello[] = {
+		0,    'a',  's', 'm',  1,    0,   0,    0,   1,    12,  2,    0x60, 4,   0x7f, 0x7f,
+		0x7f, 0x7f, 1,   0x7f, 0x60, 0,   0,    2,   35,   1,   22,   'w',  'a', 's',  'i',
+		'_',  's',  'n', 'a',  'p',  's', 'h',  'o', 't',  '_', 'p',  'r',  'e', 'v',  'i',
+		'e',  'w',  '1', 8,    'f',  'd', '_',  'w', 'r',  'i', 't',  'e',  0,   0,    3,
+		2,    1,    1,   5,    3,    1,   0,    1,   7,    19,  2,    6,    '_', 's',  't',
+		'a',  'r',  't', 0,    1,    6,   'm',  'e', 'm',  'o', 'r',  'y',  2,   0,    10,
+		16,   1,    14,  0,    0x41, 1,   0x41, 0,   0x41, 1,   0x41, 0xe4, 0,   0x10, 0,
+		0x1a, 0x0b, 11,  20,   1,    0,   0x41, 0,   0x0b, 14,  8,    0,    0,   0,    6,
+		0,    0,    0,   'h',  'e',  'l', 'l',  'o', '\n'
+	};
 	snprintf(wp, sizeof wp, "%s/hello.wasm", dir);
 	{
-		FILE *hf = fopen(wp, "wb");
-		check(hf != NULL && fwrite(hello, 1, sizeof hello, hf) == sizeof hello, "write hello module");
+		FILE* hf = fopen(wp, "wb");
+		check(
+			hf != NULL && fwrite(hello, 1, sizeof hello, hf) == sizeof hello, "write hello module"
+		);
 		fclose(hf);
 	}
 	c = slow_cfg(dir);
@@ -476,15 +567,24 @@ static void test_slow(void) {
 	check(r.exited && r.nsnaps == 0, "hello exits without a snapshot");
 	check(ob.stdout_bytes == 6, "hello wrote six bytes to stdout");
 	check(ob.fuel_lo == 0 && ob.fuel_hi == (1ull << 20), "hello exited at the first budget");
-	check(dm_q_level(&(dm_qcfg){1ull << 24, 1ull << 26, 16, 256}, (int)r.nsnaps, ob.fuel_lo, -1) == 1,
-		"hello is Q1");
+	check(
+		dm_q_level(&(dm_qcfg){1ull << 24, 1ull << 26, 16, 256}, (int) r.nsnaps, ob.fuel_lo, -1) ==
+			1,
+		"hello is Q1"
+	);
 	dm_dyn_result_free(&r);
-	// work: snapshots and then an exit; the exit budget bounds the fuel from above, the last trap from below
+	// work: snapshots and then an exit; the exit budget bounds the fuel from above, the last trap
+	// from below
 	snprintf(wp, sizeof wp, "tests/fixtures/wat-dyn/work.wasm");
 	c = slow_cfg(dir);
 	c.fuel_hi_log2 = 25;
-	check(dm_dyn_run_obs(&c, wp, "noargs", &r, &ob, &herr) == DM_OK && r.exited, "work runs to exit");
-	check(ob.fuel_lo == r.last_trapped_fuel && ob.fuel_hi == 2 * ob.fuel_lo, "work exited at the next budget up");
+	check(
+		dm_dyn_run_obs(&c, wp, "noargs", &r, &ob, &herr) == DM_OK && r.exited, "work runs to exit"
+	);
+	check(
+		ob.fuel_lo == r.last_trapped_fuel && ob.fuel_hi == 2 * ob.fuel_lo,
+		"work exited at the next budget up"
+	);
 	check(ob.stdout_bytes == 0 && ob.stderr_bytes == 0, "work writes nothing");
 	check(ob.env_mask == 0, "work has no environment imports");
 	dm_dyn_result_free(&r);
@@ -492,8 +592,14 @@ static void test_slow(void) {
 	snprintf(wp, sizeof wp, "tests/fixtures/wat-dyn/random-spin.wasm");
 	c = slow_cfg(dir);
 	c.fuel_hi_log2 = 21;
-	check(dm_dyn_run_obs(&c, wp, "noargs", &r, &ob, &herr) == DM_OK && !r.exited, "random-spin does not exit");
-	check(ob.env_mask == DM_ENV_RANDOM && ob.fuel_lo == (1ull << 21) && ob.fuel_hi == (1ull << 21), "random-spin bounds");
+	check(
+		dm_dyn_run_obs(&c, wp, "noargs", &r, &ob, &herr) == DM_OK && !r.exited,
+		"random-spin does not exit"
+	);
+	check(
+		ob.env_mask == DM_ENV_RANDOM && ob.fuel_lo == (1ull << 21) && ob.fuel_hi == (1ull << 21),
+		"random-spin bounds"
+	);
 	check(ob.stderr_bytes > 0, "the fuel trap leaves text on stderr");
 	dm_dyn_result_free(&r);
 	printf("slow: done under %s\n", dir);
@@ -503,22 +609,36 @@ static void test_slow(void) {
 
 static void test_trap_reason(void) {
 	char w[96];
-	dm_dyn_trap_reason("Error: failed to run main module\n\nCaused by:\n    0: failed to invoke command default\n"
-		"    1: error while executing at wasm backtrace:\n    2: wasm trap: call stack exhausted\n", w, sizeof w);
+	dm_dyn_trap_reason(
+		"Error: failed to run main module\n\nCaused by:\n    0: failed to invoke command default\n"
+		"    1: error while executing at wasm backtrace:\n    2: wasm trap: call stack exhausted\n",
+		w, sizeof w
+	);
 	check(!strcmp(w, "wasm trap: call stack exhausted"), "the wasm trap line wins");
-	dm_dyn_trap_reason("Error: failed to run main module\n\nCaused by:\n    0: failed to compile\n"
-		"    1: function too large\n", w, sizeof w);
+	dm_dyn_trap_reason(
+		"Error: failed to run main module\n\nCaused by:\n    0: failed to compile\n"
+		"    1: function too large\n",
+		w, sizeof w
+	);
 	check(!strcmp(w, "1: function too large"), "else the last numbered cause");
-	dm_dyn_trap_reason("Error: failed to parse WebAssembly module\n\nCaused by:\n    data segments count "
-		"exceeds limit of 100000 (at offset 0x38e129b)\n", w, sizeof w);
-	check(!strcmp(w, "data segments count exceeds limit of 100000 (at offset 0x38e129b)"),
-		"an unnumbered cause is kept");
+	dm_dyn_trap_reason(
+		"Error: failed to parse WebAssembly module\n\nCaused by:\n    data segments count "
+		"exceeds limit of 100000 (at offset 0x38e129b)\n",
+		w, sizeof w
+	);
+	check(
+		!strcmp(w, "data segments count exceeds limit of 100000 (at offset 0x38e129b)"),
+		"an unnumbered cause is kept"
+	);
 	dm_dyn_trap_reason("Error: out of memory\n", w, sizeof w);
 	check(!strcmp(w, "Error: out of memory"), "else the error line");
-	dm_dyn_trap_reason("Error: failed to parse WebAssembly module\n\n  expected `(`\n  more\n", w,
-		sizeof w);
-	check(!strcmp(w, "Error: failed to parse WebAssembly module | expected `(`"),
-		"a bare error line keeps the next non-blank line");
+	dm_dyn_trap_reason(
+		"Error: failed to parse WebAssembly module\n\n  expected `(`\n  more\n", w, sizeof w
+	);
+	check(
+		!strcmp(w, "Error: failed to parse WebAssembly module | expected `(`"),
+		"a bare error line keeps the next non-blank line"
+	);
 	dm_dyn_trap_reason("nothing useful\n", w, sizeof w);
 	check(w[0] == 0, "no reason");
 	dm_dyn_trap_reason("wasm trap: a very long reason that goes on", w, 8);

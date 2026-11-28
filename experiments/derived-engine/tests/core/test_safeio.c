@@ -1,15 +1,14 @@
-#include "core_test.h"
 #include "../../src/core/db.h"
 #include "../../src/core/log.h"
+#include "core_test.h"
 
 #include <errno.h>
 
 static char root[600], spool[700];
-static dm_db *db;
+static dm_db* db;
 static int n_files;
 
-static void set_mode(const char *m)
-{
+static void set_mode(const char* m) {
 	dm_error e;
 	if (dm_set_put(db, "reap_mode", m, &e)) {
 		fprintf(stderr, "%s\n", e.msg);
@@ -18,27 +17,29 @@ static void set_mode(const char *m)
 }
 
 // a registered spool file with the given upload state
-static void make(char *path, const char *name, int uploaded)
-{
+static void make(char* path, const char* name, int uploaded) {
 	dm_error e;
 	snprintf(path, 700, "%s/bin/%s", spool, name);
 	put_file(path, "payload bytes");
 	n_files++;
 	CHECK(dm_spool_register(db, path, "binary", n_files, &e) == DM_OK);
-	if (uploaded) CHECK(dm_spool_mark_uploaded(db, path, "derived/v1/bin/pack-000001.zst", "abcdef", &e) == DM_OK);
+	if (uploaded)
+		CHECK(
+			dm_spool_mark_uploaded(db, path, "derived/v1/bin/pack-000001.zst", "abcdef", &e) ==
+			DM_OK
+		);
 }
 
-static void refused(const char *path, const char *why_part)
-{
+static void refused(const char* path, const char* why_part) {
 	dm_error e = {0};
 	int rc = dm_safe_unlink(db, path, &e);
 	CHECK(rc == DM_EREFUSE);
 	if (why_part) CHECK(strstr(e.msg, why_part) != NULL);
-	if (rc != DM_EREFUSE || (why_part && !strstr(e.msg, why_part))) fprintf(stderr, "  got: %d %s\n", rc, e.msg);
+	if (rc != DM_EREFUSE || (why_part && !strstr(e.msg, why_part)))
+		fprintf(stderr, "  got: %d %s\n", rc, e.msg);
 }
 
-static void test_root_init(void)
-{
+static void test_root_init(void) {
 	dm_error e;
 	CHECK(dm_root_init("/", &e) == DM_EREFUSE);
 	CHECK(dm_root_init("/nonexistent/zz", &e) == DM_EREFUSE);
@@ -56,8 +57,7 @@ static void test_root_init(void)
 	CHECK(dm_path(tiny, sizeof tiny, "state/engine.db") == DM_EINVAL);
 }
 
-static void test_path_inside(void)
-{
+static void test_path_inside(void) {
 	char p[900], link[900];
 	CHECK(dm_path_inside(root, root));
 	snprintf(p, sizeof p, "%s/spool/new-file", root);
@@ -76,11 +76,10 @@ static void test_path_inside(void)
 	CHECK(!dm_path_inside(root, sib));
 }
 
-static void test_refusals(void)
-{
+static void test_refusals(void) {
 	char path[700], p2[700];
 	set_mode("on");
-	const char *home = getenv("HOME");
+	const char* home = getenv("HOME");
 	char home_x[800];
 	snprintf(home_x, sizeof home_x, "%s/x", home);
 	refused(home_x, "protected");
@@ -110,7 +109,12 @@ static void test_refusals(void)
 	CHECK(symlink(target, path) == 0);
 	dm_error e;
 	CHECK(dm_spool_register(db, path, "binary", 1, &e) == DM_EREFUSE);
-	dm_db_run(db, "INSERT INTO spool_files(path, inode, dev, size, uploaded, r2_key, md5) VALUES(?,0,0,0,1,'k','m')", "s", path);
+	dm_db_run(
+		db,
+		"INSERT INTO spool_files(path, inode, dev, size, uploaded, r2_key, md5) "
+		"VALUES(?,0,0,0,1,'k','m')",
+		"s", path
+	);
 	refused(path, "not a regular file");
 	CHECK(exists(target));
 
@@ -141,7 +145,7 @@ static void test_refusals(void)
 
 	// size changed after registration
 	make(path, "grown", 1);
-	FILE *f = fopen(path, "a");
+	FILE* f = fopen(path, "a");
 	fputs("more", f);
 	fclose(f);
 	refused(path, "size differs");
@@ -160,8 +164,16 @@ static void test_refusals(void)
 		close(fd);
 		refused(tmpf, "outside the spool");
 		CHECK(exists(tmpf));
-		printf("note: /tmp is on another device than ROOT; real cross-device file refused (outside spool)\n");
-	} else printf("note: /tmp shares a device with ROOT; the device rule is covered by dm_test_dev_skew only\n");
+		printf(
+			"note: /tmp is on another device than ROOT; real cross-device file refused (outside "
+			"spool)\n"
+		);
+	}
+	else
+		printf(
+			"note: /tmp shares a device with ROOT; the device rule is covered by dm_test_dev_skew "
+			"only\n"
+		);
 
 	// registry already says reaped
 	make(path, "reaped", 1);
@@ -184,12 +196,14 @@ static void test_refusals(void)
 	set_mode("dry");
 	dm_error de;
 	CHECK(dm_safe_unlink(db, path, &de) == 1);
-	CHECK(exists(path) && dm_db_i64(db, 0, "SELECT reaped FROM spool_files WHERE path=?", "s", path) == 0);
+	CHECK(
+		exists(path) &&
+		dm_db_i64(db, 0, "SELECT reaped FROM spool_files WHERE path=?", "s", path) == 0
+	);
 	set_mode("on");
 }
 
-static void test_unlink_success(void)
-{
+static void test_unlink_success(void) {
 	char path[700];
 	dm_error e;
 	set_mode("on");
@@ -218,8 +232,7 @@ static void test_unlink_success(void)
 	CHECK(dm_spool_register(db, "/tmp/x", "binary", 1, &e) == DM_EREFUSE);
 }
 
-static void test_reap_pass(void)
-{
+static void test_reap_pass(void) {
 	char a[700], b[700], c[700], d[700];
 	dm_reap_stats st;
 	dm_error e;
@@ -233,11 +246,14 @@ static void test_reap_pass(void)
 	CHECK(st.would >= 2 && st.unlinked == 0 && exists(a) && exists(b) && exists(c));
 	CHECK(exists(st.plan) && strstr(st.plan, "reap-plan-") && strstr(st.plan, ".tsv"));
 	char plan[8192];
-	FILE *f = fopen(st.plan, "r");
+	FILE* f = fopen(st.plan, "r");
 	size_t n = fread(plan, 1, sizeof plan - 1, f);
 	fclose(f);
 	plan[n] = 0;
-	CHECK(strstr(plan, "p-a") && strstr(plan, "p-b") && strstr(plan, "\tunlink") && strstr(plan, "size differs"));
+	CHECK(
+		strstr(plan, "p-a") && strstr(plan, "p-b") && strstr(plan, "\tunlink") &&
+		strstr(plan, "size differs")
+	);
 	CHECK(!strstr(plan, "p-d"));
 	CHECK(strstr(plan, "# directories tried when empty: ") && !strstr(plan, "rmdir when empty"));
 	CHECK(strstr(st.plan, "reap-plan-latest.tsv"));
@@ -249,7 +265,9 @@ static void test_reap_pass(void)
 	CHECK(dm_reap_pass(db, 1, &st, &e) == DM_OK && st.unlinked == 0 && exists(a));
 	CHECK(exists(st.plan) && !strstr(st.plan, "latest"));
 	CHECK(dm_reap_pass(db, 0, &st, &e) == DM_OK);
-	CHECK(st.unlinked >= 2 && !exists(a) && !exists(b) && exists(c) && exists(d) && st.refused >= 1);
+	CHECK(
+		st.unlinked >= 2 && !exists(a) && !exists(b) && exists(c) && exists(d) && st.refused >= 1
+	);
 	CHECK(st.bytes > 0);
 	set_mode("off");
 	CHECK(dm_reap_pass(db, 0, &st, &e) == DM_OK && st.unlinked == 0 && exists(c));
@@ -257,14 +275,16 @@ static void test_reap_pass(void)
 	char logp[800];
 	snprintf(logp, sizeof logp, "%s/logs/reap.log", root);
 	dm_buf lg = {0};
-	CHECK(dm_read_file(logp, &lg, 0, &e) == DM_OK && strstr((char *)lg.p, "unlinked") && strstr((char *)lg.p, "refuse"));
+	CHECK(
+		dm_read_file(logp, &lg, 0, &e) == DM_OK && strstr((char*) lg.p, "unlinked") &&
+		strstr((char*) lg.p, "refuse")
+	);
 	dm_buf_free(&lg);
 }
 
 // registered, empty, engine-made directories are the only ones rmdir touches
 // a path reap keeps refusing goes to the back of the queue, so it cannot block the others
-static void test_reap_no_starvation(void)
-{
+static void test_reap_no_starvation(void) {
 	char bad[700], good[700];
 	dm_reap_stats st;
 	dm_error e;
@@ -275,12 +295,13 @@ static void test_reap_no_starvation(void)
 	dm_reap_internal_batch(1);
 	CHECK(dm_reap_pass(db, 0, &st, &e) == DM_OK && st.refused == 1 && exists(good));
 	CHECK(dm_db_i64(db, 0, "SELECT refused FROM spool_files WHERE path=?", "s", bad) == 1);
-	CHECK(dm_reap_pass(db, 0, &st, &e) == DM_OK && st.unlinked == 1 && !exists(good) && exists(bad));
+	CHECK(
+		dm_reap_pass(db, 0, &st, &e) == DM_OK && st.unlinked == 1 && !exists(good) && exists(bad)
+	);
 	dm_reap_internal_batch(0);
 }
 
-static void test_rmdir(void)
-{
+static void test_rmdir(void) {
 	dm_error e;
 	char top[800], sub[900], other[800], full[800], sl[800], shallow[800], file[950];
 	snprintf(top, sizeof top, "%s/tmp/x1-aaaaaa", spool);
@@ -290,7 +311,10 @@ static void test_rmdir(void)
 	snprintf(sl, sizeof sl, "%s/tmp/linkdir", spool);
 	snprintf(shallow, sizeof shallow, "%s/tmp", spool);
 	snprintf(file, sizeof file, "%s/f.bin", full);
-	CHECK(mkdir(top, 0755) == 0 && mkdir(sub, 0755) == 0 && mkdir(other, 0755) == 0 && mkdir(full, 0755) == 0);
+	CHECK(
+		mkdir(top, 0755) == 0 && mkdir(sub, 0755) == 0 && mkdir(other, 0755) == 0 &&
+		mkdir(full, 0755) == 0
+	);
 	put_file(file, "kept");
 	CHECK(symlink("/tmp", sl) == 0);
 
@@ -299,19 +323,30 @@ static void test_rmdir(void)
 	CHECK(dm_spool_register_dir(db, full, "item", 2, &e) == DM_OK);
 	CHECK(dm_spool_register_dir(db, sub, "item", 1, &e) == DM_OK);
 	CHECK(dm_db_i64(db, 0, "SELECT count(*) FROM spool_dirs", "") == 3);
-	CHECK(dm_spool_register_dir(db, shallow, "item", 1, &e) == DM_EREFUSE && strstr(e.msg, "too close"));
+	CHECK(
+		dm_spool_register_dir(db, shallow, "item", 1, &e) == DM_EREFUSE &&
+		strstr(e.msg, "too close")
+	);
 	CHECK(dm_spool_register_dir(db, spool, "item", 1, &e) == DM_EREFUSE);
 	CHECK(dm_spool_register_dir(db, "/tmp", "item", 1, &e) == DM_EREFUSE);
-	CHECK(dm_spool_register_dir(db, sl, "item", 1, &e) == DM_EREFUSE && strstr(e.msg, "not a directory"));
+	CHECK(
+		dm_spool_register_dir(db, sl, "item", 1, &e) == DM_EREFUSE &&
+		strstr(e.msg, "not a directory")
+	);
 	CHECK(dm_spool_register_dir(db, file, "item", 1, &e) == DM_EREFUSE);
 
 	set_mode("off");
-	CHECK(dm_safe_rmdir(db, sub, &e) == DM_EREFUSE && strstr(e.msg, "reap_mode is off") && exists(sub));
+	CHECK(
+		dm_safe_rmdir(db, sub, &e) == DM_EREFUSE && strstr(e.msg, "reap_mode is off") && exists(sub)
+	);
 	set_mode("dry");
 	CHECK(dm_safe_rmdir(db, sub, &e) == 1 && exists(sub));
 	CHECK(dm_safe_rmdir(db, top, &e) == 2 && strstr(e.msg, "not empty") && exists(top));
 	set_mode("on");
-	CHECK(dm_safe_rmdir(db, other, &e) == DM_EREFUSE && strstr(e.msg, "directory registry") && exists(other));
+	CHECK(
+		dm_safe_rmdir(db, other, &e) == DM_EREFUSE && strstr(e.msg, "directory registry") &&
+		exists(other)
+	);
 	CHECK(dm_safe_rmdir(db, full, &e) == 2 && exists(full));
 	CHECK(dm_safe_rmdir(db, sl, &e) == DM_EREFUSE && exists(sl));
 	CHECK(dm_safe_rmdir(db, shallow, &e) == DM_EREFUSE && exists(shallow));
@@ -335,16 +370,14 @@ static void test_rmdir(void)
 static char sw_dir[900], sw_away[900], sw_decoy[900];
 static int sw_stage;
 
-static void swap_hook(int stage, const char *canon)
-{
-	(void)canon;
+static void swap_hook(int stage, const char* canon) {
+	(void) canon;
 	if (stage != sw_stage) return;
 	CHECK(rename(sw_dir, sw_away) == 0);
 	CHECK(symlink(sw_decoy, sw_dir) == 0);
 }
 
-static void swap_setup(const char *tag, const char *leaf, int stage)
-{
+static void swap_setup(const char* tag, const char* leaf, int stage) {
 	snprintf(sw_dir, sizeof sw_dir, "%s/bin/%s-dir", spool, tag);
 	snprintf(sw_away, sizeof sw_away, "%s/bin/%s-away", spool, tag);
 	snprintf(sw_decoy, sizeof sw_decoy, "%s/bin/%s-decoy", spool, tag);
@@ -356,8 +389,7 @@ static void swap_setup(const char *tag, const char *leaf, int stage)
 	dm_test_unlink_hook = swap_hook;
 }
 
-static void test_unlink_race(void)
-{
+static void test_unlink_race(void) {
 	dm_error e;
 	char f[1000], g[1000];
 	set_mode("on");
@@ -376,7 +408,8 @@ static void test_unlink_race(void)
 	CHECK(dm_db_i64(db, 0, "SELECT reaped FROM spool_files WHERE path=?", "s", f) == 0);
 	dm_test_unlink_hook = NULL;
 
-	// parent swapped after it is open: the unlink lands in the original directory, the decoy survives
+	// parent swapped after it is open: the unlink lands in the original directory, the decoy
+	// survives
 	swap_setup("r2", "victim", 2);
 	snprintf(f, sizeof f, "%s/victim", sw_dir);
 	put_file(f, "payload bytes");
@@ -390,7 +423,8 @@ static void test_unlink_race(void)
 	CHECK(dm_db_i64(db, 0, "SELECT reaped FROM spool_files WHERE path=?", "s", f) == 1);
 	dm_test_unlink_hook = NULL;
 
-	// the file itself replaced by a symlink after the checks: unlinkat removes the link, never its target
+	// the file itself replaced by a symlink after the checks: unlinkat removes the link, never its
+	// target
 	char tgt[900], lk[900];
 	snprintf(lk, sizeof lk, "%s/bin/r3-file", spool);
 	snprintf(tgt, sizeof tgt, "%s/bin/r3-target", spool);
@@ -438,8 +472,7 @@ static void test_unlink_race(void)
 	set_mode("off");
 }
 
-int main(void)
-{
+int main(void) {
 	test_root_init();
 	dm_log_init(NULL);
 	char dir[700];

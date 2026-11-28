@@ -1,2 +1,2 @@
 #include <stdio.h>
-FILE *popen(const char *command, const char *mode);
+FILE* popen(const char* command, const char* mode);

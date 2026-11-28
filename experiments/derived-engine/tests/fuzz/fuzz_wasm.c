@@ -3,9 +3,8 @@
 
 #include "engine.h"
 
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
-{
-	dm_static *s = NULL;
+int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
+	dm_static* s = NULL;
 	dm_error err;
 	memset(&err, 0, sizeof err);
 	int rc = dm_static_analyze(data, size, &s, &err);
@@ -15,7 +14,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	dm_static_runnable(s, how, sizeof how);
 	dm_static_minhash(s);
 	dm_static_initial_memory(s);
-	const dm_seg *segs = NULL;
+	const dm_seg* segs = NULL;
 	dm_static_segments(s, &segs);
 
 	dm_buf js = {0};

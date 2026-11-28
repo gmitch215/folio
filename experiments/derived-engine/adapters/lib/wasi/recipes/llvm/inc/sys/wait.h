@@ -1,7 +1,7 @@
 #ifndef FOLIO_SYS_WAIT_H
 #define FOLIO_SYS_WAIT_H
 #include <sys/types.h>
-pid_t waitpid(pid_t pid, int *status, int options);
+pid_t waitpid(pid_t pid, int* status, int options);
 #define WNOHANG 1
 #define WUNTRACED 2
 #define WIFEXITED(s) (((s) & 0x7f) == 0)

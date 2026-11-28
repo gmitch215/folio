@@ -6,8 +6,7 @@
 static dm_fuzz_codec_env env;
 static int ready;
 
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
-{
+int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 	if (size < 2) return 0;
 	if (!ready) {
 		dm_fuzz_codec_env_init(&env);

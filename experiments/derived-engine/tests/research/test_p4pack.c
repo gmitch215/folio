@@ -1,26 +1,23 @@
-#include "core_test.h"
 #include "../../src/research/p4pack.h"
+#include "core_test.h"
 
 // pack bytes are below 128 and heap filler is at least 128, so no filler byte extends a copy
 static uint32_t xs = 2463534242u;
 
-static uint8_t next_byte(uint8_t base)
-{
+static uint8_t next_byte(uint8_t base) {
 	xs ^= xs << 13;
 	xs ^= xs >> 17;
 	xs ^= xs << 5;
-	return (uint8_t)(base + xs % 128);
+	return (uint8_t) (base + xs % 128);
 }
 
-static void fill(uint8_t *p, size_t n, uint8_t base)
-{
+static void fill(uint8_t* p, size_t n, uint8_t base) {
 	for (size_t i = 0; i < n; i++) p[i] = next_byte(base);
 }
 
 static uint8_t pk0[3000], pk1[5000], pk2[9000];
 
-static void build_corpus(dm_p4_corpus *c)
-{
+static void build_corpus(dm_p4_corpus* c) {
 	fill(pk0, sizeof pk0, 0);
 	fill(pk1, sizeof pk1, 0);
 	fill(pk2, sizeof pk2, 0);
@@ -30,8 +27,7 @@ static void build_corpus(dm_p4_corpus *c)
 	CHECK(!dm_p4_corpus_index(c));
 }
 
-static void test_planted(void)
-{
+static void test_planted(void) {
 	dm_p4_corpus c = {0};
 	build_corpus(&c);
 	uint8_t heap[40000];
@@ -44,7 +40,8 @@ static void test_planted(void)
 	CHECK(!dm_p4_scan(&c, heap, sizeof heap, &ms));
 	CHECK(ms.n == 4);
 	const dm_p4_match want[4] = {
-		{1, 100, 16, 1000}, {0, 2900, 100, 5000}, {2, 4000, 4096, 20000}, {1, 4984, 16, 39984}};
+		{1, 100, 16, 1000}, {0, 2900, 100, 5000}, {2, 4000, 4096, 20000}, {1, 4984, 16, 39984}
+	};
 	if (ms.n == 4) {
 		uint64_t covered = 0;
 		for (int i = 0; i < 4; i++) {
@@ -61,8 +58,7 @@ static void test_planted(void)
 	dm_p4_corpus_free(&c);
 }
 
-static void test_threshold_and_boundary(void)
-{
+static void test_threshold_and_boundary(void) {
 	dm_p4_corpus c = {0};
 	build_corpus(&c);
 	uint8_t heap[2048];
@@ -91,8 +87,7 @@ static void test_threshold_and_boundary(void)
 }
 
 // a run of one byte is in both the pack and the heap; it must not count as a copy
-static void test_uniform(void)
-{
+static void test_uniform(void) {
 	static uint8_t z[200];
 	fill(z, sizeof z, 0);
 	memset(z + 50, 0, 100);
@@ -109,15 +104,13 @@ static void test_uniform(void)
 	dm_p4_corpus_free(&c);
 }
 
-static void test_cost(void)
-{
+static void test_cost(void) {
 	CHECK(dm_p4_ref_bytes(3, 300, 16) == 1 + 2 + 1 + 1);
 	CHECK(dm_p4_ref_bytes(200, 70000, 300) == 2 + 3 + 2 + 1);
 	CHECK(dm_p4_ref_bytes(0, 0, 16) == 4);
 }
 
-int main(void)
-{
+int main(void) {
 	test_planted();
 	test_threshold_and_boundary();
 	test_uniform();

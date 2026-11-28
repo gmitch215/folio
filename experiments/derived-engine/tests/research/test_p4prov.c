@@ -1,35 +1,31 @@
-#include "core_test.h"
 #include "../../src/research/p4prov.c"
+#include "core_test.h"
 
 // pack bytes are below 128 and heap filler is at least 128, so no filler byte extends a copy
 static uint32_t xs = 2463534242u;
 
-static uint8_t next_byte(uint8_t base)
-{
+static uint8_t next_byte(uint8_t base) {
 	xs ^= xs << 13;
 	xs ^= xs >> 17;
 	xs ^= xs << 5;
-	return (uint8_t)(base + xs % 128);
+	return (uint8_t) (base + xs % 128);
 }
 
-static void fill(uint8_t *p, size_t n, uint8_t base)
-{
+static void fill(uint8_t* p, size_t n, uint8_t base) {
 	for (size_t i = 0; i < n; i++) p[i] = next_byte(base);
 }
 
-static void put32(uint8_t *p, uint32_t v)
-{
-	p[0] = (uint8_t)v;
-	p[1] = (uint8_t)(v >> 8);
-	p[2] = (uint8_t)(v >> 16);
-	p[3] = (uint8_t)(v >> 24);
+static void put32(uint8_t* p, uint32_t v) {
+	p[0] = (uint8_t) v;
+	p[1] = (uint8_t) (v >> 8);
+	p[2] = (uint8_t) (v >> 16);
+	p[3] = (uint8_t) (v >> 24);
 }
 
 static uint8_t a0[8000], a1[6000], a2[300], a3[300];
 
 // art 0 and 1 are pack-like, 2 is planted whole in the heap, 3 only 299 bytes of it are
-static void build(dm_p4_corpus *c)
-{
+static void build(dm_p4_corpus* c) {
 	fill(a0, sizeof a0, 0);
 	fill(a1, sizeof a1, 0);
 	fill(a2, sizeof a2, 0);
@@ -41,16 +37,15 @@ static void build(dm_p4_corpus *c)
 	CHECK(!dm_p4_corpus_index(c));
 }
 
-static void test_g1(void)
-{
+static void test_g1(void) {
 	dm_p4_corpus c = {0};
 	build(&c);
 	uint8_t img[40000];
 	fill(img, sizeof img, 128);
-	memcpy(img + 1000, a0 + 100, 64);  // whole allocation of art 0
-	memcpy(img + 2000, a0 + 300, 64);  // one byte differs: no full copy
+	memcpy(img + 1000, a0 + 100, 64); // whole allocation of art 0
+	memcpy(img + 2000, a0 + 300, 64); // one byte differs: no full copy
 	img[2030] ^= 0x40;
-	memcpy(img + 3000, a0 + 500, 15);  // below the 16-byte minimum
+	memcpy(img + 3000, a0 + 500, 15); // below the 16-byte minimum
 	pv_blk b[3] = {{1000, 1064, K_NONE}, {2000, 2064, K_NONE}, {3000, 3015, K_NONE}};
 	pv_hit h[3];
 	uint64_t cap = 0;
@@ -61,8 +56,7 @@ static void test_g1(void)
 	dm_p4_corpus_free(&c);
 }
 
-static void test_g2(void)
-{
+static void test_g2(void) {
 	dm_p4_corpus c = {0};
 	build(&c);
 	uint8_t img[12000];
@@ -76,8 +70,13 @@ static void test_g2(void)
 	// w and v are at a constant delta, but the gap between them differs from art 1
 	memcpy(img + 6000, a1 + 2000, 48);
 	memcpy(img + 6056, a1 + 2056, 48);
-	pv_blk b[5] = {{5000, 5048, K_NONE}, {5056, 5104, K_NONE}, {5128, 5176, K_NONE},
-		{6000, 6048, K_NONE}, {6056, 6104, K_NONE}};
+	pv_blk b[5] = {
+		{5000, 5048, K_NONE},
+		{5056, 5104, K_NONE},
+		{5128, 5176, K_NONE},
+		{6000, 6048, K_NONE},
+		{6056, 6104, K_NONE}
+	};
 	pv_hit h[5];
 	uint64_t cap = 0;
 	pv_g1(&c, img, b, 5, h, &cap);
@@ -91,8 +90,7 @@ static void test_g2(void)
 	free(s.s);
 }
 
-static void test_g3(void)
-{
+static void test_g3(void) {
 	dm_p4_corpus c = {0};
 	build(&c);
 	uint8_t img[12000];
@@ -108,8 +106,7 @@ static void test_g3(void)
 	free(s.s);
 }
 
-static void test_g4(void)
-{
+static void test_g4(void) {
 	// same class object, heap pointers shifted by the object's own delta
 	static uint8_t tr[20000], hd[20000];
 	fill(tr, sizeof tr, 128);
@@ -124,7 +121,7 @@ static void test_g4(void)
 	CHECK(!dm_p4_corpus_add(&c, "t0", tr, sizeof tr));
 	CHECK(!dm_p4_corpus_index(&c));
 	pv_blk tb[1] = {{8000, 8032, K_CLASS}};
-	pv_obj *to = NULL;
+	pv_obj* to = NULL;
 	size_t nto = 0, capto = 0;
 	CHECK(!pv_objs(0, tr, sizeof tr, tb, 1, lo, hi, &to, &nto, &capto));
 	pv_sort_objs(to, nto);
@@ -155,8 +152,7 @@ static void test_g4(void)
 	free(s.s);
 }
 
-static void test_cost(void)
-{
+static void test_cost(void) {
 	dm_p4_corpus c = {0};
 	build(&c);
 	uint8_t img[40000];
@@ -182,8 +178,7 @@ static void test_cost(void)
 	dm_p4_corpus_free(&c);
 }
 
-int main(void)
-{
+int main(void) {
 	test_g1();
 	test_g2();
 	test_g3();

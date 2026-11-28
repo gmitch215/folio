@@ -11,22 +11,27 @@
 #include <unistd.h>
 
 static int checks, fails, skipped;
-#define CHECK(c) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, \
-	__LINE__, #c); } } while (0)
+#define CHECK(c)                                                                                   \
+	do {                                                                                           \
+		checks++;                                                                                  \
+		if (!(c)) {                                                                                \
+			fails++;                                                                               \
+			fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c);                           \
+		}                                                                                          \
+	} while (0)
 
 static char base[256];
-static const char *fx = "tests/fixtures/io";
+static const char* fx = "tests/fixtures/io";
 
 typedef struct got {
-	uint8_t *p[8];
+	uint8_t* p[8];
 	size_t n[8];
 	char origin[8][1024];
 	int count;
 } got;
 
-static int on_wasm(void *u, const uint8_t *buf, size_t len, const char *origin)
-{
-	got *g = u;
+static int on_wasm(void* u, const uint8_t* buf, size_t len, const char* origin) {
+	got* g = u;
 	if (g->count < 8) {
 		g->p[g->count] = malloc(len);
 		memcpy(g->p[g->count], buf, len);
@@ -37,30 +42,26 @@ static int on_wasm(void *u, const uint8_t *buf, size_t len, const char *origin)
 	return 0;
 }
 
-static void free_got(got *g)
-{
+static void free_got(got* g) {
 	for (int i = 0; i < g->count && i < 8; i++) free(g->p[i]);
 }
 
 // magic, version 1, one custom section whose name is `name`
-static size_t mkwasm(char name, uint8_t *out)
-{
+static size_t mkwasm(char name, uint8_t* out) {
 	static const uint8_t head[8] = {0, 'a', 's', 'm', 1, 0, 0, 0};
 	memcpy(out, head, 8);
-	out[8] = 0, out[9] = 2, out[10] = 1, out[11] = (uint8_t)name;
+	out[8] = 0, out[9] = 2, out[10] = 1, out[11] = (uint8_t) name;
 	return 12;
 }
 
-static void write_plain(const char *path, const char *text)
-{
-	FILE *f = fopen(path, "wb");
+static void write_plain(const char* path, const char* text) {
+	FILE* f = fopen(path, "wb");
 	if (!f) abort();
 	fputs(text, f);
 	fclose(f);
 }
 
-static int same_wasm(const got *g, int i, char name)
-{
+static int same_wasm(const got* g, int i, char name) {
 	uint8_t want[12];
 	size_t n = mkwasm(name, want);
 	return i < g->count && i < 8 && g->n[i] == n && !memcmp(g->p[i], want, n);
@@ -68,11 +69,10 @@ static int same_wasm(const got *g, int i, char name)
 
 // one fixture: extract into a fresh directory and compare what was emitted
 // any symlink anywhere under dir
-static int find_link(const char *dir)
-{
-	DIR *d = opendir(dir);
+static int find_link(const char* dir) {
+	DIR* d = opendir(dir);
 	if (!d) return 0;
-	struct dirent *de;
+	struct dirent* de;
 	int found = 0;
 	while (!found && (de = readdir(d))) {
 		if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
@@ -80,16 +80,19 @@ static int find_link(const char *dir)
 		snprintf(p, sizeof p, "%s/%s", dir, de->d_name);
 		struct stat st;
 		if (lstat(p, &st)) continue;
-		if (S_ISLNK(st.st_mode)) found = 1;
-		else if (S_ISDIR(st.st_mode)) found = find_link(p);
+		if (S_ISLNK(st.st_mode))
+			found = 1;
+		else if (S_ISDIR(st.st_mode))
+			found = find_link(p);
 	}
 	closedir(d);
 	return found;
 }
 
-static int run_case(const char *file, const char *hint, int want_rc, int want_count, char name,
-	const char *origin_part, const char *label)
-{
+static int run_case(
+	const char* file, const char* hint, int want_rc, int want_count, char name,
+	const char* origin_part, const char* label
+) {
 	char art[400], tmp[400];
 	snprintf(art, sizeof art, "%s/%s", fx, file);
 	snprintf(tmp, sizeof tmp, "%s/%s.d", base, label);
@@ -100,8 +103,11 @@ static int run_case(const char *file, const char *hint, int want_rc, int want_co
 	int ok = rc == want_rc && g.count == want_count;
 	if (ok && want_count == 1) ok = same_wasm(&g, 0, name);
 	if (ok && origin_part) ok = strstr(g.origin[0], origin_part) != NULL;
-	if (!ok) fprintf(stderr, "  %s: rc %d (want %d), %d emitted (want %d), %s\n", label, rc,
-		want_rc, g.count, want_count, e.msg);
+	if (!ok)
+		fprintf(
+			stderr, "  %s: rc %d (want %d), %d emitted (want %d), %s\n", label, rc, want_rc,
+			g.count, want_count, e.msg
+		);
 	CHECK(ok);
 	free_got(&g);
 	return ok;
@@ -109,27 +115,25 @@ static int run_case(const char *file, const char *hint, int want_rc, int want_co
 
 // #region bombs, depth and offsets
 
-static uint64_t tree_size(const char *dir)
-{
-	DIR *d = opendir(dir);
+static uint64_t tree_size(const char* dir) {
+	DIR* d = opendir(dir);
 	if (!d) return 0;
 	uint64_t sum = 0;
-	struct dirent *de;
+	struct dirent* de;
 	while ((de = readdir(d))) {
 		if (de->d_name[0] == '.') continue;
 		char p[512];
 		snprintf(p, sizeof p, "%s/%s", dir, de->d_name);
 		struct stat st;
 		if (lstat(p, &st)) continue;
-		sum += S_ISDIR(st.st_mode) ? tree_size(p) : (uint64_t)st.st_size;
+		sum += S_ISDIR(st.st_mode) ? tree_size(p) : (uint64_t) st.st_size;
 	}
 	closedir(d);
 	return sum;
 }
 
 // max_bytes 1 MiB gives a 4 MiB output cap; a refused archive writes nothing (max_tree 0)
-static void run_bomb(const char *file, const char *label, int want_rc, uint64_t max_tree)
-{
+static void run_bomb(const char* file, const char* label, int want_rc, uint64_t max_tree) {
 	char art[400], tmp[400];
 	snprintf(art, sizeof art, "%s/%s", fx, file);
 	snprintf(tmp, sizeof tmp, "%s/%s.d", base, label);
@@ -139,18 +143,22 @@ static void run_bomb(const char *file, const char *label, int want_rc, uint64_t 
 	int rc = dm_extract(art, "archive", tmp, 1 << 20, on_wasm, &g, &e);
 	uint64_t used = tree_size(tmp);
 	int ok = rc == want_rc && g.count == 0 && used <= max_tree && strstr(e.msg, "bomb") != NULL;
-	if (!ok) fprintf(stderr, "  %s: rc %d (want %d), tree %llu bytes (max %llu), %s\n", label, rc,
-		want_rc, (unsigned long long)used, (unsigned long long)max_tree, e.msg);
+	if (!ok)
+		fprintf(
+			stderr, "  %s: rc %d (want %d), tree %llu bytes (max %llu), %s\n", label, rc, want_rc,
+			(unsigned long long) used, (unsigned long long) max_tree, e.msg
+		);
 	CHECK(ok);
 	free_got(&g);
 }
 
-static void test_bombs(void)
-{
+static void test_bombs(void) {
 	run_bomb("bomb.zip", "zipbomb", DM_ELIMIT, 0);
 	run_bomb("bomb.wasm.gz", "gzbomb", DM_ELIMIT, 4u << 20);
-	if (access("/usr/bin/7z", X_OK) == 0) run_bomb("bomb.7z", "7zbomb", DM_ELIMIT, 0);
-	else skipped++, fprintf(stderr, "  skip: /usr/bin/7z is not installed\n");
+	if (access("/usr/bin/7z", X_OK) == 0)
+		run_bomb("bomb.7z", "7zbomb", DM_ELIMIT, 0);
+	else
+		skipped++, fprintf(stderr, "  skip: /usr/bin/7z is not installed\n");
 
 	// the same 8 MiB zip is fine under a 16 MiB cap
 	char art[400], tmp[400];
@@ -159,13 +167,14 @@ static void test_bombs(void)
 	mkdir(tmp, 0700);
 	dm_error e = {0};
 	got g = {0};
-	CHECK(dm_extract(art, "archive", tmp, 16 << 20, on_wasm, &g, &e) == DM_OK &&
-		tree_size(tmp) == (8u << 20));
+	CHECK(
+		dm_extract(art, "archive", tmp, 16 << 20, on_wasm, &g, &e) == DM_OK &&
+		tree_size(tmp) == (8u << 20)
+	);
 	free_got(&g);
 }
 
-static void test_depth_and_offsets(void)
-{
+static void test_depth_and_offsets(void) {
 	char art[400], tmp[400];
 	snprintf(art, sizeof art, "%s/nest4.zip", fx);
 	snprintf(tmp, sizeof tmp, "%s/depth.d", base);
@@ -175,7 +184,7 @@ static void test_depth_and_offsets(void)
 	int rc = dm_extract(art, "archive", tmp, 64 << 20, on_wasm, &g, &e);
 	char sk[420], line[256] = "";
 	snprintf(sk, sizeof sk, "%s/extract.skips", tmp);
-	FILE *f = fopen(sk, "rb");
+	FILE* f = fopen(sk, "rb");
 	if (f) {
 		if (!fgets(line, sizeof line, f)) line[0] = 0;
 		fclose(f);
@@ -201,8 +210,7 @@ static void test_depth_and_offsets(void)
 // #region bounded extraction and webc
 
 // lie.zip claims 1 KiB for an 8 MiB member; the per-file cap (max_bytes x 4 = 1 MiB) stops unzip
-static void test_lie_zip(void)
-{
+static void test_lie_zip(void) {
 	char art[400], tmp[400];
 	snprintf(art, sizeof art, "%s/lie.zip", fx);
 	snprintf(tmp, sizeof tmp, "%s/lie.d", base);
@@ -212,26 +220,29 @@ static void test_lie_zip(void)
 	int rc = dm_extract(art, "archive", tmp, 256 << 10, on_wasm, &g, &e);
 	uint64_t used = tree_size(tmp);
 	int ok = rc == DM_ELIMIT && strstr(e.msg, "bomb") != NULL && used <= (1u << 20);
-	if (!ok) fprintf(stderr, "  lie: rc %d, tree %llu bytes, %s\n", rc,
-		(unsigned long long)used, e.msg);
+	if (!ok)
+		fprintf(
+			stderr, "  lie: rc %d, tree %llu bytes, %s\n", rc, (unsigned long long) used, e.msg
+		);
 	CHECK(ok);
 	free_got(&g);
 }
 
 // a stand-in unzip writes 1 MiB chunks every 0.3 s; the watchdog kills the group once tmp > 1 MiB
-static void test_watchdog(void)
-{
+static void test_watchdog(void) {
 	char wrap[400], script[1024], art[400], tmp[400], chunk[500];
 	snprintf(wrap, sizeof wrap, "%s/wrap", base);
 	mkdir(wrap, 0700);
 	snprintf(script, sizeof script, "%s/unzip", wrap);
-	write_plain(script, "#!/bin/sh\n"
-		"case \" $* \" in *\" -qq \"*) ;; *) exec /usr/bin/unzip \"$@\" ;; esac\n"
-		"d=\"\"; while [ $# -gt 0 ]; do [ \"$1\" = -d ] && d=$2; shift; done\n"
-		"i=0; while [ $i -lt 8 ]; do head -c 1048576 /dev/zero > \"$d/chunk$i\"; "
-		"i=$((i+1)); sleep 0.3; done\n");
+	write_plain(
+		script, "#!/bin/sh\n"
+				"case \" $* \" in *\" -qq \"*) ;; *) exec /usr/bin/unzip \"$@\" ;; esac\n"
+				"d=\"\"; while [ $# -gt 0 ]; do [ \"$1\" = -d ] && d=$2; shift; done\n"
+				"i=0; while [ $i -lt 8 ]; do head -c 1048576 /dev/zero > \"$d/chunk$i\"; "
+				"i=$((i+1)); sleep 0.3; done\n"
+	);
 	chmod(script, 0755);
-	const char *old = getenv("PATH");
+	const char* old = getenv("PATH");
 	char path[1024];
 	snprintf(path, sizeof path, "%s:%s", wrap, old ? old : "/usr/bin:/bin");
 	setenv("PATH", path, 1);
@@ -248,16 +259,19 @@ static void test_watchdog(void)
 	snprintf(chunk, sizeof chunk, "%s/x0/chunk7", tmp);
 	struct stat st;
 	int ok = rc == DM_ELIMIT && strstr(e.msg, "bomb") != NULL && used <= (3u << 20) &&
-		stat(chunk, &st) != 0;
-	if (!ok) fprintf(stderr, "  watchdog: rc %d, tree %llu bytes, %s\n", rc,
-		(unsigned long long)used, e.msg);
+			 stat(chunk, &st) != 0;
+	if (!ok)
+		fprintf(
+			stderr, "  watchdog: rc %d, tree %llu bytes, %s\n", rc, (unsigned long long) used, e.msg
+		);
 	CHECK(ok);
 	free_got(&g);
 }
 
-static void webc_case(const char *file, int want_rc, int want_count, size_t want_len,
-	const char *want_sha, const char *skip_what, const char *label)
-{
+static void webc_case(
+	const char* file, int want_rc, int want_count, size_t want_len, const char* want_sha,
+	const char* skip_what, const char* label
+) {
 	char art[400], tmp[400], sk[420];
 	snprintf(art, sizeof art, "%s/webc/%s", fx, file);
 	snprintf(tmp, sizeof tmp, "%s/%s.d", base, label);
@@ -273,7 +287,7 @@ static void webc_case(const char *file, int want_rc, int want_count, size_t want
 	}
 	if (ok && skip_what) {
 		snprintf(sk, sizeof sk, "%s/extract.skips", tmp);
-		FILE *f = fopen(sk, "rb");
+		FILE* f = fopen(sk, "rb");
 		char line[256] = "";
 		if (f) {
 			if (!fgets(line, sizeof line, f)) line[0] = 0;
@@ -281,19 +295,25 @@ static void webc_case(const char *file, int want_rc, int want_count, size_t want
 		}
 		ok = f != NULL && strstr(line, skip_what) != NULL;
 	}
-	if (!ok) fprintf(stderr, "  %s: rc %d (want %d), %d emitted (want %d), %s\n", label, rc,
-		want_rc, g.count, want_count, e.msg);
+	if (!ok)
+		fprintf(
+			stderr, "  %s: rc %d (want %d), %d emitted (want %d), %s\n", label, rc, want_rc,
+			g.count, want_count, e.msg
+		);
 	CHECK(ok);
 	free_got(&g);
 }
 
 // hashes and lengths come from the webc 6.0.0 crate (ground truth), not from this reader
-static void test_webc(void)
-{
-	webc_case("grep-3.12.0-v3.webc", DM_OK, 1, 363321,
-		"288bf423541bbe13e657f45c9101ce6df489a047b1dac2390ef8e4f454740260", NULL, "webc-v3");
-	webc_case("wasmer-pack-0.5.3-v2.webc", DM_OK, 1, 3683164,
-		"bca3e1da01abe8de62fd8ee0b7d019e4d7b2147543dfa9420a0deeedd43ddd3f", NULL, "webc-v2");
+static void test_webc(void) {
+	webc_case(
+		"grep-3.12.0-v3.webc", DM_OK, 1, 363321,
+		"288bf423541bbe13e657f45c9101ce6df489a047b1dac2390ef8e4f454740260", NULL, "webc-v3"
+	);
+	webc_case(
+		"wasmer-pack-0.5.3-v2.webc", DM_OK, 1, 3683164,
+		"bca3e1da01abe8de62fd8ee0b7d019e4d7b2147543dfa9420a0deeedd43ddd3f", NULL, "webc-v2"
+	);
 	webc_case("hello-0.1.3-v2.webc", DM_OK, 0, 0, NULL, NULL, "webc-empty");
 	webc_case("grep-truncated.webc", DM_EINVAL, 0, 0, NULL, NULL, "webc-trunc");
 	webc_case("grep-corrupt-index.webc", DM_EINVAL, 0, 0, NULL, NULL, "webc-index");
@@ -302,8 +322,7 @@ static void test_webc(void)
 
 // #endregion
 
-int main(void)
-{
+int main(void) {
 	snprintf(base, sizeof base, "/tmp/io-extract-XXXXXX");
 	if (!mkdtemp(base)) return 1;
 	run_case("raw.wasm", "wasm", DM_OK, 1, 'a', "raw.wasm", "raw");
@@ -333,8 +352,8 @@ int main(void)
 
 	char art[400];
 	snprintf(art, sizeof art, "%s/sevenz.7z", fx);
-	if (access("/usr/bin/7z", X_OK) == 0) run_case("sevenz.7z", "archive", DM_OK, 1, 'y', NULL,
-		"7z");
+	if (access("/usr/bin/7z", X_OK) == 0)
+		run_case("sevenz.7z", "archive", DM_OK, 1, 'y', NULL, "7z");
 	else {
 		skipped++;
 		fprintf(stderr, "  skip: /usr/bin/7z is not installed\n");
@@ -349,8 +368,9 @@ int main(void)
 	// refusals that need no fixture
 	dm_error e = {0};
 	got g = {0};
-	CHECK(dm_extract("/nonexistent/x.wasm.br", "archive", base, 1024, on_wasm, &g, &e) ==
-		DM_ENOTSUP);
+	CHECK(
+		dm_extract("/nonexistent/x.wasm.br", "archive", base, 1024, on_wasm, &g, &e) == DM_ENOTSUP
+	);
 	CHECK(g.count == 0);
 	char plain[400];
 	snprintf(plain, sizeof plain, "%s/plain.txt", base);

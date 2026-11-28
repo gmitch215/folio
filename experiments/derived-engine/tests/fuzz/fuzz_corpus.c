@@ -12,22 +12,20 @@
 // dm_corpus_parse takes a path, so each input is written to a memfd and opened through /proc
 static int mfd = -1;
 
-int LLVMFuzzerInitialize(int *argc, char ***argv)
-{
-	(void)argc;
-	(void)argv;
+int LLVMFuzzerInitialize(int* argc, char*** argv) {
+	(void) argc;
+	(void) argv;
 	mfd = memfd_create("dm-fuzz-corpus", 0);
 	return mfd < 0 ? 1 : 0;
 }
 
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
-{
+int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 	if (ftruncate(mfd, 0) != 0 || lseek(mfd, 0, SEEK_SET) < 0) abort();
-	if (size && write(mfd, data, size) != (ssize_t)size) abort();
+	if (size && write(mfd, data, size) != (ssize_t) size) abort();
 	char path[64];
 	snprintf(path, sizeof path, "/proc/self/fd/%d", mfd);
 
-	dm_corpus *c = NULL;
+	dm_corpus* c = NULL;
 	dm_error err;
 	memset(&err, 0, sizeof err);
 	if (dm_corpus_parse(path, &c, &err) == DM_OK && c) {

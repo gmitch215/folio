@@ -7,104 +7,102 @@
 
 static int t_n, t_f;
 
-#define CHECK(c) \
-	do { \
-		t_n++; \
-		if (!(c)) { \
-			t_f++; \
-			fprintf(stderr, "FAIL %s:%d %s\n", __FILE__, __LINE__, #c); \
-		} \
+#define CHECK(c)                                                                                   \
+	do {                                                                                           \
+		t_n++;                                                                                     \
+		if (!(c)) {                                                                                \
+			t_f++;                                                                                 \
+			fprintf(stderr, "FAIL %s:%d %s\n", __FILE__, __LINE__, #c);                            \
+		}                                                                                          \
 	} while (0)
 
 static dm_rng rg;
 
-static uint32_t rnd(void)
-{
-	return (uint32_t)(dm_rng_next(&rg) >> 32);
+static uint32_t rnd(void) {
+	return (uint32_t) (dm_rng_next(&rg) >> 32);
 }
 
 // structured pages: ramps, image rows, struct arrays, pointers, counters, text, noise
-static void gen_page(uint8_t *p, int kind, int stride, int chan)
-{
+static void gen_page(uint8_t* p, int kind, int stride, int chan) {
 	switch (kind % 8) {
-	case 0:
-		for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t)(i * 3 + (i >> 8));
-		break;
-	case 1:
-		for (int i = 0; i < DM_PAGE; i++) {
-			int row = i / stride, col = i % stride;
-			p[i] = (uint8_t)(row * 7 + col / chan + (int)(rnd() & 1));
-		}
-		break;
-	case 2:
-		for (int i = 0; i < DM_PAGE; i++) {
-			int f = i % 24;
-			p[i] = f < 4 ? (uint8_t)((i / 24) >> (8 * f)) : f < 8 ? (uint8_t)(rnd() & 3) : 0x41;
-		}
-		break;
-	case 3:
-		for (int i = 0; i + 4 <= DM_PAGE; i += 4) {
-			uint32_t v = 0x10000000u + (uint32_t)(i / 4) * 40u;
-			memcpy(p + i, &v, 4);
-		}
-		break;
-	case 4:
-		for (int i = 0; i + 4 <= DM_PAGE; i += 4) {
-			uint32_t v = (uint32_t)(i / 4) * (uint32_t)(i / 4) * 3u + (uint32_t)(rnd() & 7);
-			memcpy(p + i, &v, 4);
-		}
-		break;
-	case 5:
-		for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t)"the quick brown fox "[i % 20];
-		break;
-	case 6:
-		for (int i = 0; i + 8 <= DM_PAGE; i += 8) {
-			uint64_t v = 0x7fff00000000ull + (uint64_t)(i / 8) * 24u;
-			memcpy(p + i, &v, 8);
-		}
-		break;
-	default:
-		for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t)rnd();
+		case 0:
+			for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t) (i * 3 + (i >> 8));
+			break;
+		case 1:
+			for (int i = 0; i < DM_PAGE; i++) {
+				int row = i / stride, col = i % stride;
+				p[i] = (uint8_t) (row * 7 + col / chan + (int) (rnd() & 1));
+			}
+			break;
+		case 2:
+			for (int i = 0; i < DM_PAGE; i++) {
+				int f = i % 24;
+				p[i] = f < 4   ? (uint8_t) ((i / 24) >> (8 * f))
+					   : f < 8 ? (uint8_t) (rnd() & 3)
+							   : 0x41;
+			}
+			break;
+		case 3:
+			for (int i = 0; i + 4 <= DM_PAGE; i += 4) {
+				uint32_t v = 0x10000000u + (uint32_t) (i / 4) * 40u;
+				memcpy(p + i, &v, 4);
+			}
+			break;
+		case 4:
+			for (int i = 0; i + 4 <= DM_PAGE; i += 4) {
+				uint32_t v = (uint32_t) (i / 4) * (uint32_t) (i / 4) * 3u + (uint32_t) (rnd() & 7);
+				memcpy(p + i, &v, 4);
+			}
+			break;
+		case 5:
+			for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t) "the quick brown fox "[i % 20];
+			break;
+		case 6:
+			for (int i = 0; i + 8 <= DM_PAGE; i += 8) {
+				uint64_t v = 0x7fff00000000ull + (uint64_t) (i / 8) * 24u;
+				memcpy(p + i, &v, 8);
+			}
+			break;
+		default:
+			for (int i = 0; i < DM_PAGE; i++) p[i] = (uint8_t) rnd();
 	}
 }
 
-static void mk_sample(dm_sample *s)
-{
+static void mk_sample(dm_sample* s) {
 	memset(s, 0, sizeof *s);
-	int stride = 100 + (int)(rnd() % 1200), chan = 1 + (int)(rnd() % 4);
-	gen_page(s->cur, (int)rnd(), stride, chan);
-	gen_page(s->left, (int)rnd(), stride, chan);
+	int stride = 100 + (int) (rnd() % 1200), chan = 1 + (int) (rnd() % 4);
+	gen_page(s->cur, (int) rnd(), stride, chan);
+	gen_page(s->left, (int) rnd(), stride, chan);
 	s->has_parent = (rnd() & 1) != 0;
 	if (s->has_parent) {
 		if (rnd() & 1) {
 			memcpy(s->parent, s->cur, DM_PAGE);
-			for (int i = 0; i < 40; i++) s->parent[rnd() % DM_PAGE] ^= (uint8_t)rnd();
-		} else {
-			gen_page(s->parent, (int)rnd(), stride, chan);
+			for (int i = 0; i < 40; i++) s->parent[rnd() % DM_PAGE] ^= (uint8_t) rnd();
+		}
+		else {
+			gen_page(s->parent, (int) rnd(), stride, chan);
 		}
 	}
 	s->has_module = (rnd() & 1) != 0;
 	if (s->has_module) {
 		memcpy(s->module, s->cur, DM_PAGE);
-		for (int i = 0; i < 60; i++) s->module[rnd() % DM_PAGE] ^= (uint8_t)rnd();
+		for (int i = 0; i < 60; i++) s->module[rnd() % DM_PAGE] ^= (uint8_t) rnd();
 	}
 	s->page = rnd() % 64;
-	s->lag_c = (uint16_t)(1 + rnd() % 8);
-	s->lag_s = (uint16_t)(1 + rnd() % (rnd() % 8 ? 2500 : 5000));
+	s->lag_c = (uint16_t) (1 + rnd() % 8);
+	s->lag_s = (uint16_t) (1 + rnd() % (rnd() % 8 ? 2500 : 5000));
 	s->family = rnd() % 50;
 }
 
-static dm_sample *alloc_samples(size_t n)
-{
-	dm_sample *a = calloc(n, sizeof *a);
+static dm_sample* alloc_samples(size_t n) {
+	dm_sample* a = calloc(n, sizeof *a);
 	if (!a) exit(2);
 	return a;
 }
 
 // #region text form, canonical form, encoding
 
-static void test_forms(void)
-{
+static void test_forms(void) {
 	dm_dsl p;
 	dm_error e;
 	char buf[256];
@@ -124,7 +122,10 @@ static void test_forms(void)
 	CHECK(dm_dsl_parse("w1 x9999", &p, &e) != DM_OK);
 	CHECK(dm_dsl_parse("w1 foo", &p, &e) != DM_OK);
 	CHECK(dm_dsl_parse("", &p, &e) != DM_OK);
-	CHECK(dm_dsl_parse("w1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 + + + + + + + + + + + +", &p, &e) != DM_OK);
+	CHECK(
+		dm_dsl_parse("w1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 x1 + + + + + + + + + + + +", &p, &e) !=
+		DM_OK
+	);
 	CHECK(dm_dsl_parse("w1 k99999999999999999999999", &p, &e) != DM_OK);
 
 	dm_dsl a, b;
@@ -167,23 +168,25 @@ static void test_forms(void)
 		uint8_t enc[256];
 		size_t st, th;
 		int n = dm_dsl_encode(&q, enc, sizeof enc, &st, &th);
-		CHECK(n > 0 && (size_t)n == st + th);
+		CHECK(n > 0 && (size_t) n == st + th);
 		dm_dsl dd;
-		CHECK(dm_dsl_decode(enc, (size_t)n, &dd) == DM_OK && dd.n == q.n && dd.w == q.w);
+		CHECK(dm_dsl_decode(enc, (size_t) n, &dd) == DM_OK && dd.n == q.n && dd.w == q.w);
 		CHECK(dm_dsl_hash(&dd) == dm_dsl_hash(&q));
 	}
 	// canonical form keeps the prediction
 	for (int i = 0; i < 300; i++) {
 		dm_dsl q, r;
-		dm_sample *s = alloc_samples(1);
+		dm_sample* s = alloc_samples(1);
 		mk_sample(s);
 		dm_dsl_random(&rg, 1 << (rnd() % 4), DM_DSL_MAXTOK, 64, &q);
 		r = q;
 		dm_dsl_canon(&r);
 		dm_dsl_ctx c;
 		dm_dsl_ctx_of(s, &c);
-		for (int el = 0; el < (int)DM_PAGE / q.w; el += 37) {
-			CHECK(dm_dsl_predict_elem(&q, &c, s->cur, el) == dm_dsl_predict_elem(&r, &c, s->cur, el));
+		for (int el = 0; el < (int) DM_PAGE / q.w; el += 37) {
+			CHECK(
+				dm_dsl_predict_elem(&q, &c, s->cur, el) == dm_dsl_predict_elem(&r, &c, s->cur, el)
+			);
 		}
 		free(s);
 	}
@@ -191,12 +194,13 @@ static void test_forms(void)
 	for (int i = 0; i < 20000; i++) {
 		uint8_t junk[40];
 		size_t n = rnd() % sizeof junk;
-		for (size_t j = 0; j < n; j++) junk[j] = (uint8_t)rnd();
+		for (size_t j = 0; j < n; j++) junk[j] = (uint8_t) rnd();
 		dm_dsl dd;
 		int r = dm_dsl_decode(junk, n, &dd);
 		CHECK(r == DM_OK ? dm_dsl_valid(&dd) : 1);
 	}
-	uint8_t big[16] = {0x02, DSL_CONST, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+	uint8_t big[16] = {0x02, DSL_CONST, 0xff, 0xff, 0xff, 0xff, 0xff,
+					   0xff, 0xff,      0xff, 0xff, 0xff, 0xff};
 	dm_dsl dd;
 	CHECK(dm_dsl_decode(big, sizeof big, &dd) != DM_OK);
 }
@@ -205,8 +209,7 @@ static void test_forms(void)
 
 // #region semantics
 
-static void test_semantics(void)
-{
+static void test_semantics(void) {
 	CHECK(dm_dsl_apply(DSL_ADD, 200, 100, 0, 1) == 44);
 	CHECK(dm_dsl_apply(DSL_SUB, 1, 2, 0, 2) == 0xffff);
 	CHECK(dm_dsl_apply(DSL_SHL, 1, 9, 0, 1) == 2);
@@ -220,10 +223,10 @@ static void test_semantics(void)
 	CHECK(dm_dsl_apply(DSL_SEL, 3, 7, 9, 1) == 7);
 
 	// causal reads: a lag shorter than the element reads only the earlier bytes
-	dm_sample *s = alloc_samples(1);
+	dm_sample* s = alloc_samples(1);
 	for (int i = 0; i < DM_PAGE; i++) {
-		s->cur[i] = (uint8_t)(i + 1);
-		s->left[i] = (uint8_t)(200 + i);
+		s->cur[i] = (uint8_t) (i + 1);
+		s->left[i] = (uint8_t) (200 + i);
 	}
 	s->page = 1;
 	s->lag_c = 2;
@@ -284,17 +287,18 @@ static void test_semantics(void)
 	CHECK(dm_dsl_rice_bits(zz, 1024, 4, &k) == 1024);
 	for (int i = 0; i < 1024; i++) zz[i] = 0xfffffff0u;
 	CHECK(dm_dsl_rice_bits(zz, 1024, 4, &k) == 1024u * 33);
-	CHECK(dm_dsl_bytes(0) == 2 && dm_dsl_bytes(1) == 3 && dm_dsl_bytes(8) == 3 && dm_dsl_bytes(9) == 4);
+	CHECK(
+		dm_dsl_bytes(0) == 2 && dm_dsl_bytes(1) == 3 && dm_dsl_bytes(8) == 3 && dm_dsl_bytes(9) == 4
+	);
 }
 
 // #endregion
 
 // #region encode and decode of pages
 
-static void test_pages(void)
-{
+static void test_pages(void) {
 	dm_rng_seed(&rg, 21);
-	dm_sample *s = alloc_samples(1);
+	dm_sample* s = alloc_samples(1);
 	int ok = 0, total = 0, nmod = 0;
 	for (int i = 0; i < 400; i++) {
 		mk_sample(s);
@@ -307,7 +311,7 @@ static void test_pages(void)
 		dm_buf out = {0};
 		CHECK(dm_dsl_encode_page(&p, &c, s->cur, 7, &out) == DM_OK);
 		uint32_t bits = dm_dsl_ref_bits(&p, s);
-		CHECK(out.n == (size_t)dm_dsl_bytes(bits));
+		CHECK(out.n == (size_t) dm_dsl_bytes(bits));
 		uint8_t page[DM_PAGE];
 		int r = dm_dsl_decode_page(&p, &c, out.p, out.n, page);
 		CHECK(r == DM_OK && memcmp(page, s->cur, DM_PAGE) == 0);
@@ -329,8 +333,8 @@ static void test_pages(void)
 	for (int i = 0; i < 2000; i++) {
 		uint8_t junk[600], page[DM_PAGE];
 		size_t n = rnd() % sizeof junk;
-		for (size_t j = 0; j < n; j++) junk[j] = (uint8_t)rnd();
-		if (n > 1) junk[1] = (uint8_t)(rnd() % 40);
+		for (size_t j = 0; j < n; j++) junk[j] = (uint8_t) rnd();
+		if (n > 1) junk[1] = (uint8_t) (rnd() % 40);
 		dm_dsl_decode_page(&p, &c, junk, n, page);
 	}
 	free(s);
@@ -341,22 +345,18 @@ static void test_pages(void)
 // #region parity with the price stage
 
 typedef struct {
-	const char *text;
+	const char* text;
 	int pred;
 } base_t;
 
-static void test_codec_parity(void)
-{
+static void test_codec_parity(void) {
 	static const base_t B[] = {
-		{"w1 x1", DM_P_STRIDE1},
-		{"w1 C", DM_P_STRIDEC},
-		{"w1 S", DM_P_UP},
-		{"w1 C S + C S S+C med3 -", DM_P_MED},
-		{"w1 p", DM_P_TDELTA},
-		{"w4 x1", DM_P_W32},
+		{"w1 x1", DM_P_STRIDE1}, {"w1 C", DM_P_STRIDEC},
+		{"w1 S", DM_P_UP},       {"w1 C S + C S S+C med3 -", DM_P_MED},
+		{"w1 p", DM_P_TDELTA},   {"w4 x1", DM_P_W32},
 	};
 	dm_rng_seed(&rg, 31);
-	dm_sample *s = alloc_samples(1);
+	dm_sample* s = alloc_samples(1);
 	dm_dsl prog[6];
 	dm_error e;
 	for (int b = 0; b < 6; b++) CHECK(dm_dsl_parse(B[b].text, &prog[b], &e) == DM_OK);
@@ -376,8 +376,10 @@ static void test_codec_parity(void)
 			int got = dm_dsl_bytes(dm_dsl_ref_bits(&prog[b], s));
 			CHECK(want == got);
 			if (want != got) {
-				fprintf(stderr, "  pred %d page %u C %u S %u: codec %d dsl %d\n", B[b].pred, s->page,
-					s->lag_c, s->lag_s, want, got);
+				fprintf(
+					stderr, "  pred %d page %u C %u S %u: codec %d dsl %d\n", B[b].pred, s->page,
+					s->lag_c, s->lag_s, want, got
+				);
 			}
 			compared[b]++;
 		}
@@ -390,19 +392,18 @@ static void test_codec_parity(void)
 
 // #region paths agree
 
-static int run_paths(int nprog, int nsamp, int nthreads)
-{
+static int run_paths(int nprog, int nsamp, int nthreads) {
 	dm_rng_seed(&rg, 41);
-	dm_sample *s = alloc_samples((size_t)nsamp);
+	dm_sample* s = alloc_samples((size_t) nsamp);
 	for (int i = 0; i < nsamp; i++) mk_sample(&s[i]);
-	dm_dsl *progs = calloc((size_t)nprog, sizeof *progs);
+	dm_dsl* progs = calloc((size_t) nprog, sizeof *progs);
 	for (int i = 0; i < nprog; i++) {
 		int w = 1 << (rnd() % 4);
 		dm_dsl_random(&rg, w, DM_DSL_MAXTOK, i % 3 ? 64 : 8, &progs[i]);
 	}
-	size_t cells = (size_t)nprog * (size_t)nsamp;
+	size_t cells = (size_t) nprog * (size_t) nsamp;
 	uint32_t *ref = malloc(cells * 4), *got = malloc(cells * 4);
-	int rc = dm_screen_cpu(DM_PATH_SCALAR, nthreads, progs, (size_t)nprog, s, (size_t)nsamp, ref);
+	int rc = dm_screen_cpu(DM_PATH_SCALAR, nthreads, progs, (size_t) nprog, s, (size_t) nsamp, ref);
 	CHECK(rc == DM_OK);
 	int paths[2] = {DM_PATH_AVX2, DM_PATH_AVX512};
 	int bad_paths = 0;
@@ -412,21 +413,24 @@ static int run_paths(int nprog, int nsamp, int nthreads)
 			continue;
 		}
 		clock_t t0 = clock();
-		rc = dm_screen_cpu(paths[k], nthreads, progs, (size_t)nprog, s, (size_t)nsamp, got);
+		rc = dm_screen_cpu(paths[k], nthreads, progs, (size_t) nprog, s, (size_t) nsamp, got);
 		CHECK(rc == DM_OK);
 		size_t diff = 0;
 		for (size_t i = 0; i < cells; i++) diff += ref[i] != got[i];
 		CHECK(diff == 0);
 		if (diff) bad_paths++;
-		printf("  path %s: %zu cells, %zu differ (%.2f cpu s)\n", k ? "avx512" : "avx2", cells, diff,
-			(double)(clock() - t0) / CLOCKS_PER_SEC);
+		printf(
+			"  path %s: %zu cells, %zu differ (%.2f cpu s)\n", k ? "avx512" : "avx2", cells, diff,
+			(double) (clock() - t0) / CLOCKS_PER_SEC
+		);
 	}
 	// the slow definition agrees with the staged scalar path on a subset
 	size_t nref = 0, dref = 0;
 	for (int i = 0; i < nprog; i += nprog > 500 ? nprog / 250 : 1) {
 		for (int j = 0; j < nsamp; j += nsamp > 8 ? nsamp / 4 : 1) {
 			nref++;
-			dref += dm_dsl_ref_bits(&progs[i], &s[j]) != ref[(size_t)i * (size_t)nsamp + (size_t)j];
+			dref +=
+				dm_dsl_ref_bits(&progs[i], &s[j]) != ref[(size_t) i * (size_t) nsamp + (size_t) j];
 		}
 	}
 	CHECK(nref > 0 && dref == 0);
@@ -439,15 +443,16 @@ static int run_paths(int nprog, int nsamp, int nthreads)
 
 // #endregion
 
-int main(int argc, char **argv)
-{
+int main(int argc, char** argv) {
 	int slow = argc > 1 && strcmp(argv[1], "slow") == 0;
 	test_forms();
 	test_semantics();
 	test_pages();
 	test_codec_parity();
-	if (slow) run_paths(10000, 64, 4);
-	else run_paths(300, 12, 2);
+	if (slow)
+		run_paths(10000, 64, 4);
+	else
+		run_paths(300, 12, 2);
 	printf("test_dsl%s: %d checks, %d failed\n", slow ? " (slow)" : "", t_n, t_f);
 	return t_f ? 1 : 0;
 }

@@ -10,23 +10,23 @@
 
 #include "../../src/core/engine.h"
 
-static const char *fixture = "tests/fixtures/wat-dyn/pattern.coredump";
+static const char* fixture = "tests/fixtures/wat-dyn/pattern.coredump";
 static int checks;
 
-static uint8_t at(const dm_mem *m, uint64_t a) {
-	const uint8_t *p = dm_mem_page(m, (uint32_t)(a / DM_PAGE));
+static uint8_t at(const dm_mem* m, uint64_t a) {
+	const uint8_t* p = dm_mem_page(m, (uint32_t) (a / DM_PAGE));
 	return p ? p[a % DM_PAGE] : 0;
 }
 
-static int write_bytes(const char *path, const uint8_t *b, size_t n) {
-	FILE *f = fopen(path, "wb");
+static int write_bytes(const char* path, const uint8_t* b, size_t n) {
+	FILE* f = fopen(path, "wb");
 	if (!f) return -1;
 	size_t k = n ? fwrite(b, 1, n, f) : 0;
 	fclose(f);
 	return k == n ? 0 : -1;
 }
 
-static size_t put_uleb(uint8_t *p, uint64_t v) {
+static size_t put_uleb(uint8_t* p, uint64_t v) {
 	size_t k = 0;
 	do {
 		uint8_t b = v & 0x7f;
@@ -36,7 +36,7 @@ static size_t put_uleb(uint8_t *p, uint64_t v) {
 	return k;
 }
 
-static size_t put_sleb_nonneg(uint8_t *p, uint64_t v) {
+static size_t put_sleb_nonneg(uint8_t* p, uint64_t v) {
 	size_t k = 0;
 	for (;;) {
 		uint8_t b = v & 0x7f;
@@ -50,9 +50,10 @@ static size_t put_sleb_nonneg(uint8_t *p, uint64_t v) {
 }
 
 // builds a module with an optional "core" custom section, one memory and one active data segment
-static size_t build(uint8_t *out, uint64_t min_pages, int with_core, uint64_t off, const uint8_t *d,
-	size_t dn) {
-	uint8_t *p = out;
+static size_t build(
+	uint8_t* out, uint64_t min_pages, int with_core, uint64_t off, const uint8_t* d, size_t dn
+) {
+	uint8_t* p = out;
 	static const uint8_t magic[8] = {0x00, 'a', 's', 'm', 0x01, 0x00, 0x00, 0x00};
 	memcpy(p, magic, 8);
 	p += 8;
@@ -69,7 +70,7 @@ static size_t build(uint8_t *out, uint64_t min_pages, int with_core, uint64_t of
 	mem[mk++] = 0;
 	mk += put_uleb(mem + mk, min_pages);
 	*p++ = 5;
-	*p++ = (uint8_t)mk;
+	*p++ = (uint8_t) mk;
 	memcpy(p, mem, mk);
 	p += mk;
 	size_t dk = 0;
@@ -80,15 +81,15 @@ static size_t build(uint8_t *out, uint64_t min_pages, int with_core, uint64_t of
 	dat[dk++] = 0x0b;
 	dk += put_uleb(dat + dk, dn);
 	*p++ = 11;
-	*p++ = (uint8_t)(dk + dn);
+	*p++ = (uint8_t) (dk + dn);
 	memcpy(p, dat, dk);
 	p += dk;
 	memcpy(p, d, dn);
 	p += dn;
-	return (size_t)(p - out);
+	return (size_t) (p - out);
 }
 
-static void check(int ok, const char *what) {
+static void check(int ok, const char* what) {
 	checks++;
 	if (!ok) {
 		fprintf(stderr, "FAIL: %s\n", what);
@@ -96,7 +97,7 @@ static void check(int ok, const char *what) {
 	}
 }
 
-static int load_bytes(const uint8_t *b, size_t n, dm_mem *m, dm_error *err) {
+static int load_bytes(const uint8_t* b, size_t n, dm_mem* m, dm_error* err) {
 	char path[] = "/tmp/dm-coredump-test-XXXXXX";
 	int fd = mkstemp(path);
 	check(fd >= 0, "mkstemp");
@@ -112,22 +113,20 @@ static void test_pattern(void) {
 	dm_error err = {0};
 	check(dm_coredump_load(fixture, &m, &err) == DM_OK, "load pattern fixture");
 	check(m.size == 65536, "pattern memory is one page");
-	for (uint64_t i = 0; i < 10000; i++)
-		check(at(&m, i) == (uint8_t)(i * 7 + 3), "pattern byte");
+	for (uint64_t i = 0; i < 10000; i++) check(at(&m, i) == (uint8_t) (i * 7 + 3), "pattern byte");
 	check(at(&m, 65535) == 170, "marker byte");
-	for (uint64_t i = 10000; i < 65535; i++)
-		check(at(&m, i) == 0, "zero tail");
+	for (uint64_t i = 10000; i < 65535; i++) check(at(&m, i) == 0, "zero tail");
 	dm_mem_free(&m);
 }
 
 static void test_truncated_and_corrupt(void) {
-	FILE *f = fopen(fixture, "rb");
+	FILE* f = fopen(fixture, "rb");
 	check(f != NULL, "open fixture");
 	fseek(f, 0, SEEK_END);
 	long n = ftell(f);
 	fseek(f, 0, SEEK_SET);
-	uint8_t *b = malloc((size_t)n);
-	check(fread(b, 1, (size_t)n, f) == (size_t)n, "read fixture");
+	uint8_t* b = malloc((size_t) n);
+	check(fread(b, 1, (size_t) n, f) == (size_t) n, "read fixture");
 	fclose(f);
 	char path[] = "/tmp/dm-coredump-test-XXXXXX";
 	int fd = mkstemp(path);
@@ -136,16 +135,16 @@ static void test_truncated_and_corrupt(void) {
 	dm_mem m;
 	dm_error err = {0};
 	// one byte short always cuts the last section
-	check(write_bytes(path, b, (size_t)n - 1) == 0, "write truncated");
+	check(write_bytes(path, b, (size_t) n - 1) == 0, "write truncated");
 	check(dm_coredump_load(path, &m, &err) == DM_EINVAL, "one byte short is refused");
 	for (long k = 0; k < n; k += (k < 64 || k > n - 64) ? 1 : 29) { // prefixes: error or clean load
-		check(write_bytes(path, b, (size_t)k) == 0, "write prefix");
+		check(write_bytes(path, b, (size_t) k) == 0, "write prefix");
 		if (dm_coredump_load(path, &m, &err) == DM_OK) dm_mem_free(&m);
 	}
 	for (long k = 0; k < n; k += 3) { // every third byte flipped
 		uint8_t saved = b[k];
 		b[k] ^= 0xff;
-		check(write_bytes(path, b, (size_t)n) == 0, "write corrupt");
+		check(write_bytes(path, b, (size_t) n) == 0, "write corrupt");
 		if (dm_coredump_load(path, &m, &err) == DM_OK) dm_mem_free(&m);
 		b[k] = saved;
 	}
@@ -174,7 +173,7 @@ static void test_refusals(void) {
 
 // a wasmtime 51 coredump of a module with two memories (two-memories.wat)
 static void test_two_memories(void) {
-	const char *f = "tests/fixtures/wat-dyn/two-memories.coredump";
+	const char* f = "tests/fixtures/wat-dyn/two-memories.coredump";
 	dm_mem m;
 	dm_error e;
 	assert(dm_coredump_load(f, &m, &e) == DM_ENOTSUP);
