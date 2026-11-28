@@ -62,6 +62,7 @@
 		"experiments/corpus-lanes/coordinator.ts",
 		"experiments/ranges/lane.ts",
 		"experiments/ranges/coordinator.ts",
+		"experiments/derived-engine",
 		"experiments/**/runs",
 		"experiments/**/worker.ts",
 		"experiments/**/artifact.ts",
