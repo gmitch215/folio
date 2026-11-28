@@ -29,6 +29,7 @@ raw deployment logs and resource snapshots stay in ignored `runs/` for cleanup a
 | [Growth Governor](growth-governor/README.md)   | Does capping `memory.grow` make an oversized guest request fail cleanly instead of overgrowing?           | Node and the shipped php-wasm module              |
 | [Continuation](continuation/README.md)         | Do alarm events, JSPI chains, SQLite checkpoints and boundary commits keep a Wasm guest exact?            | Durable Objects, Node 26                          |
 | [Continuation PHP](continuation-php/README.md) | Does an interrupt park in a PHP build keep the stack, memory and output exact across stops and restores?  | Node 26 and a local Durable Object                |
+| [Derived Engine](derived-engine/README.md)     | How much of a Wasm program's linear memory can be derived instead of stored, and at what read cost?       | C and CUDA on one Linux host                      |
 | [Shared Tools](lib/README.md)                  | Account access, metering, bundling and lifecycle helpers                                                  | Node 26                                           |
 
 ## Local Runs
