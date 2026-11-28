@@ -4,6 +4,15 @@
 *.wasm binary
 *.tar binary
 *.gz binary
+*.tgz binary
+*.bz2 binary
+*.xz binary
+*.zip binary
+*.7z binary
+*.crx binary
+*.conda binary
+*.webc binary
+*.coredump binary
 scripts/research/final-cases/upstream/** -text
 results/** linguist-generated
 experiments/**/results-*.json linguist-generated
