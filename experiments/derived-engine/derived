@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# derived: runs the engine's control CLI on the measurement host (directly there, over ssh from
+# anywhere else; set DERIVED_HOST for that). `sync` copies the engine source to ROOT/engine/ and
+# `build` makes it there; everything else is passed through to ROOT/engine/build/derived.
+set -euo pipefail
+
+ROOT=${DERIVED_ROOT:?set DERIVED_ROOT to the engine root on the measurement host}
+HOST=${DERIVED_HOST:-}
+SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+BIN=$ROOT/engine/build/derived
+
+local_host() { [ "$(uname -s)" = Linux ] && [ -d "$ROOT" ]; }
+
+need_host() {
+	[ -n "$HOST" ] || {
+		echo "derived: set DERIVED_HOST for a remote run" >&2
+		exit 1
+	}
+}
+
+# one remote command line with every argument quoted for the remote shell
+run_remote() {
+	need_host
+	local line
+	line=$(printf '%q ' "$@")
+	ssh "$HOST" "source ~/.bashrc >/dev/null 2>&1; export DERIVED_ROOT=$(printf '%q' "$ROOT"); $line"
+}
+
+run() {
+	if local_host; then
+		(
+			export DERIVED_ROOT="$ROOT"
+			"$@"
+		)
+	else
+		run_remote "$@"
+	fi
+}
+
+cmd=${1:-help}
+case "$cmd" in
+	sync)
+		if local_host && [ "$SRC" = "$ROOT/engine" ]; then
+			echo "the source already lives in $ROOT/engine"
+		elif local_host; then
+			mkdir -p "$ROOT/engine"
+			rsync -a --exclude build/ --exclude vendor/dl/ --exclude corpus/validation/ "$SRC/" "$ROOT/engine/"
+		else
+			need_host
+			run_remote mkdir -p "$ROOT/engine"
+			rsync -a --exclude build/ --exclude vendor/dl/ --exclude corpus/validation/ "$SRC/" "$HOST:$ROOT/engine/"
+		fi
+		echo "synced $SRC to $ROOT/engine"
+		;;
+	build)
+		# without CUDA=1 stubs.c supplies the GPU entry points and discovery runs without the GPU
+		run bash -c "cd $(printf '%q' "$ROOT/engine") && C=; [ -x /usr/bin/nvcc ] && C=CUDA=1; echo \"make -j4 \$C\"; nice -n 19 make -j4 \$C"
+		;;
+	top)
+		# a tty on the far side, so ctrl-c reaches top and the screen is restored
+		if local_host; then
+			run "$BIN" "$@"
+		else
+			need_host
+			ssh -t "$HOST" "source ~/.bashrc >/dev/null 2>&1; export DERIVED_ROOT=$(printf '%q' "$ROOT"); $(printf '%q ' "$BIN" "$@")"
+		fi
+		;;
+	help | -h | --help)
+		sed -n '2,4p' "$0"
+		run "$BIN" help || true
+		;;
+	*)
+		run "$BIN" "$@"
+		;;
+esac
