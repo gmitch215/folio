@@ -19,3 +19,12 @@ experiments/continuation/*/runs/
 experiments/continuation/*/build/
 experiments/managed/artifact.ts
 experiments/*/results-*.json
+experiments/derived-engine/vendor/dl/
+experiments/derived-engine/tests/fixtures/
+experiments/derived-engine/tests/fuzz/seeds-src/
+experiments/derived-engine/vendor/sqlite/
+experiments/derived-engine/vendor/cjson/
+experiments/derived-engine/vendor/yaml/
+experiments/derived-engine/vendor/zstd/
+experiments/derived-engine/adapters/**/golden/
+experiments/derived-engine/adapters/quickjs-eval/scripts/

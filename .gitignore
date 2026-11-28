@@ -16,3 +16,8 @@ experiments/*/runs/
 experiments/managed/artifact.ts
 experiments/ranges/artifact.ts
 experiments/corpus-lanes/artifact.ts
+experiments/derived-engine/vendor/dl/
+experiments/derived-engine/vendor/sqlite/
+experiments/derived-engine/vendor/cjson/
+experiments/derived-engine/vendor/yaml/
+experiments/derived-engine/vendor/zstd/
