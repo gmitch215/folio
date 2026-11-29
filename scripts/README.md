@@ -86,8 +86,12 @@ against page-hash checkpoints, so a workload can be measured before it adopts `.
 
 `derived-pager-store.ts` and `derived-tiered-store.ts` are page stores for the paged-module pager in
 `elastic-pager.ts`: evicted 64 KiB pages held as derived blocks in memory, and as a bounded pool of
-blocks that spills the oldest to SQLite rows. `derived-pager-php.ts` runs the translated PHP
-interpreter in Node over a pager with each store (`matrix` writes the `derived-pager` study).
+blocks that spills the oldest to SQLite rows. `derived-packed-store.ts` holds 4 KiB pages as codec
+frames in shared slabs, with an index instead of an object per page. `derived-pager-build.ts`
+translates the shipped interpreter with a chosen translation page, 64 KiB or 4 KiB (`pageShift` of
+`elastic-translate.ts`), and writes the module and its layout. `derived-pager-php.ts` runs the
+translated PHP interpreter in Node over a pager with each store (`matrix` writes the
+`derived-pager` study).
 
 `scripts/research/` holds the studies behind the Independent Corpus and boot image sections of `TECHNICAL_REPORT.md`. Every
 harness writes a new `raw.jsonl` and refuses to overwrite an existing one. Each raw file starts with

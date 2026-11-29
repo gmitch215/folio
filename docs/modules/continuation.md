@@ -224,6 +224,8 @@ A guest has to provide the `PagedGuest` members:
 | `readPage(page, into)`         | current bytes of a heap page, resident or stored                               |
 | `attach(source, logicalBytes)` | resets the pager over a restored checkpoint                                    |
 
+The page numbers in this contract are 64 KiB pages, the unit of a checkpoint, whatever translation page the pager uses. A pager with 4 KiB pages reports the 64 KiB pages that hold a changed page, assembles a 64 KiB page from its sixteen from `readPage`, and reads a restored page through a one-page cache. `identityRanges` leaves out the pager's page tables, which `attach` rebuilds.
+
 `savePagedCheckpoint` and `loadPagedCheckpoint` are the lower-level pair for a caller that does not use `runSlice`, and `pagedCheckpoint(guest)` returns them as the `checkpoint` option of `runSlice`. Do not mix a paged checkpoint with `loadCheckpoint` on the same store: the manifest of a paged checkpoint covers the logical space, not the physical memory.
 
 The guest has to stop at a quiescent point, as for any guest of this module. For the PHP interpreter that means a park that the build can reach, with the pager state out of the way: nothing about the pager is part of the guest's own state, so a commit can happen whenever `run` returns.

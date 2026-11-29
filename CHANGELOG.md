@@ -11,7 +11,8 @@
     encoder that adds zstd's compressors. It codes a 4 KiB page as the smallest of zero, constant,
     module image, parent page, 32-bit and 64-bit word deltas, zstd level 1 and raw.
   - `encodeDerived` and `decodeDerived`, one 64 KiB Wasm page as a zero, key, delta, zstd, xor or raw
-    block, with the parent and the module image as optional context.
+    block, with the parent and the module image as optional context. `decodeDerived` takes an
+    optional buffer to decode into.
   - `memoryDerivedCheckpointStore` and `sqlDerivedCheckpointStore`, a `CheckpointStore` that writes
     each changed page as a delta against its previous version and rewrites a group as a keyframe row
     after `maxChain` deltas or when its deltas outweigh its keyframe (`maxBloat`).
