@@ -20,7 +20,8 @@
 			"@gmitch215/folio/browser": ["./src/browser.ts"],
 			"@gmitch215/folio/memory": ["./src/memory.ts"],
 			"@gmitch215/folio/boot": ["./src/boot.ts"],
-			"@gmitch215/folio/continuation": ["./src/continuation.ts"]
+			"@gmitch215/folio/continuation": ["./src/continuation.ts"],
+			"@gmitch215/folio/derived": ["./src/derived.ts"]
 		}
 	},
 	"include": [

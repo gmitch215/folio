@@ -288,7 +288,14 @@ export function checkDist(distDir: string): Check[] {
 	return checks;
 }
 
-export const portableKeys = ['./workers', './browser', './memory', './boot', './continuation'];
+export const portableKeys = [
+	'./workers',
+	'./browser',
+	'./memory',
+	'./boot',
+	'./continuation',
+	'./derived'
+];
 
 const nodeFolders = new Set(['node', 'folds', 'ownership', 'routing', 'slices', 'iteration']);
 

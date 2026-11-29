@@ -474,6 +474,12 @@ export interface SliceOptions {
 	state?(): string | undefined;
 	/** Called after a restore and before `run`. */
 	restore?(state: string | undefined): void;
+	/**
+	 * Builds the checkpoint store, default `sqlCheckpointStore` over `storage`. `guard` throws when the
+	 * platform signal is raised and belongs between the rows of a commit; `sync` flushes the storage.
+	 * Pass both through, as in `sqlDerivedCheckpointStore(storage.sql, { guard, sync })`.
+	 */
+	store?(hooks: { guard?: () => void; sync: () => Promise<void> }): CheckpointStore;
 }
 
 interface Track {
@@ -595,7 +601,8 @@ export async function runSlice(options: SliceOptions): Promise<{
 				if (signal.raised) throw CUT;
 			}
 		: undefined;
-	const store = openSqlStore(storage.sql, { sync: () => storage.sync() }, guard);
+	const hooks = { sync: () => storage.sync(), ...(guard ? { guard } : {}) };
+	const store = options.store?.(hooks) ?? openSqlStore(storage.sql, { sync: hooks.sync }, guard);
 	const attempts = openAttempts(storage.sql);
 	const commit = (budget: number, measured: boolean) =>
 		storage.transactionSync(() =>
