@@ -1,0 +1,136 @@
+import { createPageCodec, type PageCodec } from '../../src/derived/codec.ts';
+import { decodeDerived, encodeDerived } from '../../src/derived/image.ts';
+import type { PageStore } from './elastic-pager.ts';
+
+/** where blocks go when the pool is full; the answer to both calls must be synchronous */
+export interface BlockSpill {
+	get(page: number): Uint8Array | undefined;
+	put(page: number, block: Uint8Array): void;
+}
+
+export interface TieredOptions {
+	/** bytes of encoded blocks kept in the isolate before the oldest spill */
+	poolBytes: number;
+	/** the instantiate image of linear memory, for the module predictor */
+	module?: Uint8Array;
+	zstdLevel?: number;
+	codec?: PageCodec;
+}
+
+interface Held {
+	block: Uint8Array;
+	dirty: boolean;
+}
+
+/**
+ * Evicted pages of a paged module in two tiers: derived blocks in memory up to `poolBytes`, then the
+ * spill (SQLite rows in a Durable Object). Capacity is the logical heap, the memory used is the
+ * pool, and a page costs a spill row only after it ages out of the pool.
+ */
+export class TieredPageStore implements PageStore {
+	peakBytes = 0;
+	spillWrites = 0;
+	spillReads = 0;
+	poolHits = 0;
+	private pool = new Map<number, Held>();
+	private bytes = 0;
+	private codec: PageCodec;
+	private spill: BlockSpill;
+	private options: TieredOptions;
+	constructor(spill: BlockSpill, options: TieredOptions) {
+		this.spill = spill;
+		this.options = options;
+		this.codec = options.codec ?? createPageCodec();
+	}
+	/** bytes held in the isolate; blocks in the spill are not counted */
+	get storedBytes() {
+		return this.bytes;
+	}
+	get pooledPages() {
+		return this.pool.size;
+	}
+	read(page: number, into: Uint8Array) {
+		let held = this.pool.get(page);
+		if (held) {
+			this.poolHits++;
+			this.pool.delete(page);
+			this.pool.set(page, held);
+		} else {
+			const block = this.spill.get(page);
+			if (!block) throw new Error(`folio.pager: no stored page ${page}`);
+			this.spillReads++;
+			held = { block, dirty: false };
+			this.admit(page, held);
+		}
+		into.set(this.decode(page, held.block));
+	}
+	write(page: number, bytes: Uint8Array) {
+		const block = encodeDerived(this.codec, bytes, {
+			index: page,
+			module: this.options.module,
+			zstdLevel: this.options.zstdLevel
+		});
+		const old = this.pool.get(page);
+		if (old) {
+			this.bytes -= old.block.length;
+			this.pool.delete(page);
+		}
+		this.admit(page, { block, dirty: true });
+	}
+	private admit(page: number, held: Held) {
+		this.pool.set(page, held);
+		this.bytes += held.block.length;
+		this.peakBytes = Math.max(this.peakBytes, this.bytes);
+		while (this.bytes > this.options.poolBytes && this.pool.size > 0) {
+			const [oldest, entry] = this.pool.entries().next().value!;
+			this.pool.delete(oldest);
+			this.bytes -= entry.block.length;
+			if (entry.dirty) {
+				this.spill.put(oldest, entry.block);
+				this.spillWrites++;
+			}
+		}
+	}
+	private decode(page: number, block: Uint8Array) {
+		return decodeDerived(this.codec, block, { index: page, module: this.options.module });
+	}
+}
+
+/** a Durable Object's `ctx.storage.sql`, or `node:sqlite`, as the spill */
+export interface SqlLike {
+	exec(query: string, ...bindings: unknown[]): { toArray(): Record<string, unknown>[] };
+}
+
+export class SqlBlockSpill implements BlockSpill {
+	rows = 0;
+	private seen = new Set<number>();
+	private sql: SqlLike;
+	private table: string;
+	constructor(sql: SqlLike, table = 'folio_pager_blocks') {
+		this.sql = sql;
+		this.table = table;
+		sql.exec(
+			`CREATE TABLE IF NOT EXISTS ${table} (page INTEGER PRIMARY KEY, value BLOB NOT NULL)`
+		);
+		sql.exec(`DELETE FROM ${table}`);
+	}
+	get(page: number) {
+		const row = this.sql
+			.exec(`SELECT value FROM ${this.table} WHERE page = ?`, page)
+			.toArray()[0];
+		const value = row?.['value'];
+		if (value instanceof ArrayBuffer) return new Uint8Array(value);
+		return value instanceof Uint8Array ? value : undefined;
+	}
+	put(page: number, block: Uint8Array) {
+		this.sql.exec(
+			`INSERT OR REPLACE INTO ${this.table} (page, value) VALUES (?, ?)`,
+			page,
+			block
+		);
+		if (!this.seen.has(page)) {
+			this.seen.add(page);
+			this.rows++;
+		}
+	}
+}
