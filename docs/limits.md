@@ -1,6 +1,8 @@
 # Limits
 
-This page lists what Folio does not do and where its measurements stopped, grouped by module. Each
+This page lists what Folio does not do and where its measurements stopped, grouped by module. The
+modules cover four areas: capacity (Derived, Memory), state (Boot, Continuation), compute (Core) and
+reach (Workers, Browser). Each
 entry names the report section that holds the evidence. The
 [Limits and Open Questions](../TECHNICAL_REPORT.md) table in the report is the full list, and each
 module page carries a shorter Limits section for its own surface.

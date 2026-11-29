@@ -1,13 +1,18 @@
 # 🚋 Folio
 
-> ⚡ WebAssembly tooling for Node, Workers and browsers
+> ⚡ A toolkit for WebAssembly programs that outgrow a thread, a call or a memory limit
 
-Folio is a toolkit for running, resetting and bounding WebAssembly modules in JavaScript runtimes.
-Its core runs native WebAssembly across several V8 isolates that share one physical memory
-allocation. It finds inline memory regions and pure calls in ordinary programs, validates the ones
-it cannot prove independent, and keeps the serial result. Around the core sit task and slice pools,
-exact stream folds, instance checkpoints, baked boot images, a growth governor, memory stored as
-derivations and a portable client for workerd and managed Cloudflare Workers.
+Folio runs larger and longer WebAssembly programs in JavaScript runtimes: Node, browsers, workerd and
+Cloudflare Workers with Durable Objects. It works on the running instance and leaves the program
+alone. It covers four things a Wasm program runs into:
+
+- **Capacity.** Memory can be stored as derivations, paged behind a running guest, and capped so an
+  oversized allocation fails inside the guest.
+- **State.** An instance resets between jobs, starts from a booted heap, and checkpoints and continues
+  across Durable Object alarm events.
+- **Compute.** One program can spread across cores over a shared memory and keep its serial result.
+- **Reach.** A portable client and a managed backend run the same programs in workerd and on
+  Cloudflare.
 
 ## Table of Contents
 
@@ -24,49 +29,48 @@ derivations and a portable client for workerd and managed Cloudflare Workers.
 
 ## 🧭 Why Folio
 
-A Worker, a Linux machine in a Durable Object and a PHP interpreter all end up as one Wasm instance
-on one thread. Folio spreads the work of that instance across cores without asking the program to be
-rewritten. The caller passes one ordinary entry point, and the compiler discovers the regions. The
-task pool, slice pool and chunked recurrences take a caller declaration instead, and the report says
-which checks each route runs. The same package manages the instance itself: it resets a private
-instance between jobs, starts a module from a booted heap and refuses memory growth past a cap.
+A Wasm program in a JavaScript host meets limits it knows nothing about. It runs on one thread, its
+memory ends at a host cap, its state disappears with the call or the isolate, and it pays its boot
+every time. A web app's codec, a Linux machine in a Durable Object and a PHP interpreter are the same
+thing here: one Wasm instance under one thread and one memory cap. Folio changes how that instance
+is run, stored and resumed, and the program stays as compiled.
 
-- **Native Sharing.** Isolates map the same backing allocation. Four isolates attach to a touched 64
-  MiB backing for 3.871 MiB of additional resident memory, against 259.930 MiB for copied buffers.
-- **Serial Semantics.** On the automatic routes, uncertain dependencies run on private overlays and
-  commit in original order. A conflict replays against committed state, and a trap keeps its
-  preceding writes.
-- **Original Stack.** JSPI suspends the program's own Wasm stack at joins, so branches, scalar carry
-  and host effects behave as they do natively.
-- **Instance Control.** Checkpoints restore a private instance between jobs, boot images start a
-  module from a booted memory, and the growth governor turns an oversized allocation into a failure
-  the guest can report.
-- **Derived Memory.** Checkpoints, boot state and cold regions can be kept as the smallest frame that
-  rebuilds each 4 KiB page: zero, the module's own bytes, a small edit of the earlier version, a word
-  delta or compressed text. An offline study over 78,916 snapshots priced derived checkpoints at 419.5x
-  against 29.8x for page hashes; the library's decoder is 71 KB of Wasm.
-- **Portable.** The client and the managed backend use fetch, WebSockets and Durable Objects, with
-  no Node imports and no request-time Wasm compilation.
+- **Capacity.** A heap can be held as the smallest frame that rebuilds each 4 KiB page: zero, the
+  module's own bytes, a small edit of the earlier version, a word delta or compressed text. A
+  translated PHP interpreter ran a 238 MiB heap in 22 MiB of frames plus a derived pool, with the
+  same output as the all-resident run. Offline, derived checkpoints priced at 419.5x against 29.8x
+  for page hashes, and the decoder is 71 KB of Wasm. The growth governor turns an oversized
+  allocation into a failure the guest can report.
+- **State.** Checkpoints restore a private instance between jobs. Boot images start a module from a
+  booted memory. Continuations run a guest across Durable Object alarm events and commit only the
+  pages that changed.
+- **Compute.** Isolates map one backing allocation, so four isolates attach to a touched 64 MiB
+  backing for 3.871 MiB of additional resident memory, against 259.930 MiB for copied buffers.
+  Uncertain dependencies run on private overlays and commit in original order, and the program's own
+  Wasm stack suspends at joins, so branches and host effects behave as they do natively.
+- **Reach.** The client and the managed backend use fetch, WebSockets and Durable Objects, with no
+  Node imports and no request-time Wasm compilation.
 
-Accepted input does not guarantee a speedup. A program with a true serial dependency runs serially,
-and a small job loses to dispatch overhead.
+Accepted input does not guarantee a speedup, and a larger heap costs time. A program with a true
+serial dependency runs serially, a small job loses to dispatch overhead, and a paged guest pays for
+every page it brings back.
 
 ## ✨ Features
 
-| Feature                                                                           | What it does                                                                                              | Module                                                           |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Region discovery, ordered validation, native guards and asynchronous host effects | Runs one ordinary entry on several cores and keeps the serial result                                      | [Core](docs/modules/core.md)                                     |
-| Task pool and slice pool                                                          | Run named tasks in private contexts, or slices of a call range in place on one shared memory              | [Pools](docs/modules/pools.md)                                   |
-| Exact chunked recurrences and certified stream folds                              | Split one CRC-32, Adler-32 or AES-CTR stream across workers and join the chunk states                     | [Folds and Certificates](docs/modules/folds-and-certificates.md) |
-| Ownership certificates and the router                                             | Prove that a record loop keeps its scratch private, and pick a route per call with a stated reason        | [Folds and Certificates](docs/modules/folds-and-certificates.md) |
-| Execution host and instance checkpoints                                           | Serve a program over an authenticated fetch handler, and restore a private instance between jobs          | [Core](docs/modules/core.md)                                     |
-| Managed Workers and portable client                                               | Run entirely in Workers and Durable Objects, with binary frames and learned byte ranges between lanes     | [Workers](docs/modules/workers.md)                               |
-| Browser backend                                                                   | Attach Web Workers to one shared memory, with page leases for transports that copy bytes                  | [Browser](docs/modules/browser.md)                               |
-| Growth governor, page directory and leases                                        | Refuse `memory.grow` past a byte cap, and hold bounded resident pages                                     | [Memory](docs/modules/memory.md)                                 |
-| Baked boot images                                                                 | Write a booted memory into the module as data segments                                                    | [Boot](docs/modules/boot.md)                                     |
-| Derived memory                                                                    | Store checkpoints, boot state and cold regions as derivations, and restore a heap into a smaller memory   | [Derived](docs/modules/derived.md)                               |
-| Continuations                                                                     | Run a Wasm guest across Durable Object alarm events with page-hash checkpoints in SQLite                  | [Continuation](docs/modules/continuation.md)                     |
-| Profiling and the consumer harness                                                | Time worker, validation, commit and replay cost, and time any Wasm module against a native instance of it | [Core](docs/modules/core.md)                                     |
+| Area     | Feature                                                                           | What it does                                                                                              | Module                                                           |
+| -------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Capacity | Derived memory                                                                    | Store checkpoints, boot state and cold regions as derivations, and restore a heap into a smaller memory   | [Derived](docs/modules/derived.md)                               |
+| Capacity | Growth governor, elastic regions, page directory and leases                       | Refuse `memory.grow` past a byte cap, hold a byte range larger than its frames, and hold bounded pages    | [Memory](docs/modules/memory.md)                                 |
+| State    | Continuations                                                                     | Run a Wasm guest across Durable Object alarm events with checkpoints in SQLite, including a paged guest   | [Continuation](docs/modules/continuation.md)                     |
+| State    | Baked boot images                                                                 | Write a booted memory into the module as data segments                                                    | [Boot](docs/modules/boot.md)                                     |
+| State    | Instance checkpoints and the execution host                                       | Restore a private instance between jobs, and serve a program over an authenticated fetch handler          | [Core](docs/modules/core.md)                                     |
+| Compute  | Region discovery, ordered validation, native guards and asynchronous host effects | Runs one ordinary entry on several cores and keeps the serial result                                      | [Core](docs/modules/core.md)                                     |
+| Compute  | Task pool and slice pool                                                          | Run named tasks in private contexts, or slices of a call range in place on one shared memory              | [Pools](docs/modules/pools.md)                                   |
+| Compute  | Exact chunked recurrences and certified stream folds                              | Split one CRC-32, Adler-32 or AES-CTR stream across workers and join the chunk states                     | [Folds and Certificates](docs/modules/folds-and-certificates.md) |
+| Compute  | Ownership certificates and the router                                             | Prove that a record loop keeps its scratch private, and pick a route per call with a stated reason        | [Folds and Certificates](docs/modules/folds-and-certificates.md) |
+| Reach    | Managed Workers and portable client                                               | Run entirely in Workers and Durable Objects, with binary frames and learned byte ranges between lanes     | [Workers](docs/modules/workers.md)                               |
+| Reach    | Browser backend                                                                   | Attach Web Workers to one shared memory, with page leases for transports that copy bytes                  | [Browser](docs/modules/browser.md)                               |
+| Tooling  | Profiling and the consumer harness                                                | Time worker, validation, commit and replay cost, and time any Wasm module against a native instance of it | [Core](docs/modules/core.md)                                     |
 
 ## 📦 Install
 
@@ -146,12 +150,14 @@ names moved. The generated API reference is published to GitHub Pages from `bun 
 
 ## ⚠️ Limits
 
-Folio keeps the serial result and does not promise a speedup. The automatic routes found no gain on
-independent library kernels and on three unmodified outside programs, and the explicit routes win
-where the caller names the independent work. [Limits](docs/limits.md) lists what does not
-parallelize, the gates that were not met and the platform limits. Derived memory covers state the
-host owns, such as checkpoints, and cannot page a running guest's heap behind its back; its offline
-ratios were priced and not served. The [technical report](TECHNICAL_REPORT.md) holds the figures, the instruments and the raw samples under
+Folio keeps the serial result and does not promise a speedup. The automatic parallel routes found no
+gain on independent library kernels and on three unmodified outside programs, and the explicit routes
+win where the caller names the independent work. Derived memory holds state the host owns, such as
+checkpoints, at no cost to the guest. A running guest's heap reaches it only through a translated
+module and a pager, which cost time: the PHP interpreter has run that way exactly in Node and locally
+in workerd, and the platform meter for it is not measured. [Limits](docs/limits.md) lists what does
+not parallelize, the gates that were not met and the platform limits. The
+[technical report](TECHNICAL_REPORT.md) holds the figures, the instruments and the raw samples under
 [results](https://github.com/gmitch215/folio/tree/master/results).
 
 ## 🔧 Development

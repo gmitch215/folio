@@ -1,7 +1,7 @@
 {
 	"name": "@gmitch215/folio",
 	"version": "1.3.0",
-	"description": "WebAssembly tooling for Node, Workers and browsers: shared-memory parallelism, instance resets, boot images and memory caps",
+	"description": "A toolkit for WebAssembly programs that outgrow a thread, a call or a memory limit: derived memory, paging, checkpoints, continuations, boot images and shared-memory parallelism",
 	"keywords": [
 		"webassembly",
 		"wasm",

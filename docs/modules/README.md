@@ -2,7 +2,10 @@
 
 Folio has seven subpaths. Each one names a runtime boundary or a feature, and each has a page with an
 overview, a smallest working example, the options that come next, its limits and links to the
-reference.
+reference. By area: capacity is [Derived](derived.md) and [Memory](memory.md), state is
+[Boot](boot.md), [Continuation](continuation.md) and the instance checkpoints in [Core](core.md),
+compute is [Core](core.md), [Pools](pools.md) and [Folds and Certificates](folds-and-certificates.md),
+and reach is [Workers](workers.md) and [Browser](browser.md).
 
 | Import                          | Runs on                     | Purpose                                                                                                                | Page                                                                                    |
 | ------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |

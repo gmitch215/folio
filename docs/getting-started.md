@@ -1,7 +1,11 @@
 # Getting Started
 
-This page installs Folio, runs one program, reads the report and picks the route that fits a
-workload. The [README](../README.md) shows the same first call in less space, and the
+Folio addresses four limits of a WebAssembly program in a JavaScript host: memory that ends at a cap
+(capacity), state that ends with a call or an isolate (state), one thread (compute), and one runtime
+at a time (reach). This page installs Folio, runs one program, reads the report and picks the tool
+that fits a workload. It starts with the compute call because that is the shortest first run. The
+table near the end maps each need, capacity and state included, to the function that serves it. The
+[README](../README.md) shows the same first call in less space, and the
 [module pages](modules/README.md) cover each subpath in depth.
 
 ## Install
@@ -113,6 +117,7 @@ The right entry depends on who can say which work is independent.
 | A browser without JSPI                                                      | `BrowserFolio`                                               | [Browser](modules/browser.md)                               |
 | A memory cap, a page directory or a booted heap                             | `governGrowth`, `PageDirectory`, `bakeModule`                | [Memory](modules/memory.md), [Boot](modules/boot.md)        |
 | A guest that needs more CPU than one Durable Object event allows            | `runSlice`                                                   | [Continuation](modules/continuation.md)                     |
+| A guest whose heap is larger than its memory, continued across events       | `runPagedSlice`                                              | [Continuation](modules/continuation.md)                     |
 | Checkpoints or cold regions stored as derivations                           | `sqlDerivedCheckpointStore`, `derivedHolder`                 | [Derived](modules/derived.md)                               |
 
 Accepted input does not guarantee a speedup. A program with a true serial dependency runs serially,

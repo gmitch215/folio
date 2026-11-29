@@ -1,10 +1,12 @@
 # folio - repo guide
 
-WebAssembly tooling for Node, Workers and browsers. Its core runs native WebAssembly across several
-V8 isolates over one physical memory allocation, with a compiler that discovers independent regions
-and an ordered validator that keeps the serial result. Around it sit the pools, the instance
-checkpoints, the baked boot images and the growth governor. Bun for
-tooling, Node 26 for anything that needs `worker_threads` or JSPI, strict ESM TypeScript with
+A toolkit for WebAssembly programs that outgrow a thread, a call or a memory limit, on Node,
+browsers, workerd and Cloudflare Workers. Four areas: capacity (derived memory, paging behind a
+guest, the growth governor), state (instance checkpoints, baked boot images, continuations across
+Durable Object alarm events), compute (native WebAssembly across several V8 isolates over one
+physical memory allocation, with a compiler that discovers independent regions and an ordered
+validator that keeps the serial result) and reach (the portable client and the managed backend). Bun
+for tooling, Node 26 for anything that needs `worker_threads` or JSPI, strict ESM TypeScript with
 erasable syntax only.
 
 `TECHNICAL_REPORT.md` is the evidence and the limits. Read its "Limits and Open Questions" before
