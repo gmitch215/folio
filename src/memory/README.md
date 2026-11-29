@@ -20,6 +20,12 @@ Linear memory that outlives one call: page directories, growth limits, boot imag
   `initialBudget`, stops doubling and returns the halving as `lost`. A kill that lands before the
   flush returns leaves no row, so that event retries at the same budget. A signal stop or a cut closes
   the attempt after it re-arms.
+- `paged-continuation.ts`: `runPagedSlice`, `savePagedCheckpoint`, `loadPagedCheckpoint` and the
+  `PagedGuest` and `PageSource` interfaces, for a guest whose logical memory is larger than its
+  `WebAssembly.Memory`. A commit saves the logical pages that changed (the heap pages the pager
+  wrote, and the identity pages whose hash moved), a restore copies the identity pages back and
+  hands the pager a verified source for the rest. Exported by `./continuation`. `runSlice` takes
+  a `checkpoint` option for it.
 - `imports.ts`, `iteration-layout.ts`, `lease.ts`: internal helpers for imported memory limits, the
   arena layout shared with iteration and managed execution, and a verified page cache.
 

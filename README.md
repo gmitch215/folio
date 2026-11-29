@@ -119,7 +119,8 @@ package with `node examples/<name>.ts` after `bun run build:c` and `bun run buil
   one.
 - `boot-image` bakes captured memory into a module.
 - `growth-governor` caps `memory.grow` on a guest's memory and shows the guest's failed allocation.
-- `continuation` runs a guest across alarm events with checkpoints in storage.
+- `continuation` runs a guest across alarm events with checkpoints in storage, including a paged guest
+  whose memory is larger than its `WebAssembly.Memory`.
 
 [Advanced Usage](ADVANCED_USAGE.md) combines these for specialised cases.
 

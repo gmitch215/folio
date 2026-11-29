@@ -13,7 +13,7 @@ The model has four parts.
 
 An unplanned loss is a reset the platform causes. The design limits its cost to the work since the last commit. A suspended JSPI stack does not survive an isolate change, so a guest resumes from a quiescent point and never from a suspended call.
 
-The entry exports `runSlice`, `cpuSignal`, `saveCheckpoint`, `loadCheckpoint`, the two checkpoint stores `sqlCheckpointStore` and `memoryCheckpointStore`, `hashPages`, `changedPages` and `CheckpointError`. Use it for a job that needs more CPU than one event allows and whose state a guest keeps in linear memory. `runSlice` returns the outcome of each event. Four events of the guest in `tests/c/continuation.c`, each in a new instance over an in-memory SQLite stand-in for the storage, return:
+The entry exports `runSlice`, `cpuSignal`, `saveCheckpoint`, `loadCheckpoint`, the two checkpoint stores `sqlCheckpointStore` and `memoryCheckpointStore`, `hashPages`, `changedPages` and `CheckpointError`. For a guest whose logical memory is larger than its `WebAssembly.Memory` it also exports `runPagedSlice`, `savePagedCheckpoint`, `loadPagedCheckpoint`, `pagedCheckpoint` and the types `PagedGuest` and `PageSource`. `runSlice` takes a `checkpoint` option that replaces how a commit and a restore treat the memory. Use it for a job that needs more CPU than one event allows and whose state a guest keeps in linear memory. `runSlice` returns the outcome of each event. Four events of the guest in `tests/c/continuation.c`, each in a new instance over an in-memory SQLite stand-in for the storage, return:
 
 ```text
 { finished: false, restored: false, stop: 'budget', epoch: 1, budget: 4000 }
@@ -167,6 +167,67 @@ try {
 
 `saveCheckpoint` returns `{ epoch, pagesWritten, bytesWritten }`. The second save writes fewer pages than the first, because only the changed pages go out. The hash pass costs a read of the whole memory at every checkpoint, since linear memory has no write barrier. `hashPages` is pure JavaScript, so it runs wherever the module does. A deployed object took 7.3 ms for a checkpoint with no change, 23.7 ms with 4 MiB changed and 78 ms with 16 MiB changed. See [Claims](../../TECHNICAL_REPORT.md#claims).
 
+### Paged Guests
+
+A paged guest has a logical address space larger than its `WebAssembly.Memory`. A pager keeps recently used 64 KiB pages in a fixed number of frames inside the memory and holds the rest in a store, as in the translated PHP interpreter measured in [Derived Memory](../studies/derived-memory.md). Checkpointing such a guest with `runSlice` would hash and copy only the frames and the page table, which is the wrong state: the program's heap is split between the frames and the pager's store, and the frames hold copies at the wrong addresses.
+
+`runPagedSlice` checkpoints the logical pages instead. It is `runSlice` with the memory replaced by a `PagedGuest`, so the budget, attempt rows, loss detection and signal stops are unchanged.
+
+What a commit does:
+
+1. It calls `guest.flush()`, which writes every modified resident page to the pager's store and starts dirty tracking again. Pages stay resident, so the guest does not fault its working set back in after a commit.
+2. It collects the changed pages: the heap pages in `guest.written()` (the pages written back since the last commit, plus the ones just flushed) and the identity pages, which are the static data and the stack window that live in `memory` at their own index, whose hash differs from the previous manifest.
+3. It commits those pages with one hash per logical page from page 0 up to `logicalBytes`. A page that is all zeros is recorded in the manifest and stores no copy. The cost follows the number of changed pages, not the size of the heap.
+4. After the commit succeeds it calls `guest.mark()`. A commit cut by the platform's CPU signal marks nothing, and the next commit writes the same pages again.
+
+What a restore does:
+
+1. It copies only the identity pages into `guest.memory`, each checked against its hash, and writes the mutable globals back.
+2. It calls `guest.attach(source, logicalBytes)`. The pager resets to a fresh state with every frame free and every heap page unmapped, and it reads a page it has not written since from `source` the first time the guest touches it. `source` reads from the checkpoint store and verifies each page against the manifest hash, so a restored guest never loads the whole heap, and a damaged page throws `CheckpointError` with code `hash`.
+
+The pager's own store between commits is scratch. A kill discards it with the rest of the work since the last commit, and a restore starts from the checkpoint. The durable copy of the heap lives in the checkpoint store, so `sqlDerivedCheckpointStore` from [Derived](derived.md) keeps it as derived blocks. A page that was written back to the pager's store before a commit stays in it, so a later read hits the store before the checkpoint and sees the newest bytes.
+
+```ts no-check
+import { runPagedSlice, type PagedGuest } from '@gmitch215/folio/continuation';
+import { DurableObject } from 'cloudflare:workers';
+
+export class PagedJob extends DurableObject {
+  #pager?: PagedGuest;
+  #exports?: { run(budget: number): number; steps(): number };
+
+  override async alarm(): Promise<void> {
+    // a pager for the translated module, over an empty scratch store; new in every isolate
+    const pager = (this.#pager ??= makePager());
+    const exports = (this.#exports ??= makeInstance(pager));
+
+    await runPagedSlice({
+      storage: this.ctx.storage,
+      guest: pager,
+      initialBudget: 5000,
+      run: (budget) => (exports.run(budget) ? 'finished' : 'budget'),
+      steps: () => exports.steps()
+    });
+  }
+}
+```
+
+A guest has to provide the `PagedGuest` members:
+
+| member                         | meaning                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `memory`                       | the physical memory: identity pages, page table and frames                     |
+| `identityRanges`               | `[first, end)` page ranges that live in `memory` at their own index            |
+| `logicalBytes`                 | the size of the logical space in use, a multiple of 64 KiB, owned by the pager |
+| `flush()`                      | writes modified resident pages to the store and starts tracking again          |
+| `written()`                    | heap pages changed since the last `mark`, ascending, identity pages excluded   |
+| `mark()`                       | forgets what `written` returned                                                |
+| `readPage(page, into)`         | current bytes of a heap page, resident or stored                               |
+| `attach(source, logicalBytes)` | resets the pager over a restored checkpoint                                    |
+
+`savePagedCheckpoint` and `loadPagedCheckpoint` are the lower-level pair for a caller that does not use `runSlice`, and `pagedCheckpoint(guest)` returns them as the `checkpoint` option of `runSlice`. Do not mix a paged checkpoint with `loadCheckpoint` on the same store: the manifest of a paged checkpoint covers the logical space, not the physical memory.
+
+The guest has to stop at a quiescent point, as for any guest of this module. For the PHP interpreter that means a park that the build can reach, with the pager state out of the way: nothing about the pager is part of the guest's own state, so a commit can happen whenever `run` returns.
+
 ### PHP Guests
 
 PHP is the first guest measured with this module. It needs a build with the interrupt-park patch. The patch places a poll at the interrupt check of the interpreter loop. A park saves the current execute data and opline, then jumps back to the host. A resume re-enters the interpreter with the saved execute data at the saved opline. The Zend VM keeps its frames on the heap, so a jump out of the interpreter loop keeps every live value in linear memory, and a parked state is a quiescent point.
@@ -189,6 +250,9 @@ On paid Durable Objects a PHP guest of 96 to 115 MiB stopped on a step budget th
 - The deployed PHP runs are four objects with one workload. They show recovery from one kill per object and not from repeated kills, and no signal park occurred. The tail CPU sum exceeds the platform's GraphQL CPU figure by a wide margin in every deployed run, and the cause is not resolved.
 - The cost of a commit at every budget stop is a model. With the inputs measured so far it is 1.088 to 1.149% per event at 18 events between signal stops, and an upper bound, because the mean CPU between moves is known only as a lower bound of 261.2 s. See [Claims](../../TECHNICAL_REPORT.md#claims).
 - The poll cost for a generic C guest has no study, and the local poll cost in the checkpoint study is not resolved.
+- A paged checkpoint is tested on a small translated guest across simulated isolate changes, and its library half on a fake guest. It has not run on the PHP interpreter, which still needs a build that parks, and it has not run on a deployed object. Its commit cost follows the changed pages, plus one hash pass over the identity pages and one over each changed heap page.
+- A restored paged guest faults each heap page from the checkpoint store on first touch, one store read per page, so the first event after a restore runs slower than the events after it.
+- The pager and the translator are research code in `scripts/research/`, not part of the package. `runPagedSlice` depends only on the `PagedGuest` interface.
 
 [Limits](../limits.md) lists the limits that cross modules.
 

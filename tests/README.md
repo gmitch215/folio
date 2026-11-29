@@ -50,6 +50,9 @@ too, instead of failing. The meter can under-read on Free, so the refusal text i
 
 `tests/unit/memory/continuation.test.ts` covers `src/memory/continuation.ts` on a fake storage and a memory
 seam, with no Durable Object, including the loss detection of `runSlice`.
+`tests/unit/memory/paged-continuation.test.ts` covers `src/memory/paged-continuation.ts` on a fake paged
+guest. `tests/unit/scripts/research/derived-pager-continuation.test.ts` runs a translated guest over the
+research pager and checkpoints it with `runPagedSlice`, with a new memory, pager and instance for each event.
 `tests/integration/memory/continuation.test.ts` runs the same module in a Durable Object on local workerd.
 The continuation experiments are not tests; they are described in
 [experiments/continuation](../experiments/continuation/README.md).

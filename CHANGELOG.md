@@ -24,6 +24,13 @@
 - `runSlice` takes an optional `store(hooks)` that builds the checkpoint store, so a continuation
   chain can keep derived checkpoints. `hooks.guard` and `hooks.sync` carry the signal cut and the
   storage flush.
+- `@gmitch215/folio/continuation` checkpoints a paged guest, one whose logical memory is larger than
+  its `WebAssembly.Memory`:
+  - `runPagedSlice`, `savePagedCheckpoint`, `loadPagedCheckpoint` and `pagedCheckpoint`, with the
+    `PagedGuest` and `PageSource` interfaces. A commit saves the logical pages that changed and a
+    restore reads the rest from the checkpoint store on first touch, verified against the manifest.
+  - `runSlice` takes an optional `checkpoint` that replaces how a commit and a restore treat the
+    memory. The default is unchanged.
 - `bun run build:derived` regenerates the embedded modules from `experiments/derived-engine/wasm`.
 
 ## 1.2.0

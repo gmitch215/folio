@@ -128,6 +128,8 @@ A PHP application such as Drupal runs on Durable Objects as a Wasm interpreter t
 
 Use it when a request or job outlasts one event, or when the cost of a cold start dominates. It does not make one request faster.
 
+A guest whose heap is larger than its memory, a translated interpreter paged through derived blocks, continues across events with `runPagedSlice` from `@gmitch215/folio/continuation`. Each commit saves only the logical pages that changed, and a restore reads the heap back from the checkpoint store page by page as the guest touches it. The guest implements the small `PagedGuest` interface, and the checkpoint store can be `sqlDerivedCheckpointStore` so the heap is kept as derived blocks. See [Paged Guests](https://github.com/gmitch215/folio/blob/master/docs/modules/continuation.md#paged-guests). The pager is research code, and the pairing has run only on a small guest in tests.
+
 ### Parking an Interpreter
 
 The park build patches the interrupt check of the Zend interpreter loop. A poll there saves the current execute data and opline, jumps back to the host and later resumes the same activation. The park is exact when every frame on the chain is user code and exactly one frame, the outermost, was entered from C. A poll that fails this test is refused and the next admissible poll is tried. An `array_map` with a closure and a generator body are refused stretches.

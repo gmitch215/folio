@@ -322,6 +322,12 @@ every checkpoint. On a deployed object a checkpoint took 7.3 ms with no change, 
 changed and 78 ms with 16 MiB changed
 ([Continuation Across Invocations](../TECHNICAL_REPORT.md#continuation-across-invocations)).
 
+**A paged guest checkpoints its logical pages.** `runPagedSlice` saves the pages that changed and
+reads the rest back from the checkpoint store on first touch after a restore. It is tested on a small
+translated guest across isolate changes, not on the PHP interpreter, which needs a build that
+parks, and not on a deployed object. The pager it depends on is research code
+([Continuation](modules/continuation.md#paged-guests)).
+
 ## Derived
 
 **A running guest's heap cannot be paged behind its back.** A load or store reaches linear memory

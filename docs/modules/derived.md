@@ -144,7 +144,7 @@ The restored memory must be legal for the module. A module that imports its memo
 
 ## Reference
 
-- [Continuation](continuation.md) for `saveCheckpoint`, `loadCheckpoint`, `runSlice` and the plain stores
+- [Continuation](continuation.md) for `saveCheckpoint`, `loadCheckpoint`, `runSlice`, the plain stores and [Paged Guests](continuation.md#paged-guests), which keep a heap larger than the guest's memory as derived checkpoint pages
 - [Memory](memory.md) for `ElasticRegion`, `SyncHolder` and the growth governor
 - [Boot](boot.md) for boot images, whose module digest identifies the module image
 - [Derived Memory](../studies/derived-memory.md) for the measurements behind each default
