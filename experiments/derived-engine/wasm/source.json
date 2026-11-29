@@ -1,0 +1,19 @@
+{
+	"zstd": {
+		"version": "1.5.6",
+		"tarball": "https://github.com/facebook/zstd/releases/download/v1.5.6/zstd-1.5.6.tar.gz",
+		"tarballSha256": "8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1",
+		"licence": "BSD-3-Clause for lib/"
+	},
+	"sources": {
+		"wrapper": "3ebe6068f33b18a04ea0000d3ebb860ef55490d2331aa86611589bd8826884fc",
+		"codec": "754ad8a828b7373e00a5850898ee96e13051a774bf36f96effc370f367d52019",
+		"engineHeader": "91ad09967bc054ebf6b484b8f43933f93d3fa7a78b2baeaec445e349d7ce5d30"
+	},
+	"wasmByCompiler": {
+		"Homebrew clang version 23.1.0": {
+			"decoder": "9e623f6519fa9d0b446c666ba176e94ba037f713ee58350e9aa56557dc051417",
+			"codec": "db173511bd7766db4b34bb14cd6cfb28791ffa6c9e67325b140ef9d46728a889"
+		}
+	}
+}
