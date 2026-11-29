@@ -198,11 +198,12 @@ export function derivedHolder(
 		for (let b = 0; b < n; b++) {
 			const length = view.getUint32(at, true);
 			const block = bytes.subarray(at + 4, at + 4 + length);
-			const out = decodeDerived(codec as unknown as PageDecoder, block, {
-				index: index * n + b,
-				module
-			});
-			into.set(out, b * blockBytes);
+			decodeDerived(
+				codec as unknown as PageDecoder,
+				block,
+				{ index: index * n + b, module },
+				into.subarray(b * blockBytes, (b + 1) * blockBytes)
+			);
 			counts.decodedPages += pagesPerBlock;
 			at += 4 + length;
 		}

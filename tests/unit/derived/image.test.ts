@@ -207,3 +207,35 @@ test('a page with many small changes against its parent is stored as a compresse
 		assert.equal((e as DerivedError).code, 'context');
 	}
 });
+
+test('decoding into a buffer gives the same page for every block kind and leaves nothing of the old bytes', () => {
+	const next = rng(77);
+	const noise = new Uint8Array(blockBytes);
+	for (let i = 0; i < blockBytes; i++) noise[i] = next() >>> 24;
+	const parent = structured(5);
+	const child = parent.slice();
+	child[100] = child[100]! ^ 1;
+	child[40000] = child[40000]! ^ 2;
+	const cases: [Uint8Array, { parent?: Uint8Array; zstdLevel?: number }][] = [
+		[new Uint8Array(blockBytes), {}],
+		[noise, {}],
+		[structured(1), { zstdLevel: 0 }],
+		[structured(2), {}],
+		[child, { parent }],
+		[child, { parent, zstdLevel: 0 }]
+	];
+	const kinds = new Set<string | undefined>();
+	for (const [page, context] of cases) {
+		const block = encodeDerived(codec, page, { index: 3, ...context });
+		kinds.add(blockKind(block));
+		const into = new Uint8Array(blockBytes).fill(0xaa);
+		const out = decodeDerived(decoder, block, { index: 3, parent: context.parent }, into);
+		assert.equal(out, into);
+		assert.deepEqual(into, page);
+		assert.deepEqual(decodeDerived(decoder, block, { index: 3, parent: context.parent }), page);
+	}
+	expect(kinds.size).toBeGreaterThanOrEqual(4);
+	expect(() => decodeDerived(decoder, Uint8Array.of(2), {}, new Uint8Array(10))).toThrow(
+		DerivedError
+	);
+});

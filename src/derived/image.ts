@@ -172,35 +172,42 @@ export function encodeDerived(
 
 /**
  * Decodes a block. A delta block needs `context.parent`, and a block whose frames used the module
- * image needs `context.module`; a missing one throws `DerivedError` with code `context`.
+ * image needs `context.module`; a missing one throws `DerivedError` with code `context`. With `into`,
+ * a 64 KiB buffer, the page is written there and `into` is returned, so a caller that holds a frame
+ * decodes with no temporary array and no copy.
  */
 export function decodeDerived(
 	decoder: PageDecoder,
 	block: Uint8Array,
-	context: BlockContext = {}
+	context: BlockContext = {},
+	into?: Uint8Array
 ): Uint8Array {
 	const kind = blockKind(block);
 	if (kind === undefined)
 		throw new DerivedError('frame', 'block is empty or has an unknown kind');
+	if (into) check(into, 'into');
+	const target = () => into ?? new Uint8Array(blockBytes);
 	if (kind === 'zero') {
 		if (block.length !== 1) throw new DerivedError('frame', 'a zero block is one byte');
-		return new Uint8Array(blockBytes);
+		return into ? into.fill(0) : new Uint8Array(blockBytes);
 	}
 	if (kind === 'raw') {
 		if (block.length !== blockBytes + 1)
 			throw new DerivedError('frame', `a raw block is ${blockBytes + 1} bytes`);
-		return block.slice(1);
+		if (!into) return block.slice(1);
+		into.set(block.subarray(1));
+		return into;
 	}
 	if (kind === 'xor') {
 		if (!context.parent) throw new DerivedError('context', 'an xor block needs the parent');
 		check(context.parent, 'parent');
-		const out = new Uint8Array(blockBytes);
+		const out = target();
 		decoder.decodeBlock(block.subarray(1), out);
 		for (let i = 0; i < blockBytes; i++) out[i] = out[i]! ^ context.parent[i]!;
 		return out;
 	}
 	if (kind === 'zstd') {
-		const out = new Uint8Array(blockBytes);
+		const out = target();
 		decoder.decodeBlock(block.subarray(1), out);
 		return out;
 	}
@@ -211,19 +218,20 @@ export function decodeDerived(
 		check(context.parent, 'parent');
 	}
 	const index = context.index ?? 0;
-	const out = new Uint8Array(blockBytes);
+	const out = target();
 	let at = headerBytes;
 	for (let s = 0; s < blockPages; s++) {
 		const length = block[1 + s * 2]! | (block[2 + s * 2]! << 8);
-		const into = out.subarray(s * codecPageBytes, (s + 1) * codecPageBytes);
+		const sub = out.subarray(s * codecPageBytes, (s + 1) * codecPageBytes);
 		if (length === 0) {
 			if (kind === 'delta')
-				into.set(context.parent!.subarray(s * codecPageBytes, (s + 1) * codecPageBytes));
+				sub.set(context.parent!.subarray(s * codecPageBytes, (s + 1) * codecPageBytes));
+			else if (into) sub.fill(0);
 			continue;
 		}
 		if (at + length > block.length)
 			throw new DerivedError('frame', 'block ends inside a frame');
-		decoder.decode(block.subarray(at, at + length), into, {
+		decoder.decode(block.subarray(at, at + length), sub, {
 			index: index * blockPages + s,
 			parent:
 				kind === 'delta'
