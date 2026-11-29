@@ -104,7 +104,7 @@ The offline ratios say what an oracle could reach. The implementation says what 
 | D17                          | not run                                                                                                                                                                                                                                                          |
 | D18                          | met on responses, database state, exceptions and request sequences through `planExtent` and `applyExtent`; host I/O equal at statement level on 284 of 320 window pairs, and the control differs from itself on 3 of 80                                          |
 | D19                          | meter lower by 44.0 MiB at the restore point; after regrowth, a 50-drive platform run on stock Drupal recovers 24.7 MiB at the median on the front route and 1.2 to 6.8 MiB on admin routes, where a restore that regrew to 64 MiB reads the same as the control |
-| D10, D20                     | open: need a deployed Thunder route                                                                                                                                                                                                                              |
+| D10, D20                     | D10 measured once on the platform for one Thunder install: only admin recovers 16 MiB at 1.25x of the wall time (22.1 MiB, or 12.8 MiB without the first control drive), and admin-modules and admin-config end at the same size in both arms. D20 is open       |
 
 ## See Also
 
