@@ -1,0 +1,20 @@
+== mode chain: n=95, skipped=0 
+live-byte match with P9: 95 of 95
+group        n  refs>=1   G0 med  G0 pool   G1 med  G1 pool   G2 med  G2 pool   G3 pool   G4 pool
+all        95      95    0.6449  0.6622    0.8774  0.8909    0.8774  0.8909    1.0000    0.9994
+drupal     38      38    0.6428  0.6177    0.8861  0.8809    0.8861  0.8809    1.0000    0.9991
+thunder    39      39    0.6430  0.6219    0.8754  0.8682    0.8754  0.8682    1.0000    0.9996
+varbase    18      18    0.8499  0.7739    0.9741  0.9363    0.9741  0.9363    0.9999    0.9997
+
+coverage (matched live / live) pooled, and reference-stream share pooled:
+all       G0 cov 0.8043 rs 0.4572  G1 cov 0.1405 rs 0.0376  G2 cov 0.1405 rs 0.0376
+drupal    G0 cov 0.8149 rs 0.4568  G1 cov 0.1603 rs 0.0415  G2 cov 0.1603 rs 0.0415
+thunder   G0 cov 0.8164 rs 0.4602  G1 cov 0.1630 rs 0.0413  G2 cov 0.1630 rs 0.0413
+varbase   G0 cov 0.7754 rs 0.4540  G1 cov 0.0864 rs 0.0282  G2 cov 0.0864 rs 0.0282
+
+per-site verdict (pooled total <= 0.90 x pooled base; site with no image holding a same-site train reference is not measurable):
+  drupal: G0 0.6177 MET  G1 0.8809 MET  G2 0.8809 MET  G3 1.0000 NOT MET  G4 0.9991 NOT MET
+  thunder: G0 0.6219 MET  G1 0.8682 MET  G2 0.8682 MET  G3 1.0000 NOT MET  G4 0.9996 NOT MET
+  varbase: G0 0.7739 MET  G1 0.9363 NOT MET  G2 0.9363 NOT MET  G3 0.9999 NOT MET  G4 0.9997 NOT MET
+all 95: G0 0.6622 MET  G1 0.8909 MET  G2 0.8909 MET  G3 1.0000 NOT MET  G4 0.9994 NOT MET
+

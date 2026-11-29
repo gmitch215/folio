@@ -1,0 +1,57 @@
+{
+  "f1": {
+    "pages": 1746495,
+    "gate": {
+      "F1": "PASS",
+      "minPages": 1000000
+    },
+    "mismatches": 0,
+    "ties": 0,
+    "members": {
+      "zstd": 724386,
+      "w32": 37313,
+      "zero": 509622,
+      "temporal": 401956,
+      "raw": 50853,
+      "const": 3995,
+      "w64": 6349,
+      "module": 12021
+    },
+    "libraryBytes": 1954244638,
+    "nativeMinimumBytes": 1954244638
+  },
+  "f3": [
+    {
+      "build": "pre-fast-path (decode p99 over the limit)",
+      "pages": 2500,
+      "decodeMedianUs": 1.1400000003050081,
+      "decodeP99Us": 20.559999997203704,
+      "encodeMedianUs": 14.140000006591436,
+      "encodeP99Us": 43.85000000183936,
+      "meetsLimits": false
+    },
+    {
+      "build": "final modules, run 1",
+      "pages": 2500,
+      "decodeMedianUs": 1.2100000021746382,
+      "decodeP99Us": 5.689999998139683,
+      "encodeMedianUs": 14.370000004419126,
+      "encodeP99Us": 44.870000005175825,
+      "meetsLimits": true
+    },
+    {
+      "build": "final modules, run 2",
+      "pages": 2500,
+      "decodeMedianUs": 1.2100000021746382,
+      "decodeP99Us": 5.720000001019798,
+      "encodeMedianUs": 14.300000002549496,
+      "encodeP99Us": 44.58900000463473,
+      "meetsLimits": true
+    }
+  ],
+  "limits": {
+    "decodeMedianUs": 6,
+    "decodeP99Us": 20,
+    "encodeMedianUs": 30
+  }
+}

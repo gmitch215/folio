@@ -1,0 +1,24 @@
+{"kind":"pooled","mode":"all train references","group":"all","images":95,"imagesWithSameSiteReference":95,"G0pooled":0.5466,"G1pooled":0.8377,"G2pooled":0.8377,"G3pooled":1,"G4pooled":0.9994,"G0median":0.5816,"G1median":0.8639,"G2median":0.8639}
+{"kind":"pooled","mode":"all train references","group":"drupal","images":38,"imagesWithSameSiteReference":38,"G0pooled":0.5129,"G1pooled":0.8223,"G2pooled":0.8223,"G3pooled":1,"G4pooled":0.9991,"G0median":0.5907,"G1median":0.8647,"G2median":0.8647}
+{"kind":"pooled","mode":"all train references","group":"thunder","images":39,"imagesWithSameSiteReference":39,"G0pooled":0.5342,"G1pooled":0.8249,"G2pooled":0.8249,"G3pooled":1,"G4pooled":0.9996,"G0median":0.5816,"G1median":0.8643,"G2median":0.8643}
+{"kind":"pooled","mode":"all train references","group":"varbase","images":18,"imagesWithSameSiteReference":18,"G0pooled":0.6047,"G1pooled":0.8747,"G2pooled":0.8747,"G3pooled":0.9999,"G4pooled":0.9997,"G0median":0.4114,"G1median":0.8259,"G2median":0.8259}
+{"kind":"coverage","mode":"all train references","group":"all","G0coverage":0.8455,"G0referenceShare":0.4888,"G1coverage":0.1934,"G1referenceShare":0.0479}
+{"kind":"coverage","mode":"all train references","group":"drupal","G0coverage":0.8483,"G0referenceShare":0.4792,"G1coverage":0.2189,"G1referenceShare":0.0519}
+{"kind":"coverage","mode":"all train references","group":"thunder","G0coverage":0.8476,"G0referenceShare":0.4847,"G1coverage":0.2063,"G1referenceShare":0.0495}
+{"kind":"coverage","mode":"all train references","group":"varbase","G0coverage":0.8395,"G0referenceShare":0.5039,"G1coverage":0.1465,"G1referenceShare":0.0411}
+{"kind":"pooled","mode":"other-chain","group":"all","images":95,"imagesWithSameSiteReference":95,"G0pooled":0.6622,"G1pooled":0.8909,"G2pooled":0.8909,"G3pooled":1,"G4pooled":0.9994,"G0median":0.6449,"G1median":0.8774,"G2median":0.8774}
+{"kind":"pooled","mode":"other-chain","group":"drupal","images":38,"imagesWithSameSiteReference":38,"G0pooled":0.6177,"G1pooled":0.8809,"G2pooled":0.8809,"G3pooled":1,"G4pooled":0.9991,"G0median":0.6428,"G1median":0.8861,"G2median":0.8861}
+{"kind":"pooled","mode":"other-chain","group":"thunder","images":39,"imagesWithSameSiteReference":39,"G0pooled":0.6219,"G1pooled":0.8682,"G2pooled":0.8682,"G3pooled":1,"G4pooled":0.9996,"G0median":0.643,"G1median":0.8754,"G2median":0.8754}
+{"kind":"pooled","mode":"other-chain","group":"varbase","images":18,"imagesWithSameSiteReference":18,"G0pooled":0.7739,"G1pooled":0.9363,"G2pooled":0.9363,"G3pooled":0.9999,"G4pooled":0.9997,"G0median":0.8499,"G1median":0.9741,"G2median":0.9741}
+{"kind":"coverage","mode":"other-chain","group":"all","G0coverage":0.8043,"G0referenceShare":0.4572,"G1coverage":0.1405,"G1referenceShare":0.0376}
+{"kind":"coverage","mode":"other-chain","group":"drupal","G0coverage":0.8149,"G0referenceShare":0.4568,"G1coverage":0.1603,"G1referenceShare":0.0415}
+{"kind":"coverage","mode":"other-chain","group":"thunder","G0coverage":0.8164,"G0referenceShare":0.4602,"G1coverage":0.163,"G1referenceShare":0.0413}
+{"kind":"coverage","mode":"other-chain","group":"varbase","G0coverage":0.7754,"G0referenceShare":0.454,"G1coverage":0.0864,"G1referenceShare":0.0282}
+{"kind":"pooled","mode":"other-chain and other-class","group":"all","images":95,"imagesWithSameSiteReference":95,"G0pooled":0.6636,"G1pooled":0.8906,"G2pooled":0.8906,"G3pooled":1,"G4pooled":0.9994,"G0median":0.6449,"G1median":0.8774,"G2median":0.8774}
+{"kind":"pooled","mode":"other-chain and other-class","group":"drupal","images":38,"imagesWithSameSiteReference":38,"G0pooled":0.6236,"G1pooled":0.8815,"G2pooled":0.8815,"G3pooled":1,"G4pooled":0.9991,"G0median":0.6428,"G1median":0.8861,"G2median":0.8861}
+{"kind":"pooled","mode":"other-chain and other-class","group":"thunder","images":39,"imagesWithSameSiteReference":39,"G0pooled":0.6209,"G1pooled":0.8667,"G2pooled":0.8667,"G3pooled":1,"G4pooled":0.9996,"G0median":0.643,"G1median":0.8754,"G2median":0.8754}
+{"kind":"pooled","mode":"other-chain and other-class","group":"varbase","images":18,"imagesWithSameSiteReference":18,"G0pooled":0.7734,"G1pooled":0.9364,"G2pooled":0.9364,"G3pooled":0.9999,"G4pooled":0.9997,"G0median":0.8491,"G1median":0.975,"G2median":0.975}
+{"kind":"coverage","mode":"other-chain and other-class","group":"all","G0coverage":0.8018,"G0referenceShare":0.4523,"G1coverage":0.1404,"G1referenceShare":0.037}
+{"kind":"coverage","mode":"other-chain and other-class","group":"drupal","G0coverage":0.8098,"G0referenceShare":0.4495,"G1coverage":0.1592,"G1referenceShare":0.0405}
+{"kind":"coverage","mode":"other-chain and other-class","group":"thunder","G0coverage":0.8152,"G0referenceShare":0.4572,"G1coverage":0.164,"G1referenceShare":0.0409}
+{"kind":"coverage","mode":"other-chain and other-class","group":"varbase","G0coverage":0.7739,"G0referenceShare":0.4492,"G1coverage":0.0859,"G1referenceShare":0.0278}

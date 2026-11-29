@@ -1,0 +1,92 @@
+{
+	"regime":	"byte-exact totals (every span verified byte for byte, G4 rebased words included); coverage over the manifest's live payload bytes; references are the pack, the module and the same-site train images",
+	"module":	"scratch/p4/captures/_module/php8.5.tuned.wasm",
+	"pack":	"scratch/p4/p3/pack",
+	"exclude":	"none",
+	"images":	[{
+			"chain":	"drupal-admin",
+			"image":	"0000-r1-login.mem",
+			"arms":	{
+				"G0":	{
+					"nspan":	189790,
+					"dropped":	0,
+					"covered":	22530544,
+					"covered_live":	21775123,
+					"coverage":	0.99343633137874221,
+					"refs_raw":	1544859,
+					"refs_z":	582305,
+					"resid":	44578320,
+					"resid_z":	66193,
+					"total":	648498,
+					"mism":	0,
+					"cap_hits":	44016
+				},
+				"G1":	{
+					"nspan":	75223,
+					"dropped":	0,
+					"covered":	9038864,
+					"covered_live":	9038864,
+					"coverage":	0.41237589757777182,
+					"refs_raw":	626766,
+					"refs_z":	276162,
+					"resid":	58070000,
+					"resid_z":	2550150,
+					"total":	2826312,
+					"mism":	0,
+					"cap_hits":	64066
+				},
+				"G2":	{
+					"nspan":	75223,
+					"dropped":	0,
+					"covered":	9038864,
+					"covered_live":	9038864,
+					"coverage":	0.41237589757777182,
+					"refs_raw":	626766,
+					"refs_z":	276162,
+					"resid":	58070000,
+					"resid_z":	2550150,
+					"total":	2826312,
+					"mism":	0,
+					"cap_hits":	0
+				},
+				"G3":	{
+					"nspan":	0,
+					"dropped":	0,
+					"covered":	0,
+					"covered_live":	0,
+					"coverage":	0,
+					"refs_raw":	2,
+					"refs_z":	11,
+					"resid":	67108864,
+					"resid_z":	4303212,
+					"total":	4303223,
+					"mism":	0,
+					"cap_hits":	0
+				},
+				"G4":	{
+					"nspan":	930,
+					"dropped":	0,
+					"covered":	81016,
+					"covered_live":	81016,
+					"coverage":	0.0036961553706484312,
+					"refs_raw":	8612,
+					"refs_z":	3184,
+					"resid":	67027848,
+					"resid_z":	4291851,
+					"total":	4295035,
+					"mism":	0,
+					"cap_hits":	0
+				}
+			},
+			"bytes":	67108864,
+			"blocks":	136546,
+			"live_bytes":	21918992,
+			"heap_lo":	12805488,
+			"heap_hi":	36290560,
+			"family":	"dlmalloc",
+			"refs":	6,
+			"secs_scan":	1.7864546930068173,
+			"base_recomputed":	4303212
+		}],
+	"train_objects":	5612
+}

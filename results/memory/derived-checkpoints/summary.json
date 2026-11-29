@@ -1,0 +1,596 @@
+{
+  "segments": 49,
+  "chains": 32,
+  "runs": {
+    "run4": {
+      "D0": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": null,
+          "zstdLevel": 0
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 2.180501387360912,
+          "chainMedian": 3.0537203776144386,
+          "chainMin": 0.5827514861897598,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 5.971216533702073,
+          "chainMedian": 8.110749472956698,
+          "chainMin": 2.9549493687774886,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 2.857314016116059,
+            "written": 8.097621332924355
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 63.49376200206319,
+            "written": 49.66975572470218
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 1.1871671993384787,
+            "written": 3.4881609867211405
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 336.61765000002924,
+        "commitMsMax": 2681.363110000035,
+        "restoreMsMax": 1124.141226000036,
+        "segmentsWithCommitMedianOverOneSecond": 5
+      },
+      "D1": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 1,
+          "zstdLevel": 6
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 4.468872172185907,
+          "chainMedian": 4.455384405309451,
+          "chainMin": 2.3289991188115997,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 7.15767168404958,
+          "chainMedian": 8.491491198760299,
+          "chainMin": 3.9107203329189546,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 4.277361611408118,
+            "written": 8.562631084498928
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 76.52447347910594,
+            "written": 48.18620589162954
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 3.186480553649885,
+            "written": 4.742213293456615
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 511.85219700005837,
+        "commitMsMax": 2440.9240810000338,
+        "restoreMsMax": 334.5409070000169,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      },
+      "D2": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 1,
+          "zstdLevel": 0
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 3.254956926642175,
+          "chainMedian": 3.258619408394388,
+          "chainMin": 1.7126923517708759,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 5.2938968893063585,
+          "chainMedian": 6.640958006418531,
+          "chainMin": 2.802977424705228,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 3.1594214882628835,
+            "written": 6.537694134132075
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 66.92537692493082,
+            "written": 42.92117131023759
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 2.2776129664025513,
+            "written": 3.3785215503173425
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 359.85680899990257,
+        "commitMsMax": 1826.2356170000276,
+        "restoreMsMax": 417.55491399997845,
+        "segmentsWithCommitMedianOverOneSecond": 5
+      },
+      "D3": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": null,
+          "zstdLevel": 6
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 2.9820771111295135,
+          "chainMedian": 4.082263022055473,
+          "chainMin": 0.8171232699645694,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 8.093977512937236,
+          "chainMedian": 10.467204215169403,
+          "chainMin": 4.105678222474262,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 3.7656833293133736,
+            "written": 10.591639969164692
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 72.13657918201189,
+            "written": 56.326235017963626
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 1.6658836542127664,
+            "written": 4.895276143917895
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 454.7230419999978,
+        "commitMsMax": 2753.2664329999825,
+        "restoreMsMax": 330.5512759999838,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      }
+    },
+    "run6": {
+      "D0": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": null,
+          "zstdLevel": 0
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 2.180501387360912,
+          "chainMedian": 3.0537203776144386,
+          "chainMin": 0.5827514861897598,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 5.971216533702073,
+          "chainMedian": 8.110749472956698,
+          "chainMin": 2.9549493687774886,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 2.857314016116059,
+            "written": 8.097621332924355
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 63.49376200206319,
+            "written": 49.66975572470218
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 1.1871671993384787,
+            "written": 3.4881609867211405
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 323.69764200004283,
+        "commitMsMax": 2669.8933029999025,
+        "restoreMsMax": 1112.5243329999503,
+        "segmentsWithCommitMedianOverOneSecond": 5
+      },
+      "N1": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 0.5,
+          "zstdLevel": 6
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 4.649736526204628,
+          "chainMedian": 4.510213453040528,
+          "chainMin": 2.174789532178474,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 7.068502848611111,
+          "chainMedian": 8.574917655243441,
+          "chainMin": 3.683328173680907,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 4.52387143106493,
+            "written": 8.54421091969062
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 79.13785798222759,
+            "written": 47.34542841762763
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 3.256837397575603,
+            "written": 4.630810440214555
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 487.1683480000356,
+        "commitMsMax": 3494.7038400000893,
+        "restoreMsMax": 208.80113999999594,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      },
+      "N2": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 0.25,
+          "zstdLevel": 6
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 4.764554894840942,
+          "chainMedian": 4.566549776993755,
+          "chainMin": 2.1839191478145845,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 6.865620063975668,
+          "chainMedian": 8.025708331754863,
+          "chainMin": 3.6703718584733833,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 4.663887925406394,
+            "written": 8.136956537262028
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 79.54785487219597,
+            "written": 46.03105313223409
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 3.316852208662805,
+            "written": 4.596714214044642
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 488.1671530000167,
+        "commitMsMax": 3475.6838149998803,
+        "restoreMsMax": 205.2741110000061,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      },
+      "N3": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 1,
+          "zstdLevel": 6
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 4.501598821434097,
+          "chainMedian": 4.488244348845413,
+          "chainMin": 2.3395869067139157,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 7.296354390105333,
+          "chainMedian": 8.892962691723657,
+          "chainMin": 3.9206784408826656,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 4.3241602515302,
+            "written": 8.85098948708382
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 76.98368289588663,
+            "written": 48.528667040019094
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 3.1971237637425407,
+            "written": 4.762552943333798
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 485.38715999992564,
+        "commitMsMax": 3459.494639000157,
+        "restoreMsMax": 208.2760329999728,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      },
+      "N4": {
+        "settings": {
+          "maxChain": 8,
+          "maxBloat": 0.5,
+          "zstdLevel": 9
+        },
+        "segments": 49,
+        "storedVersusPlain": {
+          "byteWeighted": 4.691161825769967,
+          "chainMedian": 4.550698407805651,
+          "chainMin": 2.196504007289344,
+          "chains": 32
+        },
+        "writtenVersusPlain": {
+          "byteWeighted": 7.135363769576499,
+          "chainMedian": 8.642698210780539,
+          "chainMin": 3.7203968341739793,
+          "chains": 32
+        },
+        "families": {
+          "php (drupal and thunder)": {
+            "segments": 32,
+            "stored": 4.56043193174693,
+            "written": 8.620775697606343
+          },
+          "gmux": {
+            "segments": 3,
+            "stored": 79.20666570015563,
+            "written": 47.44130309657787
+          },
+          "varbase": {
+            "segments": 14,
+            "stored": 3.2893098634914044,
+            "written": 4.67783463756223
+          }
+        },
+        "restoresExact": true,
+        "commitMsMedianOfMedians": 625.2515809999313,
+        "commitMsMax": 4293.830672000069,
+        "restoreMsMax": 203.44613799999934,
+        "segmentsWithCommitMedianOverOneSecond": 8
+      }
+    }
+  },
+  "gmuxMachine": {
+    "memoryBytes": 133562368,
+    "moduleImageBytes": 0,
+    "exact": [
+      {
+        "checkpoint": "C1 idle",
+        "mismatchBytes": 0,
+        "mismatchBlocks": 0
+      },
+      {
+        "checkpoint": "C2 short command",
+        "mismatchBytes": 0,
+        "mismatchBlocks": 0
+      },
+      {
+        "checkpoint": "C3 mid-run sha256",
+        "mismatchBytes": 0,
+        "mismatchBlocks": 0
+      }
+    ],
+    "continuation": {
+      "derivedC3": [
+        {
+          "restoreMs": 33.29779099999723,
+          "diffOutsideScratch": 534494,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 58.108499999987544,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 32.748374999995576,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 29.775458999996772,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 80.59854100001394,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        }
+      ],
+      "rawC3": [
+        {
+          "restoreMs": 139.23604100002558,
+          "diffOutsideScratch": 534515,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 77.08120799998869,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 40.35920800000895,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 42.04983299999731,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        },
+        {
+          "restoreMs": 39.54449999998906,
+          "diffOutsideScratch": 534495,
+          "alive": true,
+          "sum": true,
+          "crashed": "null"
+        }
+      ],
+      "derivedC1": [
+        {
+          "restoreMs": 67.86662500002421,
+          "diffOutsideScratch": 367,
+          "alive": true,
+          "sum": null,
+          "crashed": "null"
+        }
+      ],
+      "derivedC2": [
+        {
+          "restoreMs": 47.32500000001164,
+          "diffOutsideScratch": 123,
+          "alive": true,
+          "sum": null,
+          "crashed": "null"
+        }
+      ]
+    },
+    "bytes": {
+      "C1 idle": {
+        "full image": 133562368,
+        "full image, deflated": 1260440,
+        "dirty pages packed": 12387060,
+        "dirty pages packed, deflated": 1138393,
+        "derived blocks": 1305059
+      },
+      "C2 short command": {
+        "full image": 133562368,
+        "full image, deflated": 1260454,
+        "dirty pages packed": 4849960,
+        "dirty pages packed, deflated": 375754,
+        "derived blocks": 40660
+      },
+      "C3 mid-run sha256": {
+        "full image": 133562368,
+        "full image, deflated": 1263129,
+        "dirty pages packed": 4653340,
+        "dirty pages packed, deflated": 355779,
+        "derived blocks": 35411
+      }
+    }
+  },
+  "restoreMsByDeltaRows": {
+    "0": {
+      "n": 1,
+      "median": 80.85712699999999
+    },
+    "1": {
+      "n": 1,
+      "median": 72.93458899999996
+    },
+    "2": {
+      "n": 1,
+      "median": 73.27896699999997
+    },
+    "3": {
+      "n": 1,
+      "median": 74.69445599999995
+    },
+    "4": {
+      "n": 1,
+      "median": 76.4021929999999
+    },
+    "5": {
+      "n": 1,
+      "median": 76.8450499999999
+    },
+    "6": {
+      "n": 1,
+      "median": 79.0012929999998
+    },
+    "7": {
+      "n": 1,
+      "median": 81.88452000000007
+    },
+    "8": {
+      "n": 1,
+      "median": 81.74062099999992
+    },
+    "9": {
+      "n": 1,
+      "median": 85.97199900000032
+    },
+    "10": {
+      "n": 1,
+      "median": 88.10959100000036
+    },
+    "11": {
+      "n": 1,
+      "median": 86.92491100000007
+    },
+    "12": {
+      "n": 1,
+      "median": 52.13234300000022
+    },
+    "13": {
+      "n": 1,
+      "median": 73.26273800000035
+    },
+    "14": {
+      "n": 1,
+      "median": 74.7419660000005
+    },
+    "15": {
+      "n": 4,
+      "median": 79.73974799999996
+    },
+    "16": {
+      "n": 5,
+      "median": 82.88665399999991
+    }
+  }
+}

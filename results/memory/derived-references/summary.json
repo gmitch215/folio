@@ -1,0 +1,215 @@
+{
+  "rule": "pooled total over pooled baseline at most 0.90",
+  "modes": {
+    "all train references": {
+      "all": {
+        "images": 95,
+        "ratios": {
+          "G0": 0.5466,
+          "G1": 0.8377,
+          "G2": 0.8377,
+          "G3": 1,
+          "G4": 0.9994
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "drupal": {
+        "images": 38,
+        "ratios": {
+          "G0": 0.5129,
+          "G1": 0.8223,
+          "G2": 0.8223,
+          "G3": 1,
+          "G4": 0.9991
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "thunder": {
+        "images": 39,
+        "ratios": {
+          "G0": 0.5342,
+          "G1": 0.8249,
+          "G2": 0.8249,
+          "G3": 1,
+          "G4": 0.9996
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "varbase": {
+        "images": 18,
+        "ratios": {
+          "G0": 0.6047,
+          "G1": 0.8747,
+          "G2": 0.8747,
+          "G3": 0.9999,
+          "G4": 0.9997
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      }
+    },
+    "other-chain": {
+      "all": {
+        "images": 95,
+        "ratios": {
+          "G0": 0.6622,
+          "G1": 0.8909,
+          "G2": 0.8909,
+          "G3": 1,
+          "G4": 0.9994
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "drupal": {
+        "images": 38,
+        "ratios": {
+          "G0": 0.6177,
+          "G1": 0.8809,
+          "G2": 0.8809,
+          "G3": 1,
+          "G4": 0.9991
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "thunder": {
+        "images": 39,
+        "ratios": {
+          "G0": 0.6219,
+          "G1": 0.8682,
+          "G2": 0.8682,
+          "G3": 1,
+          "G4": 0.9996
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "varbase": {
+        "images": 18,
+        "ratios": {
+          "G0": 0.7739,
+          "G1": 0.9363,
+          "G2": 0.9363,
+          "G3": 0.9999,
+          "G4": 0.9997
+        },
+        "met": {
+          "G0": true,
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        }
+      }
+    },
+    "other-chain and other-class": {
+      "all": {
+        "images": 95,
+        "ratios": {
+          "G0": 0.6636,
+          "G1": 0.8906,
+          "G2": 0.8906,
+          "G3": 1,
+          "G4": 0.9994
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "drupal": {
+        "images": 38,
+        "ratios": {
+          "G0": 0.6236,
+          "G1": 0.8815,
+          "G2": 0.8815,
+          "G3": 1,
+          "G4": 0.9991
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "thunder": {
+        "images": 39,
+        "ratios": {
+          "G0": 0.6209,
+          "G1": 0.8667,
+          "G2": 0.8667,
+          "G3": 1,
+          "G4": 0.9996
+        },
+        "met": {
+          "G0": true,
+          "G1": true,
+          "G2": true,
+          "G3": false,
+          "G4": false
+        }
+      },
+      "varbase": {
+        "images": 18,
+        "ratios": {
+          "G0": 0.7734,
+          "G1": 0.9364,
+          "G2": 0.9364,
+          "G3": 0.9999,
+          "G4": 0.9997
+        },
+        "met": {
+          "G0": true,
+          "G1": false,
+          "G2": false,
+          "G3": false,
+          "G4": false
+        }
+      }
+    }
+  }
+}

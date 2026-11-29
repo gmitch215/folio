@@ -1,0 +1,95 @@
+{
+  "schema": "folio.study.v1",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 3157,
+      "sha256": "6f84d01698e2732f42286cd2203e3f9ce92bca3ac0c21238ea2e6783eccae1b8"
+    },
+    {
+      "path": "prov-all-drupal.json",
+      "bytes": 68898,
+      "sha256": "8c70e94c301e908dc2fbc517c2789ba8fb7aaceca717cc9adcf9eed07fde7bda"
+    },
+    {
+      "path": "prov-all-thunder.json",
+      "bytes": 70723,
+      "sha256": "ebbd90ec8c17f338a00832b8eb19642d99f1c447ab963a7a937dda3535693c7c"
+    },
+    {
+      "path": "prov-all-varbase.json",
+      "bytes": 32919,
+      "sha256": "dc5baf6ca0bd32d7a30901e578bbd3c59d369ceb23562373d57fd5bb520dacaa"
+    },
+    {
+      "path": "prov-chain-drupal.json",
+      "bytes": 68910,
+      "sha256": "c9a5bfead3eda7e637fb3ee9f7bd76dab9a4b2dc56fb086a1118e5e16c2d30bc"
+    },
+    {
+      "path": "prov-chain-thunder.json",
+      "bytes": 70714,
+      "sha256": "928412909d3ae21bff9eded2d9a4e47b10e8df8310376d5e3e45574ebce0de72"
+    },
+    {
+      "path": "prov-chain-varbase.json",
+      "bytes": 32888,
+      "sha256": "dd285ab319dfb9e3477d7e5b73c3140518ad62643f6cbf1c3e25303e3f12f728"
+    },
+    {
+      "path": "prov-check-drupal-drupal.json",
+      "bytes": 2164,
+      "sha256": "50cd88f2aae1a0c52b9adf7955c0854b7fb2ac4d47c52286c3c4889077af24f0"
+    },
+    {
+      "path": "prov-check-thunder-thunder.json",
+      "bytes": 2167,
+      "sha256": "06a83d901aa3432afaaa4ee2ba17cef71a6afcf54812c266d2070032f63ec941"
+    },
+    {
+      "path": "prov-check-varbase-varbase.json",
+      "bytes": 2176,
+      "sha256": "652c8499b7425ee9608dcf7a5cdd69a607ca306680e2e898db5ea64e29751622"
+    },
+    {
+      "path": "prov-class-drupal.json",
+      "bytes": 68914,
+      "sha256": "1973a8abe015cb2fd409fb0a1320e10f4dafc1d18528fdd8ff0ed02cc616da41"
+    },
+    {
+      "path": "prov-class-thunder.json",
+      "bytes": 70707,
+      "sha256": "8dac846b983a406b0ab7115c9fb41918ea699a1cea3b3bb4b8677975610fb370"
+    },
+    {
+      "path": "prov-class-varbase.json",
+      "bytes": 32895,
+      "sha256": "1a691cff2c6d2d5a3220c0e8e038c7fbb86035963cfa3f2cccaecbf6ba342559"
+    },
+    {
+      "path": "raw.jsonl",
+      "bytes": 4881,
+      "sha256": "b3d9f3ac8e5e425673a667f44c7efa342aa59b987c207c79f7f3920bec145153"
+    },
+    {
+      "path": "summary-all.txt",
+      "bytes": 1456,
+      "sha256": "2d1060eefdd0056e090678b4508a5bd3687d5e54c6eb91e062e6b5a4a6f86fbd"
+    },
+    {
+      "path": "summary-chain.txt",
+      "bytes": 1466,
+      "sha256": "6ba890af77cb18b9b6526cd6a8835851cda20125621f1aecbb01d4b5e0f7b094"
+    },
+    {
+      "path": "summary-class.txt",
+      "bytes": 1466,
+      "sha256": "162f6ccd90eb1508978fd72be1fa1590bf4c81635b33f23f1d2cb0d6dc57f584"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 4186,
+      "sha256": "76cb68a78d466228054700cae433e1d92c50178d1f7612152aff662966e5fa61"
+    }
+  ]
+}

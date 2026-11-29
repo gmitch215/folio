@@ -1,0 +1,30 @@
+{
+  "commits": 100000,
+  "pages": 64,
+  "editsPerCommit": 16,
+  "samples": 50,
+  "finalRestoreExact": true,
+  "rssBytes": {
+    "min": 185307136,
+    "max": 204554240
+  },
+  "heapUsedBytes": {
+    "min": 7265672,
+    "max": 11391040
+  },
+  "codecMemoryBytes": {
+    "min": 1835008,
+    "max": 1835008
+  },
+  "persistUsedBytes": {
+    "min": 1490592,
+    "max": 1490592
+  },
+  "liveRows": {
+    "min": 8,
+    "max": 32
+  },
+  "compactions": 43989,
+  "worstCommitMs": 132,
+  "node": "v26.10.0"
+}
