@@ -8,6 +8,11 @@ Linear memory that outlives one call: page directories, growth limits, boot imag
 - `elastic.ts`: `ElasticRegion` and `AsyncElasticRegion`, a byte range larger than the window of
   chunk frames that holds it. Misses fetch from a holder; write-back raises a chunk's version.
   Exported by `./memory`.
+- `reuse.ts`: `MemoryPool`, a weak pool of dropped `WebAssembly.Memory` objects by key. A claim
+  returns a kept memory that fits the descriptor, zeroed and grown to the initial size, or a new
+  one. Exported by `./memory`.
+- `import-memory.ts`: `importMemory`, which moves a module's one defined memory to an `env.memory`
+  import so the host can pass a pooled memory in. Exported by `./memory`.
 - `elastic-sql.ts`: `sqlHolder`, a holder over one Durable Object SQL table. Exported by `./memory`.
 - `elastic-peer.ts`: `peerHolder` and `peerStore`, a holder over peer objects. Exported by `./memory`.
 - `bake.ts`: captures a booted memory as an image, checks it against a module, and bakes it into
