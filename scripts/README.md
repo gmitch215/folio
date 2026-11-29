@@ -84,6 +84,11 @@ every page and draw the Mermaid and math fences.
 `scripts/research/derived.ts price` prices a chain of raw memory images under the derived codec and
 against page-hash checkpoints, so a workload can be measured before it adopts `./derived`.
 
+`derived-pager-store.ts` and `derived-tiered-store.ts` are page stores for the paged-module pager in
+`elastic-pager.ts`: evicted 64 KiB pages held as derived blocks in memory, and as a bounded pool of
+blocks that spills the oldest to SQLite rows. `derived-pager-php.ts` runs the translated PHP
+interpreter in Node over a pager with each store (`matrix` writes the `derived-pager` study).
+
 `scripts/research/` holds the studies behind the Independent Corpus and boot image sections of `TECHNICAL_REPORT.md`. Every
 harness writes a new `raw.jsonl` and refuses to overwrite an existing one. Each raw file starts with
 an environment record that names the runtime, hardware and a SHA256 of every source file it ran.

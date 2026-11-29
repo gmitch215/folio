@@ -12,3 +12,4 @@ Shared backing, large arenas and page leases. See [Results](../README.md) for th
 - [derived-owner](derived-owner/README.md)
 - [derived-checkpoints](derived-checkpoints/README.md)
 - [derived-references](derived-references/README.md)
+- [derived-pager](derived-pager/README.md)

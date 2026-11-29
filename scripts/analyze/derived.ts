@@ -299,7 +299,50 @@ function references(rows: Row[]) {
 	};
 }
 
+function pager(rows: Row[]) {
+	const runs = of(rows, 'run');
+	const keys = [...new Set(runs.map((r) => `${r.shape}|${r.which}|${r.n}|${r.pool}`))];
+	const cells = keys.map((key) => {
+		const group = runs.filter((r) => `${r.shape}|${r.which}|${r.n}|${r.pool}` === key);
+		const first = group[0]!;
+		const ms = numbers(group.map((r) => r.ms));
+		return {
+			shape: first.shape,
+			arm: first.arm,
+			n: first.n,
+			poolMiB: first.which === 'tiered' ? first.pool : null,
+			runs: group.length,
+			outputs: [...new Set(group.map((r) => r.output))],
+			msMedian: median(ms),
+			msMin: Math.min(...ms),
+			msMax: Math.max(...ms),
+			logicalMiB: first.logicalMiB,
+			physicalMiB: first.physicalMiB,
+			storeMiB: first.storeMiB,
+			peakStoreMiB: first.peakStoreMiB,
+			hardFaults: first.hard,
+			writebacks: first.writebacks,
+			spillWrites: first.extra?.spillWrites ?? null,
+			spillReads: first.extra?.spillReads ?? null
+		};
+	});
+	const sizes = [...new Set(cells.map((c) => c.n))];
+	const exactAt = Object.fromEntries(
+		sizes.map((n) => [
+			n,
+			new Set(cells.filter((c) => c.n === n).flatMap((c) => c.outputs)).size === 1
+		])
+	);
+	return {
+		runs: runs.length,
+		cells,
+		sameOutputAtEachSize: exactAt,
+		moduleBytes: Object.fromEntries(of(rows, 'module').map((r) => [r.shape, r.bytes]))
+	};
+}
+
 const STUDIES: Record<string, (rows: Row[]) => unknown> = {
+	'derived-pager': pager,
 	'derived-references': references,
 	'derived-checkpoints': checkpoints,
 	'derived-owner': owner,

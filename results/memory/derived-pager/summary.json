@@ -1,0 +1,329 @@
+{
+  "runs": 45,
+  "cells": [
+    {
+      "shape": "dirty",
+      "arm": "all frames, raw",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 5124,
+      "msMin": 5055,
+      "msMax": 5148,
+      "logicalMiB": 305.8,
+      "physicalMiB": 305.8,
+      "storeMiB": 0,
+      "peakStoreMiB": 0,
+      "hardFaults": 0,
+      "writebacks": 0,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, raw store",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 5421,
+      "msMin": 5233,
+      "msMax": 5426,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.8,
+      "storeMiB": 224.94,
+      "peakStoreMiB": 224.94,
+      "hardFaults": 3520,
+      "writebacks": 6843,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, derived pool",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 5481,
+      "msMin": 5338,
+      "msMax": 5514,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.8,
+      "storeMiB": 32.93,
+      "peakStoreMiB": 32.93,
+      "hardFaults": 3520,
+      "writebacks": 6843,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, derived 2 MiB pool + sqlite",
+      "n": 1500,
+      "poolMiB": 2,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 6648,
+      "msMin": 6447,
+      "msMax": 6678,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.8,
+      "storeMiB": 1.96,
+      "peakStoreMiB": 2.06,
+      "hardFaults": 3520,
+      "writebacks": 6843,
+      "spillWrites": 6733,
+      "spillReads": 3408
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, derived 8 MiB pool + sqlite",
+      "n": 1500,
+      "poolMiB": 8,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 6309,
+      "msMin": 6264,
+      "msMax": 6452,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.8,
+      "storeMiB": 7.97,
+      "peakStoreMiB": 8.06,
+      "hardFaults": 3520,
+      "writebacks": 6843,
+      "spillWrites": 6498,
+      "spillReads": 3246
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, derived pool",
+      "n": 3000,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1502187840 n=3000 bytes=196487424"
+      ],
+      "msMedian": 10521,
+      "msMin": 10385,
+      "msMax": 10921,
+      "logicalMiB": 333.8,
+      "physicalMiB": 21.8,
+      "storeMiB": 65.97,
+      "peakStoreMiB": 65.97,
+      "hardFaults": 7612,
+      "writebacks": 12432,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "dirty",
+      "arm": "256 frames, derived 4 MiB pool + sqlite",
+      "n": 3000,
+      "poolMiB": 4,
+      "runs": 3,
+      "outputs": [
+        "sum=1502187840 n=3000 bytes=196487424"
+      ],
+      "msMedian": 12748,
+      "msMin": 12549,
+      "msMax": 12786,
+      "logicalMiB": 333.8,
+      "physicalMiB": 21.8,
+      "storeMiB": 3.99,
+      "peakStoreMiB": 4.06,
+      "hardFaults": 7612,
+      "writebacks": 12432,
+      "spillWrites": 12273,
+      "spillReads": 7444
+    },
+    {
+      "shape": "call",
+      "arm": "all frames, raw",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 6583,
+      "msMin": 6471,
+      "msMax": 6632,
+      "logicalMiB": 305.6,
+      "physicalMiB": 305.6,
+      "storeMiB": 0,
+      "peakStoreMiB": 0,
+      "hardFaults": 0,
+      "writebacks": 0,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, raw store",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 6619,
+      "msMin": 6550,
+      "msMax": 6723,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.6,
+      "storeMiB": 99.13,
+      "peakStoreMiB": 99.13,
+      "hardFaults": 3483,
+      "writebacks": 2050,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, derived pool",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 6650,
+      "msMin": 6632,
+      "msMax": 6846,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.6,
+      "storeMiB": 32.93,
+      "peakStoreMiB": 32.93,
+      "hardFaults": 3483,
+      "writebacks": 2050,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, derived 2 MiB pool + sqlite",
+      "n": 1500,
+      "poolMiB": 2,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 7249,
+      "msMin": 7132,
+      "msMax": 7261,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.6,
+      "storeMiB": 1.99,
+      "peakStoreMiB": 2.06,
+      "hardFaults": 3483,
+      "writebacks": 2050,
+      "spillWrites": 2026,
+      "spillReads": 3408
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, derived 8 MiB pool + sqlite",
+      "n": 1500,
+      "poolMiB": 8,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 7254,
+      "msMin": 7217,
+      "msMax": 7276,
+      "logicalMiB": 237.7,
+      "physicalMiB": 21.6,
+      "storeMiB": 8,
+      "peakStoreMiB": 8.06,
+      "hardFaults": 3483,
+      "writebacks": 2050,
+      "spillWrites": 1936,
+      "spillReads": 3241
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, derived pool",
+      "n": 3000,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1502187840 n=3000 bytes=196487424"
+      ],
+      "msMedian": 13468,
+      "msMin": 13360,
+      "msMax": 13703,
+      "logicalMiB": 333.8,
+      "physicalMiB": 21.6,
+      "storeMiB": 65.97,
+      "peakStoreMiB": 65.97,
+      "hardFaults": 7575,
+      "writebacks": 4639,
+      "spillWrites": null,
+      "spillReads": null
+    },
+    {
+      "shape": "call",
+      "arm": "256 frames, derived 4 MiB pool + sqlite",
+      "n": 3000,
+      "poolMiB": 4,
+      "runs": 3,
+      "outputs": [
+        "sum=1502187840 n=3000 bytes=196487424"
+      ],
+      "msMedian": 15056,
+      "msMin": 14557,
+      "msMax": 15265,
+      "logicalMiB": 333.8,
+      "physicalMiB": 21.6,
+      "storeMiB": 3.97,
+      "peakStoreMiB": 4.06,
+      "hardFaults": 7575,
+      "writebacks": 4639,
+      "spillWrites": 4615,
+      "spillReads": 7442
+    },
+    {
+      "shape": "native",
+      "arm": "native, untranslated",
+      "n": 1500,
+      "poolMiB": null,
+      "runs": 3,
+      "outputs": [
+        "sum=1582198512 n=1500 bytes=98183424"
+      ],
+      "msMedian": 4240,
+      "msMin": 4017,
+      "msMax": 4445,
+      "logicalMiB": 238.1,
+      "physicalMiB": 238.1,
+      "storeMiB": 0,
+      "peakStoreMiB": 0,
+      "hardFaults": 0,
+      "writebacks": 0,
+      "spillWrites": null,
+      "spillReads": null
+    }
+  ],
+  "sameOutputAtEachSize": {
+    "1500": true,
+    "3000": true
+  },
+  "moduleBytes": {
+    "dirty": 44590928,
+    "call": 18607583,
+    "shipped": 14216041
+  }
+}
