@@ -1,0 +1,9 @@
+{
+	"name": "folio-derived-extent",
+	"main": "worker.ts",
+	"compatibility_date": "2026-10-20",
+	"workers_dev": true,
+	"rules": [{ "type": "Data", "globs": ["**/*.blocks"], "fallthrough": true }],
+	"durable_objects": { "bindings": [{ "name": "ARM", "class_name": "Arm" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arm"] }]
+}
