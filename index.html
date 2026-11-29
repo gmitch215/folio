@@ -50,7 +50,10 @@ module's own bytes, a small edit of the earlier version, a word delta or compres
 translated PHP interpreter ran a 238 MiB heap in 22 MiB of frames plus a derived pool, with the
 same output as the all-resident run. Offline, derived checkpoints priced at 419.5x against 29.8x
 for page hashes, and the decoder is 71 KB of Wasm. The growth governor turns an oversized
-allocation into a failure the guest can report.</li>
+allocation into a failure the guest can report. A guest that is dropped and booted again in the
+same isolate can take its predecessor's memory, so the isolate holds one heap where it held two:
+a 100 MiB machine restored exact 6 of 6 times into its predecessor's memory and 0 of 6 into a new
+one.</li>
 <li><strong>State.</strong> Checkpoints restore a private instance between jobs. Boot images start a module from a
 booted memory. Continuations run a guest across Durable Object alarm events and commit only the
 pages that changed.</li>
@@ -85,6 +88,12 @@ every page it brings back.</p>
 <td>Capacity</td>
 <td>Growth governor, elastic regions, page directory and leases</td>
 <td>Refuse <code>memory.grow</code> past a byte cap, hold a byte range larger than its frames, and hold bounded pages</td>
+<td><a href="documents/docs_modules_memory.html">Memory</a></td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Memory reuse</td>
+<td>Give a dropped guest's memory to its successor, and rewrite a module to import the memory it is given</td>
 <td><a href="documents/docs_modules_memory.html">Memory</a></td>
 </tr>
 <tr>
@@ -180,6 +189,7 @@ digests with the serial run.</li>
 one.</li>
 <li><code>boot-image</code> bakes captured memory into a module.</li>
 <li><code>growth-governor</code> caps <code>memory.grow</code> on a guest's memory and shows the guest's failed allocation.</li>
+<li><code>memory-reuse</code> boots a guest into the memory of one it dropped.</li>
 <li><code>continuation</code> runs a guest across alarm events with checkpoints in storage, including a paged guest
 whose memory is larger than its <code>WebAssembly.Memory</code>.</li>
 </ul>
@@ -217,7 +227,7 @@ whose memory is larger than its <code>WebAssembly.Memory</code>.</li>
 <tr>
 <td><code>@gmitch215/folio/memory</code></td>
 <td>Portable</td>
-<td>Page directories and leases, the growth governor and elastic regions</td>
+<td>Page directories and leases, the growth governor, elastic regions and memory reuse</td>
 <td><a href="documents/docs_modules_memory.html">Memory</a></td>
 </tr>
 <tr>

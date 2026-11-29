@@ -956,6 +956,34 @@ default) and <code>workers</code>.</p>
 <td>Refetches of a page whose bytes failed verification.</td>
 </tr>
 <tr>
+<td><code>importMemory(bytes, options)</code></td>
+<td><code>module</code></td>
+<td><code>string</code></td>
+<td><code>env</code></td>
+<td>Import module name of the memory the rewritten module takes.</td>
+</tr>
+<tr>
+<td><code>importMemory(bytes, options)</code></td>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td><code>memory</code></td>
+<td>Import field name of that memory.</td>
+</tr>
+<tr>
+<td><code>pool.claim(key, descriptor, options)</code></td>
+<td><code>zero</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>Zero a reused memory. <code>false</code> when the caller overwrites every byte.</td>
+</tr>
+<tr>
+<td><code>pool.claim(key, descriptor, options)</code></td>
+<td><code>acceptLarger</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>Take a kept memory larger than <code>descriptor.initial</code> pages. <code>false</code> declines it.</td>
+</tr>
+<tr>
 <td>elastic regions</td>
 <td><code>byteLength</code></td>
 <td><code>number</code></td>

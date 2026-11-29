@@ -212,6 +212,11 @@ that never evicts. The four arms that hoist build to bytes 671 to 971 larger, an
 not are unchanged
 (<a href="TECHNICAL_REPORT.html#elastic-memory-study">Elastic Memory Study</a>,
 <a href="https://github.com/gmitch215/folio/blob/master/results/execution/epoch-arm/README.md">epoch-arm</a>).</p>
+<p><strong>Memory reuse avoids two heaps and does not shrink one.</strong> A dropped memory is handed to the next
+guest only inside one isolate, a reused memory keeps the largest size any guest gave it, and the
+module has to import its memory. The collector may take a kept memory before the claim, and the
+claim then allocates a new one
+(<a href="TECHNICAL_REPORT.html#reusing-a-dropped-memory">Reusing a Dropped Memory</a>).</p>
 <p><strong>The managed page plane misses its gate.</strong> Dense runs miss the p90 rule on days 1 and 2, the
 unpaged pair reads 5.8x, and the time model misses on the chase cells. One call returned after 1,012
 s and the cause is not found (<a href="TECHNICAL_REPORT.html#elastic-memory-study">Elastic Memory Study</a>).</p>

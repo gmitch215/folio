@@ -16,14 +16,14 @@
 <div class="tsd-comment tsd-typography"><p>A <code>CheckpointStore</code> that keeps pages as derived blocks and reports what it wrote.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">DerivedCheckpointStore</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-call-signature" href="#commit-1">commit</a><span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">manifest</span><span class="tsd-signature-symbol">:</span> <a href="continuation.CheckpointManifest.html" class="tsd-signature-type tsd-kind-interface">CheckpointManifest</a><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">pages</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Map</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#flush-1">flush</a><span class="tsd-signature-symbol">?</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#latest-1">latest</a><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="continuation.CheckpointManifest.html" class="tsd-signature-type tsd-kind-interface">CheckpointManifest</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#pages-1">pages</a><span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">epoch</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">indexes</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Map</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-call-signature" href="#stats-1">stats</a><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <a href="derived.DerivedStoreStats.html" class="tsd-signature-type tsd-kind-interface">DerivedStoreStats</a><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
-<section class="tsd-panel tsd-hierarchy" data-refl="2990">
+<section class="tsd-panel tsd-hierarchy" data-refl="3056">
 <h4>Hierarchy (<a href="../hierarchy.html#derived.DerivedCheckpointStore">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="continuation.CheckpointStore.html" class="tsd-signature-type tsd-kind-interface">CheckpointStore</a>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">DerivedCheckpointStore</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/derived/checkpoint.ts#L60">src/derived/checkpoint.ts:60</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/derived/checkpoint.ts#L60">src/derived/checkpoint.ts:60</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -54,7 +54,7 @@
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="continuation.CheckpointStore.html">CheckpointStore</a>.<a href="continuation.CheckpointStore.html#commit">commit</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/memory/continuation.ts#L147">src/memory/continuation.ts:147</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/memory/continuation.ts#L147">src/memory/continuation.ts:147</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="flush"><code class="tsd-tag">Optional</code><span>flush</span><a href="#flush" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -64,7 +64,7 @@
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="continuation.CheckpointStore.html">CheckpointStore</a>.<a href="continuation.CheckpointStore.html#flush">flush</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/memory/continuation.ts#L148">src/memory/continuation.ts:148</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/memory/continuation.ts#L148">src/memory/continuation.ts:148</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="latest"><span>latest</span><a href="#latest" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -74,7 +74,7 @@
 <h4 class="tsd-returns-title">Returns <a href="continuation.CheckpointManifest.html" class="tsd-signature-type tsd-kind-interface">CheckpointManifest</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="continuation.CheckpointStore.html">CheckpointStore</a>.<a href="continuation.CheckpointStore.html#latest">latest</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/memory/continuation.ts#L145">src/memory/continuation.ts:145</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/memory/continuation.ts#L145">src/memory/continuation.ts:145</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="pages"><span>pages</span><a href="#pages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -89,7 +89,7 @@
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Map</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="continuation.CheckpointStore.html">CheckpointStore</a>.<a href="continuation.CheckpointStore.html#pages">pages</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/memory/continuation.ts#L146">src/memory/continuation.ts:146</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/memory/continuation.ts#L146">src/memory/continuation.ts:146</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stats"><span>stats</span><a href="#stats" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -100,7 +100,7 @@
 </div>
 <h4 class="tsd-returns-title">Returns <a href="derived.DerivedStoreStats.html" class="tsd-signature-type tsd-kind-interface">DerivedStoreStats</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/af0544b0ad4e4ced917d781ee198855ee6cf086a/src/derived/checkpoint.ts#L62">src/derived/checkpoint.ts:62</a></li></ul></aside></div></li></ul></section></section></details></main>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/5b3721e6267a34f0e1d44b32daf55cc4b7d5acab/src/derived/checkpoint.ts#L62">src/derived/checkpoint.ts:62</a></li></ul></aside></div></li></ul></section></section></details></main>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

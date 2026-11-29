@@ -47,7 +47,7 @@ and reach is <a href="docs_modules_workers.html">Workers</a> and <a href="docs_m
 <tr>
 <td><code>@gmitch215/folio/memory</code></td>
 <td>Portable</td>
-<td>The growth governor, page directories and leases, and elastic regions</td>
+<td>The growth governor, page directories and leases, elastic regions and memory reuse</td>
 <td><a href="docs_modules_memory.html">Memory</a></td>
 </tr>
 <tr>
@@ -87,6 +87,8 @@ let the router choose, in <a href="docs_modules_folds-and-certificates.html">Fol
 cannot share physical memory, so that backend copies snapshots or learned byte ranges.</li>
 <li><strong>A browser page.</strong> Use <a href="docs_modules_browser.html">Browser</a> when the runtime has no JSPI.</li>
 <li><strong>A guest that must not exceed a memory size.</strong> Use the growth governor in <a href="docs_modules_memory.html">Memory</a>.</li>
+<li><strong>A guest dropped and booted again in the same isolate.</strong> Reuse its memory with the pool in
+<a href="docs_modules_memory.html#reusing-a-dropped-memory">Memory</a>.</li>
 <li><strong>A module that boots slowly.</strong> Bake the booted heap into the module with <a href="docs_modules_boot.html">Boot</a>.</li>
 <li><strong>A job that needs more CPU than one Durable Object event allows.</strong> Use
 <a href="docs_modules_continuation.html">Continuation</a>.</li>
