@@ -23,6 +23,16 @@
 	"included); coverage over the manifest's live payload bytes; references are the pack, "        \
 	"the module and the same-site train images"
 
+// reference filter: every same-site train image, or only those outside the held image's capture
+// directory (other-class also drops the same leading route word, drupal-warm-admin is warm)
+enum
+{
+	PV_KEEP_ALL,
+	PV_KEEP_OTHER_CHAIN,
+	PV_KEEP_OTHER_CLASS
+};
+static const char* const pv_keep_names[3] = {"none", "other-chain", "other-class"};
+
 // #region types
 
 // a live payload [a, b) and its typed class (K_CLASS, K_FUNC or K_TEXT), or K_NONE
@@ -50,7 +60,7 @@ typedef struct {
 	size_t n, cap;
 } pv_spans;
 
-// a typed object of a train image, keyed for the G4 join
+// a typed object of a train image (art is the train index), keyed for the G4 join
 typedef struct {
 	uint64_t key, a, n, lo, hi;
 	uint32_t art;
@@ -247,7 +257,7 @@ static void pv_sort_objs(pv_obj* o, size_t n) {
 
 // #region spans
 
-// G0: every greedy match of the corpus scan
+// G0: every greedy match of the corpus scan, as P3 counts them
 static int pv_g0(const dm_p4_corpus* c, const uint8_t* img, size_t n, pv_spans* o, uint64_t* cap) {
 	dm_p4_matches ms = {0};
 	int rc = dm_p4_scan(c, img, n, &ms);
@@ -329,10 +339,11 @@ static int pv_g3(
 	return rc;
 }
 
-// G4: typed payloads whose same-class train twin matches after the heap words move by one delta
+// G4: typed payloads whose same-class train twin matches after the heap words move by one delta;
+// gart maps a train index to its artifact in c, or UINT32_MAX when the filter dropped it
 static int pv_g4(
 	const dm_p4_corpus* c, const uint8_t* img, size_t n, uint64_t lo, uint64_t hi, const pv_blk* b,
-	size_t nb, const pv_obj* tr, size_t ntr, pv_spans* o, size_t* mism
+	size_t nb, const pv_obj* tr, size_t ntr, const uint32_t* gart, pv_spans* o, size_t* mism
 ) {
 	for (size_t i = 0; i < nb; i++) {
 		uint64_t len = b[i].b - b[i].a;
@@ -349,9 +360,10 @@ static int pv_g4(
 		}
 		int tried = 0, done = 0;
 		for (size_t j = l; !done && j < ntr && tr[j].key == key; j++) {
-			if (tr[j].n != len || tr[j].cls != b[i].cls) continue;
+			uint32_t ga = gart[tr[j].art];
+			if (ga == UINT32_MAX || tr[j].n != len || tr[j].cls != b[i].cls) continue;
 			tried++;
-			const uint8_t* y = c->buf + c->art[tr[j].art].base + tr[j].a;
+			const uint8_t* y = c->buf + c->art[ga].base + tr[j].a;
 			int64_t delta = (int64_t) b[i].a - (int64_t) tr[j].a;
 			if (!pv_rebase_ok(x, lo, hi, y, tr[j].lo, tr[j].hi, len, delta)) continue;
 			if (pv_push(
@@ -359,7 +371,7 @@ static int pv_g4(
 						   .pos = b[i].a,
 						   .len = len,
 						   .off = tr[j].a,
-						   .art = tr[j].art,
+						   .art = ga,
 						   .rebase = 1,
 						   .delta = delta
 					   }
@@ -468,6 +480,46 @@ static void label_of(const char* p, char* chain, size_t nc, char* file, size_t n
 	snprintf(chain, nc, "%.*s", s1 ? (int) (s1 - d) : 0, d);
 }
 
+// the leading route word after the site: drupal-warm-admin and drupal-warm-bust are both warm
+static int pv_same_class(const char* a, const char* b) {
+	const char *x = strchr(a, '-'), *y = strchr(b, '-');
+	if (!x || !y) return 0;
+	size_t n = strcspn(x + 1, "-");
+	return n == strcspn(y + 1, "-") && !strncmp(x + 1, y + 1, n);
+}
+
+// whether train image path may be a reference of held image path under mode
+static int pv_keep(int mode, const char* held, const char* train) {
+	if (mode == PV_KEEP_ALL) return 1;
+	char hc[256], hf[256], tc[256], tf[256];
+	label_of(held, hc, sizeof hc, hf, sizeof hf);
+	label_of(train, tc, sizeof tc, tf, sizeof tf);
+	if (!strcmp(hc, tc)) return 0;
+	return mode != PV_KEEP_OTHER_CLASS || !pv_same_class(hc, tc);
+}
+
+// the corpus a held image is matched against: the pack, the module, then the kept train images
+static int pv_refs(
+	dm_p4_corpus* c, uint32_t* npack, uint32_t* gart, const char* pack, const dm_buf* mod,
+	const dm_buf* tb, char** train, const uint8_t* keep, int ntrain
+) {
+	dm_p4_corpus_free(c);
+	*c = (dm_p4_corpus){0};
+	if (dm_p4_load_pack(c, pack)) return -1;
+	*npack = c->nart;
+	if (dm_p4_corpus_add(c, "module", mod->p, mod->n)) return -1;
+	for (int t = 0; t < ntrain; t++) {
+		gart[t] = UINT32_MAX;
+		if (!keep[t]) continue;
+		char chain[256], file[256], lab[512];
+		label_of(train[t], chain, sizeof chain, file, sizeof file);
+		snprintf(lab, sizeof lab, "train:%s/%s", chain, file);
+		if (dm_p4_corpus_add(c, lab, tb[t].p, tb[t].n)) return -1;
+		gart[t] = c->nart - 1;
+	}
+	return dm_p4_corpus_index(c);
+}
+
 static cJSON* arm_json(const pv_arm* a, uint64_t live) {
 	cJSON* o = cJSON_CreateObject();
 	cJSON_AddNumberToObject(o, "nspan", (double) a->nspan);
@@ -501,7 +553,8 @@ static int write_json(const char* out, cJSON* root) {
 // one held image through the five arms; returns a row, with "skipped" set when it is not dlmalloc
 static cJSON* held_row(
 	const char* path, const dm_p4_corpus* c, uint32_t npack, uint32_t modart, const dm_static* st,
-	uint64_t dbase, const pv_obj* to, size_t nto, int want_base, int* rc
+	uint64_t dbase, const pv_obj* to, size_t nto, const uint32_t* gart, size_t nref, int want_base,
+	int* rc
 ) {
 	char chain[256], file[256], lab[512];
 	label_of(path, chain, sizeof chain, file, sizeof file);
@@ -538,7 +591,7 @@ static cJSON* held_row(
 	bl = pv_blocks(&M, dbase, hb.n, cls, &nb);
 	hits = calloc(nb ? nb : 1, sizeof *hits);
 	if (!bl || !hits) goto oom;
-	// the coded image is the live view (freed bytes zero), the same view the base is taken on
+	// the coded image is the live view (freed bytes zero), the same view P9's base is taken on
 	uint8_t* view = calloc(hb.n ? hb.n : 1, 1);
 	if (!view) goto oom;
 	for (size_t i = 0; i < nb; i++) memcpy(view + bl[i].a, hb.p + bl[i].a, bl[i].b - bl[i].a);
@@ -568,7 +621,7 @@ static cJSON* held_row(
 			pv_push(&S[3], (pv_span){.pos = 0, .len = dbase, .off = s->off, .art = modart}))
 			goto oom;
 	}
-	if (pv_g4(c, hb.p, hb.n, lo, hi, bl, nb, to, nto, &S[4], &mism)) goto oom;
+	if (pv_g4(c, hb.p, hb.n, lo, hi, bl, nb, to, nto, gart, &S[4], &mism)) goto oom;
 	double t1 = dm_mono();
 	for (int g = 0; g < PV_NARM; g++) {
 		if (pv_cost(c, hb.p, hb.n, &S[g], bl, nb, &A[g])) goto oom;
@@ -586,6 +639,7 @@ static cJSON* held_row(
 	cJSON_AddNumberToObject(row, "heap_lo", (double) lo);
 	cJSON_AddNumberToObject(row, "heap_hi", (double) hi);
 	cJSON_AddStringToObject(row, "family", M.family);
+	cJSON_AddNumberToObject(row, "refs", (double) nref);
 	cJSON_AddNumberToObject(row, "secs_scan", t1 - t0);
 	if (want_base) {
 		size_t bz = 0;
@@ -616,7 +670,7 @@ out:
 
 int dm_p4_prov_main(int argc, char** argv) {
 	const char *module = NULL, *pack = NULL, *out = NULL;
-	int want_base = 0;
+	int want_base = 0, keep_mode = PV_KEEP_ALL;
 	char **train = calloc((size_t) argc, sizeof *train),
 		 **held = calloc((size_t) argc, sizeof *held);
 	int ntrain = 0, nheld = 0, rc = 0;
@@ -625,6 +679,11 @@ int dm_p4_prov_main(int argc, char** argv) {
 		const char* a = argv[i];
 		if (!strcmp(a, "--base"))
 			want_base = 1;
+		else if (!strcmp(a, "--other-chain")) {
+			if (keep_mode == PV_KEEP_ALL) keep_mode = PV_KEEP_OTHER_CHAIN;
+		}
+		else if (!strcmp(a, "--other-class"))
+			keep_mode = PV_KEEP_OTHER_CLASS;
 		else if (!strcmp(a, "--module"))
 			module = opt_next(argc, argv, &i);
 		else if (!strcmp(a, "--pack"))
@@ -646,7 +705,7 @@ int dm_p4_prov_main(int argc, char** argv) {
 	if (rc || !module || !pack || !out || !nheld || !ntrain) {
 		fprintf(
 			stderr, "usage: p4 provenance <image.mem>... --module <wasm> --pack <dir> "
-					"--train <image.mem>... --out <json> [--base]\n"
+					"--train <image.mem>... --out <json> [--base] [--other-chain] [--other-class]\n"
 		);
 		free(train);
 		free(held);
@@ -658,36 +717,29 @@ int dm_p4_prov_main(int argc, char** argv) {
 	dm_p4_corpus c = {0};
 	pv_obj* to = NULL;
 	size_t nto = 0, capto = 0;
+	dm_buf* tb = calloc((size_t) ntrain, sizeof *tb);
+	uint32_t* gart = calloc((size_t) ntrain, sizeof *gart);
+	uint8_t *keep = calloc((size_t) ntrain, 1), *last = calloc((size_t) ntrain, 1);
+	int have_refs = 0;
+	uint32_t npack = 0;
 	cJSON *root = cJSON_CreateObject(), *rows = cJSON_CreateArray();
 	cJSON_AddStringToObject(root, "regime", PV_REGIME);
 	cJSON_AddStringToObject(root, "module", module);
 	cJSON_AddStringToObject(root, "pack", pack);
+	cJSON_AddStringToObject(root, "exclude", pv_keep_names[keep_mode]);
 	cJSON_AddItemToObject(root, "images", rows);
+	if (!tb || !gart || !keep || !last) goto fail;
 	if (dm_read_file(module, &mod, 64u << 20, &err) || dm_static_analyze(mod.p, mod.n, &st, &err)) {
 		fprintf(stderr, "p4 provenance: module %s: %s\n", module, err.msg);
 		goto fail;
 	}
 	uint64_t dbase = (uint64_t) dm_init_extent(st) * DM_PAGE;
-	if (dm_p4_load_pack(&c, pack)) goto fail;
-	uint32_t npack = c.nart;
-	if (dm_p4_corpus_add(&c, "module", mod.p, mod.n)) goto fail;
-	uint32_t modart = npack;
-	uint32_t* tart = calloc((size_t) ntrain, sizeof *tart);
-	if (!tart) goto fail;
 	for (int t = 0; t < ntrain; t++) {
-		dm_buf tb = {0};
-		char chain[256], file[256], lab[512];
-		label_of(train[t], chain, sizeof chain, file, sizeof file);
-		snprintf(lab, sizeof lab, "train:%s/%s", chain, file);
-		if (dm_read_file(train[t], &tb, 0, &err) || dm_p4_corpus_add(&c, lab, tb.p, tb.n)) {
+		if (dm_read_file(train[t], &tb[t], 0, &err)) {
 			fprintf(stderr, "p4 provenance: train %s: %s\n", train[t], err.msg);
-			dm_buf_free(&tb);
 			goto fail;
 		}
-		tart[t] = c.nart - 1;
-		dm_buf_free(&tb);
 	}
-	if (dm_p4_corpus_index(&c)) goto fail;
 	// the train side: its own payloads, classes and heap range, keyed once per process
 	for (int t = 0; t < ntrain; t++) {
 		dm_mem m;
@@ -707,12 +759,9 @@ int dm_p4_prov_main(int argc, char** argv) {
 			goto fail;
 		}
 		size_t nb = 0;
-		pv_blk* bl = pv_blocks(&M, dbase, c.art[tart[t]].len, cls, &nb);
+		pv_blk* bl = pv_blocks(&M, dbase, tb[t].n, cls, &nb);
 		uint64_t lo = M.heap_base_used, hi = (M.a_max ? M.a_max : lo) + M.trailing_free;
-		int bad = !bl || pv_objs(
-							 tart[t], c.buf + c.art[tart[t]].base, c.art[tart[t]].len, bl, nb, lo,
-							 hi, &to, &nto, &capto
-						 );
+		int bad = !bl || pv_objs((uint32_t) t, tb[t].p, tb[t].n, bl, nb, lo, hi, &to, &nto, &capto);
 		free(bl);
 		free(cls);
 		dm_alloc_map_free(&M);
@@ -722,8 +771,19 @@ int dm_p4_prov_main(int argc, char** argv) {
 	pv_sort_objs(to, nto);
 	cJSON_AddNumberToObject(root, "train_objects", (double) nto);
 	for (int h = 0; h < nheld; h++) {
+		size_t nref = 0;
+		for (int t = 0; t < ntrain; t++) {
+			keep[t] = (uint8_t) pv_keep(keep_mode, held[h], train[t]);
+			nref += keep[t];
+		}
+		if (!have_refs || memcmp(keep, last, ntrain)) {
+			if (pv_refs(&c, &npack, gart, pack, &mod, tb, train, keep, ntrain)) goto fail;
+			memcpy(last, keep, ntrain);
+			have_refs = 1;
+		}
 		int row_rc = 0;
-		cJSON* row = held_row(held[h], &c, npack, modart, st, dbase, to, nto, want_base, &row_rc);
+		cJSON* row =
+			held_row(held[h], &c, npack, npack, st, dbase, to, nto, gart, nref, want_base, &row_rc);
 		cJSON_AddItemToArray(rows, row);
 		if (row_rc) rc = 1;
 		if (write_json(out, root)) rc = 1;
@@ -738,6 +798,12 @@ done:
 	dm_p4_corpus_free(&c);
 	dm_static_free(st);
 	dm_buf_free(&mod);
+	if (tb)
+		for (int t = 0; t < ntrain; t++) dm_buf_free(&tb[t]);
+	free(tb);
+	free(gart);
+	free(keep);
+	free(last);
 	cJSON_Delete(root);
 	free(train);
 	free(held);

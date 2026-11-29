@@ -142,14 +142,35 @@ static void test_g4(void) {
 	pv_blk hb[2] = {{10000, 10032, K_CLASS}, {15000, 15032, K_CLASS}};
 	pv_spans s = {0};
 	size_t mism = 0;
-	CHECK(!pv_g4(&c, hd, sizeof hd, lo, hi, hb, 2, to, nto, &s, &mism));
+	uint32_t gart[1] = {0};
+	CHECK(!pv_g4(&c, hd, sizeof hd, lo, hi, hb, 2, to, nto, gart, &s, &mism));
 	CHECK(s.n == 1);
 	CHECK(s.n == 1 && s.s[0].pos == 10000 && s.s[0].len == 32 && s.s[0].off == 8000);
 	CHECK(s.n == 1 && s.s[0].rebase && s.s[0].delta == 2000);
 	CHECK(mism == 1);
+	// an excluded train image is not a candidate: no span and no mismatch
+	uint32_t gone[1] = {UINT32_MAX};
+	pv_spans s2 = {0};
+	size_t mism2 = 0;
+	CHECK(!pv_g4(&c, hd, sizeof hd, lo, hi, hb, 2, to, nto, gone, &s2, &mism2));
+	CHECK(s2.n == 0 && mism2 == 0);
 	dm_p4_corpus_free(&c);
 	free(to);
 	free(s.s);
+	free(s2.s);
+}
+
+static void test_keep(void) {
+	const char* held = "/w/captures/drupal-warm-admin/0000-r1-login.mem";
+	CHECK(pv_keep(PV_KEEP_ALL, held, "/w/captures/drupal-warm-admin/0005-r2-login.mem"));
+	// the same capture directory goes in both exclusion modes
+	CHECK(!pv_keep(PV_KEEP_OTHER_CHAIN, held, "/w/captures/drupal-warm-admin/0005-r2-login.mem"));
+	CHECK(!pv_keep(PV_KEEP_OTHER_CLASS, held, "/w/captures/drupal-warm-admin/0005-r2-login.mem"));
+	// another directory is kept, unless it shares the leading route word (warm)
+	const char* bust = "/w/captures/drupal-warm-bust/0004-r2-warm-bust-1.mem";
+	CHECK(pv_keep(PV_KEEP_OTHER_CHAIN, held, bust));
+	CHECK(!pv_keep(PV_KEEP_OTHER_CLASS, held, bust));
+	CHECK(pv_keep(PV_KEEP_OTHER_CLASS, held, "/w/captures/drupal-admin/0007-r2-login.mem"));
 }
 
 static void test_cost(void) {
@@ -183,6 +204,7 @@ int main(void) {
 	test_g2();
 	test_g3();
 	test_g4();
+	test_keep();
 	test_cost();
 	return t_done("test_p4prov");
 }
