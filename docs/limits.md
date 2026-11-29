@@ -322,6 +322,38 @@ every checkpoint. On a deployed object a checkpoint took 7.3 ms with no change, 
 changed and 78 ms with 16 MiB changed
 ([Continuation Across Invocations](../TECHNICAL_REPORT.md#continuation-across-invocations)).
 
+## Derived
+
+**A running guest's heap cannot be paged behind its back.** A load or store reaches linear memory
+directly and nothing traps when a page is missing, so derived memory covers state the host owns:
+checkpoints, regions read through a call and the pages a restore creates. The engine measured the
+direct-read alternative and 8.4% of reads landed on pages whose best form is readable without
+decoding, against the 80% the rule asked for
+([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
+**The offline ratios are priced, not served.** The 419.5x for derived checkpoints against 29.8x for
+page hashes is an oracle over 19,335 snapshots in 3,269 chains, with every page round-tripped. No
+runtime served memory that way during the engine run. Corpus runs are mostly zero pages and the
+module image, and checked workloads land at 5.18x standalone against 4.06x for zstd-1 per page
+([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
+**The library catalog is smaller than the engine's.** It has zero, constant, module image, parent
+page, 32-bit and 64-bit word deltas and zstd level 1, with a raw fallback. The engine's match, lookup
+table, stride and median predictors and its per-region lags are not in it, and a learned selector
+cost 2.52x the oracle on held-out families, so the encoder tries each member and keeps the smallest
+([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
+**Extent restore returns the top of the heap.** Free chunks below the highest live allocation stay in
+place, so heavy boundaries saved 1.2 to 2.8 MiB where light ones saved tens of MiB, and admin and
+write chains grew back to the unrestored size within a few requests. The restore needs the build's
+allocator layout and a module whose declared memory minimum allows the smaller memory
+([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
+**Object-aware and pack-reference coding did not pay.** On PHP heaps, typed-object coding came to
+1.095 of whole-image zstd-19 with long-distance matching, and references to shipped artifacts
+0.99 to 1.06 of it, so the library ships neither
+([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
 ## Unmeasured Areas
 
 - Energy on any route, and aggregate CPU or a price per completed operation on managed Workers.

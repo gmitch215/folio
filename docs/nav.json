@@ -26,7 +26,7 @@
 				{
 					"title": "All Modules",
 					"path": "docs/modules/README.md",
-					"description": "The six import paths and the page for each."
+					"description": "The seven import paths and the page for each."
 				}
 			],
 			"sections": [
@@ -82,6 +82,11 @@
 							"title": "Continuation",
 							"path": "docs/modules/continuation.md",
 							"description": "Long jobs across invocations: runSlice, checkpoints and loss detection."
+						},
+						{
+							"title": "Derived",
+							"path": "docs/modules/derived.md",
+							"description": "Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore."
 						}
 					]
 				}
@@ -139,6 +144,11 @@
 					"title": "Memory Accounting",
 					"path": "docs/studies/memory-accounting.md",
 					"description": "The memory ladder, the growth governor and the platform memory line."
+				},
+				{
+					"title": "Derived Memory",
+					"path": "docs/studies/derived-memory.md",
+					"description": "The engine run, the derived checkpoint and holder measurements and the registered gates."
 				},
 				{
 					"title": "Parallel Execution",

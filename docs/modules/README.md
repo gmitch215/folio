@@ -1,6 +1,6 @@
 # Modules
 
-Folio has six subpaths. Each one names a runtime boundary or a feature, and each has a page with an
+Folio has seven subpaths. Each one names a runtime boundary or a feature, and each has a page with an
 overview, a smallest working example, the options that come next, its limits and links to the
 reference.
 
@@ -12,6 +12,7 @@ reference.
 | `@gmitch215/folio/memory`       | Portable                    | The growth governor, page directories and leases, and elastic regions                                                  | [Memory](memory.md)                                                                     |
 | `@gmitch215/folio/boot`         | Portable                    | Baked boot images that start a module from a booted heap                                                               | [Boot](boot.md)                                                                         |
 | `@gmitch215/folio/continuation` | Portable                    | Wasm guests across Durable Object alarm events, with page-hash checkpoints in SQLite                                   | [Continuation](continuation.md)                                                         |
+| `@gmitch215/folio/derived`      | Portable                    | Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore                    | [Derived](derived.md)                                                                   |
 
 Subpaths from 1.1 that are not in this table are no longer exported. The CHANGELOG lists where each
 of their names moved.
@@ -35,6 +36,8 @@ Start from what you have and what you want.
 - **A module that boots slowly.** Bake the booted heap into the module with [Boot](boot.md).
 - **A job that needs more CPU than one Durable Object event allows.** Use
   [Continuation](continuation.md).
+- **Checkpoints, boot state or cold memory you want smaller.** Use [Derived](derived.md). Price a
+  chain of your own memory images first with `scripts/research/derived.ts price`.
 - **A private instance that must reset between jobs.** Use the instance checkpoints in
   [Core](core.md).
 

@@ -113,6 +113,7 @@ The right entry depends on who can say which work is independent.
 | A browser without JSPI                                                      | `BrowserFolio`                                               | [Browser](modules/browser.md)                               |
 | A memory cap, a page directory or a booted heap                             | `governGrowth`, `PageDirectory`, `bakeModule`                | [Memory](modules/memory.md), [Boot](modules/boot.md)        |
 | A guest that needs more CPU than one Durable Object event allows            | `runSlice`                                                   | [Continuation](modules/continuation.md)                     |
+| Checkpoints or cold regions stored as derivations                           | `sqlDerivedCheckpointStore`, `derivedHolder`                 | [Derived](modules/derived.md)                               |
 
 Accepted input does not guarantee a speedup. A program with a true serial dependency runs serially,
 and a small job loses to dispatch overhead. [Limits](limits.md) lists what does not parallelize and
@@ -120,7 +121,7 @@ which gates were not met.
 
 ## Where to Go Next
 
-- [Modules](modules/README.md) maps the six subpaths and helps choose between them.
+- [Modules](modules/README.md) maps the seven subpaths and helps choose between them.
 - [Configuration](configuration.md) lists every option with its type and default.
 - [Advanced Usage](../ADVANCED_USAGE.md) combines the modules for specialised cases.
 - The [technical report](../TECHNICAL_REPORT.md) holds the evidence, the instruments and the open

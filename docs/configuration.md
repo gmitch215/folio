@@ -259,6 +259,23 @@ default) and `workers`.
 | `sqlCheckpointStore(sql, options)`       | `groupPages`         | `number`                             | 16              | Pages per row, 1 MiB at the default.                                                     |
 | `sqlCheckpointStore(sql, options)`       | `sync`               | `() => Promise<void>`                | none            | Becomes the store's `flush`. Pass `() => storage.sync()` inside a Durable Object.        |
 
+## Derived
+
+| Call                                      | Option       | Type                  | Default           | Effect                                                                                                       |
+| ----------------------------------------- | ------------ | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `sqlDerivedCheckpointStore(sql, options)` | `prefix`     | `string`              | `derived_`        | Table name prefix.                                                                                           |
+| `sqlDerivedCheckpointStore(sql, options)` | `sync`       | `() => Promise<void>` | none              | Becomes the store's `flush`. Pass `() => storage.sync()` inside a Durable Object.                            |
+| `derived checkpoint stores (both kinds)`  | `groupPages` | `number`              | 16                | Wasm pages per row, 1 to 255. Keep one value per prefix.                                                     |
+| `derived checkpoint stores (both kinds)`  | `maxChain`   | `number`              | 8                 | Delta rows a group keeps before the next commit rewrites it as a keyframe row.                               |
+| `derived checkpoint stores (both kinds)`  | `maxBloat`   | `number`              | 0.25              | Delta bytes a group may hold, as a multiple of its keyframe row's bytes, before the next commit rewrites it. |
+| `derived checkpoint stores (both kinds)`  | `module`     | `Uint8Array`          | none              | The instantiate image, from `moduleImage(wasm).image`.                                                       |
+| `derived checkpoint stores (both kinds)`  | `zstdLevel`  | `number`              | 6                 | zstd level of the whole-block candidate, 1 to 12; 0 turns it off.                                            |
+| `derived checkpoint stores (both kinds)`  | `cacheBytes` | `number`              | 0                 | Bytes of recent pages kept as parents.                                                                       |
+| `derived checkpoint stores (both kinds)`  | `codec`      | `PageCodec`           | made on use       | Encoder shared across stores.                                                                                |
+| `derived checkpoint stores (both kinds)`  | `decoder`    | `PageDecoder`         | the codec         | Decoder for a store that only reads.                                                                         |
+| `derivedHolder(codec, options)`           | `module`     | `Uint8Array`          | none              | The instantiate image; chunk `i` page `p` is predicted by image page `i * pagesPerChunk + p`.                |
+| `derivedHolder(codec, options)`           | `now`        | `() => number`        | `performance.now` | Clock for the codec time counters.                                                                           |
+
 ## See Also
 
 - [Getting Started](getting-started.md) for the first run, and [Limits](limits.md) for what each
@@ -266,4 +283,4 @@ default) and `workers`.
 - The module pages explain each option in context: [Core](modules/core.md),
   [Pools](modules/pools.md), [Folds and Certificates](modules/folds-and-certificates.md),
   [Workers](modules/workers.md), [Browser](modules/browser.md), [Memory](modules/memory.md),
-  [Boot](modules/boot.md) and [Continuation](modules/continuation.md).
+  [Boot](modules/boot.md), [Continuation](modules/continuation.md) and [Derived](modules/derived.md).

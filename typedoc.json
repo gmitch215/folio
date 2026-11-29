@@ -6,7 +6,8 @@
 		"src/browser.ts",
 		"src/memory.ts",
 		"src/boot.ts",
-		"src/continuation.ts"
+		"src/continuation.ts",
+		"src/derived.ts"
 	],
 	"alwaysCreateEntryPointModule": false,
 	"out": "typedoc",
@@ -23,6 +24,7 @@
 		"docs/modules/memory.md",
 		"docs/modules/boot.md",
 		"docs/modules/continuation.md",
+		"docs/modules/derived.md",
 		"docs/configuration.md",
 		"docs/limits.md",
 		"ADVANCED_USAGE.md",
@@ -32,6 +34,7 @@
 		"docs/studies/elastic-memory.md",
 		"docs/studies/boot-images.md",
 		"docs/studies/memory-accounting.md",
+		"docs/studies/derived-memory.md",
 		"docs/studies/parallel-execution.md",
 		"TECHNICAL_REPORT.md"
 	],
