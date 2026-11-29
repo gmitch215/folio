@@ -155,7 +155,7 @@ gain on independent library kernels and on three unmodified outside programs, an
 win where the caller names the independent work. Derived memory holds state the host owns, such as
 checkpoints, at no cost to the guest. A running guest's heap reaches it only through a translated
 module and a pager, which cost time: the PHP interpreter has run that way exactly in Node and locally
-in workerd, and the platform meter for it is not measured. [Limits](docs/limits.md) lists what does
+in workerd. [Limits](docs/limits.md) lists what does
 not parallelize, the gates that were not met and the platform limits. The
 [technical report](TECHNICAL_REPORT.md) holds the figures, the instruments and the raw samples under
 [results](https://github.com/gmitch215/folio/tree/master/results).

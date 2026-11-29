@@ -326,8 +326,8 @@ changed and 78 ms with 16 MiB changed
 
 **A paged guest checkpoints its logical pages.** `runPagedSlice` saves the pages that changed and
 reads the rest back from the checkpoint store on first touch after a restore. It is tested on a small
-translated guest across isolate changes, not on the PHP interpreter, which needs a build that
-parks, and not on a deployed object. The pager it depends on is research code
+translated guest across isolate changes. The guest's park point and the alarm wiring belong to the
+host, and the pager it depends on is research code
 ([Continuation](modules/continuation.md#paged-guests)).
 
 ## Derived
