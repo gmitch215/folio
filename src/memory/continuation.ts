@@ -457,8 +457,25 @@ export function loadCheckpoint(
 /** Why a slice ended. */
 export type StopReason = 'finished' | 'signal' | 'budget';
 
+/**
+ * How `runSlice` saves and loads a checkpoint. The default hashes and copies the guest's whole
+ * `WebAssembly.Memory`. A guest whose state is larger than its memory, such as a paged guest, passes
+ * its own pair (see `pagedCheckpoint`).
+ */
+export interface SliceCheckpoint {
+	/** Commits one checkpoint, all or nothing, and returns its epoch. */
+	save(store: CheckpointStore, options: SaveOptions): { epoch: number };
+	/** Restores the newest checkpoint, or returns undefined when the store is empty. */
+	load(
+		store: CheckpointStore,
+		options: { globals: Record<string, WebAssembly.Global> }
+	): { epoch: number; state?: string } | undefined;
+}
+
 /** Options for `runSlice`. */
 export interface SliceOptions {
+	/** Replaces the whole-memory checkpoint; default saves and loads `memory`. */
+	checkpoint?: SliceCheckpoint;
 	storage: DurableObjectStorage;
 	memory: WebAssembly.Memory;
 	globals?: Record<string, WebAssembly.Global>;
@@ -604,9 +621,11 @@ export async function runSlice(options: SliceOptions): Promise<{
 	const hooks = { sync: () => storage.sync(), ...(guard ? { guard } : {}) };
 	const store = options.store?.(hooks) ?? openSqlStore(storage.sql, { sync: hooks.sync }, guard);
 	const attempts = openAttempts(storage.sql);
+	const save = options.checkpoint?.save ?? ((s, o) => saveCheckpoint(s, memory, o));
+	const load = options.checkpoint?.load ?? ((s, o) => loadCheckpoint(s, memory, o));
 	const commit = (budget: number, measured: boolean) =>
 		storage.transactionSync(() =>
-			saveCheckpoint(store, memory, {
+			save(store, {
 				globals,
 				state: JSON.stringify({
 					budget,
@@ -677,7 +696,7 @@ export async function runSlice(options: SliceOptions): Promise<{
 		const latest = store.latest();
 		if (latest) {
 			const envelope = readEnvelope(latest.state);
-			loadCheckpoint(store, memory, { globals });
+			load(store, { globals });
 			options.restore?.(envelope.host);
 			restored = true;
 			budget = envelope.budget;
