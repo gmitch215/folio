@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { PackedPageStore } from './derived-packed-store.ts';
 import { DerivedPageStore } from './derived-pager-store.ts';
 import { SqlBlockSpill, TieredPageStore, type SqlLike } from './derived-tiered-store.ts';
 import {
@@ -44,7 +45,7 @@ function sqlite(): SqlLike {
 export interface Arm {
 	name: string;
 	frames: number;
-	store: () => PageStore;
+	store: (pageBytes: number) => PageStore;
 }
 
 export interface Result {
@@ -56,6 +57,8 @@ export interface Result {
 	physicalMiB: number;
 	storeMiB: number;
 	peakStoreMiB: number;
+	/** JS heap in use after the run and a collection, when node runs with --expose-gc */
+	jsHeapMiB?: number;
 	hard: number;
 	writebacks: number;
 	extra: Record<string, number>;
@@ -130,6 +133,13 @@ async function runNative(
 	};
 }
 
+function heapMiB(): number | undefined {
+	const gc = (globalThis as { gc?: () => void }).gc;
+	if (!gc) return undefined;
+	gc();
+	return +(process.memoryUsage().heapUsed / MIB).toFixed(1);
+}
+
 export async function runArm(arm: Arm, code: string, capMiB = 1024): Promise<Result> {
 	const shape = process.env.PAGER_ARM ?? 'dirty';
 	const dir = process.env.PAGER_DIR ?? interp;
@@ -142,15 +152,18 @@ export async function runArm(arm: Arm, code: string, capMiB = 1024): Promise<Res
 		...file,
 		frameRuns: file.frameRuns.map(([lo, hi]: [number, number | null]) => [lo, hi ?? Infinity])
 	};
-	const physical = physicalPagesFor(layout, arm.frames);
+	// an arm names frames of 64 KiB; a smaller translation page holds proportionally more
+	const pageBytes = 1 << (layout.pageShift ?? 16);
+	const frames = arm.frames * (PAGE / pageBytes);
+	const physical = physicalPagesFor(layout, frames);
 	const memory = new WebAssembly.Memory({ initial: physical, maximum: physical });
-	const store = arm.store();
+	const store = arm.store(pageBytes);
 	const pager = new Pager({
 		memory,
 		layout,
-		frames: arm.frames,
+		frames,
 		store,
-		logicalBytes: layout.heapStart * PAGE
+		logicalBytes: layout.heapStart * pageBytes
 	});
 	const heap = new LogicalHeap(pager);
 	const out: string[] = [];
@@ -206,6 +219,7 @@ export async function runArm(arm: Arm, code: string, capMiB = 1024): Promise<Res
 		physicalMiB: +(memory.buffer.byteLength / MIB).toFixed(1),
 		storeMiB: +(store.storedBytes / MIB).toFixed(2),
 		peakStoreMiB: +(((store as { peakBytes?: number }).peakBytes ?? 0) / MIB).toFixed(2),
+		jsHeapMiB: heapMiB(),
 		hard: pager.stats.hard,
 		writebacks: pager.stats.writebacks,
 		extra
@@ -219,7 +233,7 @@ export const arms = (poolMiB: number): Record<string, () => Arm> => ({
 	derived: () => ({
 		name: '256 frames, derived pool',
 		frames: 256,
-		store: () => new DerivedPageStore()
+		store: (size) => (size === 4096 ? new PackedPageStore() : new DerivedPageStore())
 	}),
 	tiered: () => ({
 		name: `256 frames, derived ${poolMiB} MiB pool + sqlite`,

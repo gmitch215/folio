@@ -65,10 +65,23 @@ export class TieredPageStore implements PageStore {
 			held = { block, dirty: false };
 			this.admit(page, held);
 		}
-		into.set(this.decode(page, held.block));
+		// a 4 KiB page is one codec frame; a 64 KiB page is a derived block
+		if (into.length === 4096) this.codec.decode(held.block, into, { index: page });
+		else
+			decodeDerived(
+				this.codec,
+				held.block,
+				{ index: page, module: this.options.module },
+				into
+			);
 	}
 	write(page: number, bytes: Uint8Array) {
-		const block = this.options.search ? this.searched(page, bytes) : this.fast(bytes);
+		const block =
+			bytes.length === 4096
+				? this.codec.encode(bytes, { index: page })
+				: this.options.search
+					? this.searched(page, bytes)
+					: this.fast(bytes);
 		const old = this.pool.get(page);
 		if (old) {
 			this.bytes -= old.block.length;
@@ -111,9 +124,6 @@ export class TieredPageStore implements PageStore {
 				this.spillWrites++;
 			}
 		}
-	}
-	private decode(page: number, block: Uint8Array) {
-		return decodeDerived(this.codec, block, { index: page, module: this.options.module });
 	}
 }
 

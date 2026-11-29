@@ -13,6 +13,10 @@ const SETTLE_ROUNDS = 8;
 export const SETTLE_BOUND_BYTES = 7770001;
 
 export interface TranslateOptions {
+	/** log2 of the translation page, default 16 (64 KiB); 12 gives 4 KiB pages and finer paging */
+	pageShift?: number;
+	/** address bits the page table covers, default 32 - pageShift (the whole 4 GiB space); fewer bits fold higher addresses onto the table */
+	tableBits?: number;
 	/** `call` sends every checked access through one shared helper, `inline` expands the lookup */
 	shape?: 'call' | 'inline';
 	/** leave stack-derived and static-address accesses untranslated */
@@ -129,6 +133,12 @@ function run(
 	tableBase: number,
 	stats: TranslateStats
 ) {
+	// the page size is a choice; these shadow the 64 KiB module constants
+	const pageShift = options.pageShift ?? 16;
+	const LAST_BYTE_OF_PAGE = 1 << pageShift;
+	const CACHE_EMPTY = -LAST_BYTE_OF_PAGE;
+	const pageMask = LAST_BYTE_OF_PAGE - 1;
+	const tableBits = options.tableBits ?? 32 - pageShift;
 	const unknown = new Set<string>();
 	if (options.groups && (shape === 'call' || options.cache || options.arenas || options.census))
 		throw new TypeError(
@@ -190,7 +200,10 @@ function run(
 		mod.i32.load(
 			write ? options.writeTableBase! : tableBase,
 			4,
-			mod.i32.and(mod.i32.shr_u(a(), mod.i32.const(14)), mod.i32.const(0x3fffc))
+			mod.i32.and(
+				mod.i32.shr_u(a(), mod.i32.const(pageShift - 2)),
+				mod.i32.const(((1 << tableBits) - 1) << 2)
+			)
 		);
 	const slowCall = (p: () => number, o: number, bytes: number, write = false) =>
 		mod.call(
@@ -217,7 +230,7 @@ function run(
 							mod.i32.lt_u(get(3), get(0))
 						),
 						mod.i32.gt_u(
-							mod.i32.and(get(3), mod.i32.const(0xffff)),
+							mod.i32.and(get(3), mod.i32.const(pageMask)),
 							mod.i32.sub(mod.i32.const(LAST_BYTE_OF_PAGE), get(2))
 						)
 					),
@@ -341,7 +354,7 @@ function run(
 				slow = mod.i32.or(
 					slow,
 					mod.i32.gt_u(
-						mod.i32.and(a(), mod.i32.const(0xffff)),
+						mod.i32.and(a(), mod.i32.const(pageMask)),
 						mod.i32.const(LAST_BYTE_OF_PAGE - bytes)
 					)
 				);

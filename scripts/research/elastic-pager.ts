@@ -2,17 +2,17 @@ import { crc32 } from 'node:zlib';
 import type { Codec } from '../../experiments/elastic-ladder/lz4.ts';
 import type { Backend } from '../../experiments/elastic-ladder/store.ts';
 import type { PageSource } from '../../src/memory/paged-continuation.ts';
-import {
-	MISS_ENTRY,
-	PAGE_SHIFT,
-	TABLE_ENTRIES,
-	TranslationMiss
-} from './elastic-translate-host.ts';
+import { MISS_ENTRY, PAGE_SHIFT, TranslationMiss } from './elastic-translate-host.ts';
 
 const PAGE = 1 << PAGE_SHIFT;
+const WASM_PAGE = 65536;
 
 export interface Layout {
-	/** byte address of the 65,536 entry i32 table */
+	/** log2 of the translation page, default 16; every page number below is in this unit */
+	pageShift?: number;
+	/** address bits the page table covers, default 32 - pageShift */
+	tableBits?: number;
+	/** byte address of the i32 table, 65,536 entries at 64 KiB pages */
 	tableBase: number;
 	/** byte address of the write table; set when the module was translated with `dirty` */
 	writeTableBase?: number;
@@ -119,14 +119,19 @@ function framePages(layout: Layout, frames: number): number[] {
 	return out;
 }
 
+// wasm pages the memory needs; the layout's own units are translation pages
 export function physicalPagesFor(layout: Layout, frames: number): number {
+	const shift = layout.pageShift ?? PAGE_SHIFT;
+	const size = 1 << shift;
+	const tablePages = ((1 << (layout.tableBits ?? 32 - shift)) * 4) / size;
 	const top = Math.max(
 		0,
 		...layout.identity.map((r) => r[1]),
-		layout.tableBase / PAGE + 4,
-		layout.writeTableBase === undefined ? 0 : layout.writeTableBase / PAGE + 4
+		layout.tableBase / size + tablePages,
+		layout.writeTableBase === undefined ? 0 : layout.writeTableBase / size + tablePages
 	);
-	return Math.max(top, ...framePages(layout, frames).map((p) => p + 1));
+	const pages = Math.max(top, ...framePages(layout, frames).map((p) => p + 1));
+	return Math.ceil((pages * size) / PAGE);
 }
 
 export interface PagerStats {
@@ -168,8 +173,6 @@ export interface PagerOptions {
 	base?: PageSource;
 }
 
-let zeroCrc: number | undefined;
-
 // frames of a translated module in the module's own memory, with a CLOCK hand over them. A table
 // hit is a plain load the pager never sees, so the hand clears an entry (the frame stays) and a
 // later access takes one import call that sets it again.
@@ -207,9 +210,13 @@ export class Pager {
 	private fvs: (Uint8Array | undefined)[];
 	private phys: number[];
 	private frameAtPhys = new Map<number, number>();
-	private identity = new Uint8Array(TABLE_ENTRIES);
-	private frameOf = new Int32Array(TABLE_ENTRIES).fill(-1);
-	private stored = new Uint8Array(TABLE_ENTRIES);
+	readonly pageShift: number;
+	readonly pageBytes: number;
+	private entries: number;
+	private zeroCrc: number | undefined;
+	private identity: Uint8Array;
+	private frameOf: Int32Array;
+	private stored: Uint8Array;
 	private pageOf: Int32Array;
 	private mapped: Uint8Array;
 	private crc: Uint32Array;
@@ -219,9 +226,16 @@ export class Pager {
 	private tmp: Uint8Array | undefined;
 	private pairAt: number | undefined;
 	private source: PageSource | undefined;
-	private writtenPages = new Set<number>();
+	private writtenMap: Uint8Array;
 
 	constructor(options: PagerOptions) {
+		this.pageShift = options.layout.pageShift ?? PAGE_SHIFT;
+		this.pageBytes = 1 << this.pageShift;
+		this.entries = 1 << (options.layout.tableBits ?? 32 - this.pageShift);
+		this.identity = new Uint8Array(this.entries);
+		this.frameOf = new Int32Array(this.entries).fill(-1);
+		this.stored = new Uint8Array(this.entries);
+		this.writtenMap = new Uint8Array(this.entries);
 		this.source = options.base;
 		this.memory = options.memory;
 		this.layout = options.layout;
@@ -231,7 +245,7 @@ export class Pager {
 		this.logicalBytes = options.logicalBytes;
 		this.phys = framePages(options.layout, options.frames);
 		const need = physicalPagesFor(options.layout, options.frames);
-		const have = options.memory.buffer.byteLength / PAGE;
+		const have = options.memory.buffer.byteLength / WASM_PAGE;
 		if (have < need) options.memory.grow(need - have);
 		// the module sees the physical size as its memory size, so the heap reaches at least that far
 		this.logicalBytes = Math.max(this.logicalBytes, options.memory.buffer.byteLength);
@@ -251,7 +265,7 @@ export class Pager {
 		this.sync();
 		this.table.fill(MISS_ENTRY);
 		this.wtable?.fill(MISS_ENTRY);
-		for (let p = 0; p < TABLE_ENTRIES; p++)
+		for (let p = 0; p < this.entries; p++)
 			if (this.identity[p]) {
 				this.table[p] = 0;
 				if (this.wtable) this.wtable[p] = 0;
@@ -264,8 +278,25 @@ export class Pager {
 
 	// the PagedGuest contract of src/memory/paged-continuation.ts
 
-	get identityRanges() {
-		return this.layout.identity;
+	// in 64 KiB pages whatever the translation page, without the page tables, which attach rebuilds
+	get identityRanges(): [number, number][] {
+		const d = PAGE_SHIFT - this.pageShift;
+		const tableBytes = this.entries * 4;
+		const holes = [this.layout.tableBase, this.layout.writeTableBase]
+			.filter((base): base is number => base !== undefined)
+			.map((base) => [base / WASM_PAGE, (base + tableBytes) / WASM_PAGE]);
+		let ranges = this.layout.identity.map(
+			([a, b]) => [a >> d, (b + (1 << d) - 1) >> d] as [number, number]
+		);
+		for (const [lo, hi] of holes)
+			ranges = ranges.flatMap(([a, b]) => {
+				if (hi! <= a || lo! >= b) return [[a, b] as [number, number]];
+				const out: [number, number][] = [];
+				if (a < lo!) out.push([a, lo!]);
+				if (hi! < b) out.push([hi!, b]);
+				return out;
+			});
+		return ranges;
 	}
 
 	// writes modified resident pages to the store and starts dirty tracking again; frames stay mapped
@@ -285,22 +316,37 @@ export class Pager {
 			if (write) {
 				this.store.write(page, bytes);
 				this.stored[page] = 1;
-				this.writtenPages.add(page);
+				this.writtenMap[page] = 1;
 				this.stats.writebacks++;
 			}
 			if (!this.wtable) this.crc[f] = crc32(bytes);
 		}
 	}
 
+	// 64 KiB pages that hold a changed translation page
 	written(): number[] {
-		return [...this.writtenPages].sort((a, b) => a - b);
+		const d = PAGE_SHIFT - this.pageShift;
+		const out: number[] = [];
+		for (let page = 0; page < this.entries; page++)
+			if (this.writtenMap[page] && out[out.length - 1] !== page >> d) out.push(page >> d);
+		return out;
 	}
 
 	mark() {
-		this.writtenPages.clear();
+		this.writtenMap.fill(0);
 	}
 
+	// one 64 KiB page, read as the translation pages it holds
 	readPage(page: number, into: Uint8Array) {
+		const d = PAGE_SHIFT - this.pageShift;
+		for (let k = 0; k < 1 << d; k++)
+			this.readOne(
+				(page << d) | k,
+				into.subarray(k * this.pageBytes, (k + 1) * this.pageBytes)
+			);
+	}
+
+	private readOne(page: number, into: Uint8Array) {
 		this.sync();
 		const f = this.frameOf[page]!;
 		if (f >= 0) into.set(this.fv(f));
@@ -311,11 +357,31 @@ export class Pager {
 	// every frame free and every heap page unmapped, over a restored checkpoint
 	attach(base: PageSource, logicalBytes: number) {
 		this.sync();
-		this.source = base;
+		const d = PAGE_SHIFT - this.pageShift;
+		if (d === 0) this.source = base;
+		else {
+			// the checkpoint is read in 64 KiB pages; one stays cached while its translation pages are read
+			const cache = new Uint8Array(WASM_PAGE);
+			let held = -1;
+			let have = false;
+			this.source = {
+				read: (page, into) => {
+					const big = page >> d;
+					if (held !== big) {
+						have = base.read(big, cache);
+						held = big;
+					}
+					if (!have) return false;
+					const at = (page & ((1 << d) - 1)) * this.pageBytes;
+					into.set(cache.subarray(at, at + this.pageBytes));
+					return true;
+				}
+			};
+		}
 		this.logicalBytes = Math.max(logicalBytes, this.memory.buffer.byteLength);
 		this.table.fill(MISS_ENTRY);
 		this.wtable?.fill(MISS_ENTRY);
-		for (let p = 0; p < TABLE_ENTRIES; p++)
+		for (let p = 0; p < this.entries; p++)
 			if (this.identity[p]) {
 				this.table[p] = 0;
 				if (this.wtable) this.wtable[p] = 0;
@@ -329,15 +395,15 @@ export class Pager {
 		for (let f = this.frames - 1; f >= 0; f--) this.free.push(f);
 		this.hand = 0;
 		this.keep = -1;
-		this.writtenPages.clear();
+		this.writtenMap.fill(0);
 	}
 
 	private sync() {
 		if (this.buf === this.memory.buffer) return;
 		this.buf = this.memory.buffer;
-		this.table = new Int32Array(this.buf, this.layout.tableBase, TABLE_ENTRIES);
+		this.table = new Int32Array(this.buf, this.layout.tableBase, this.entries);
 		if (this.layout.writeTableBase !== undefined)
-			this.wtable = new Int32Array(this.buf, this.layout.writeTableBase, TABLE_ENTRIES);
+			this.wtable = new Int32Array(this.buf, this.layout.writeTableBase, this.entries);
 		this.bytes = new Uint8Array(this.buf);
 		this.fvs.fill(undefined);
 	}
@@ -348,7 +414,11 @@ export class Pager {
 	}
 
 	private fv(f: number) {
-		return (this.fvs[f] ??= new Uint8Array(this.buf!, this.phys[f]! * PAGE, PAGE));
+		return (this.fvs[f] ??= new Uint8Array(
+			this.buf!,
+			this.phys[f]! * this.pageBytes,
+			this.pageBytes
+		));
 	}
 
 	isResident(page: number) {
@@ -356,7 +426,7 @@ export class Pager {
 	}
 
 	private map(f: number, page: number) {
-		this.table[page] = ((this.phys[f]! - page) * PAGE) | 0;
+		this.table[page] = ((this.phys[f]! - page) * this.pageBytes) | 0;
 		this.mapped[f] = 1;
 	}
 
@@ -379,8 +449,8 @@ export class Pager {
 			bytes.fill(0);
 			this.stats.zero++;
 			if (crc) {
-				zeroCrc ??= crc32(new Uint8Array(PAGE));
-				this.crc[f] = zeroCrc;
+				this.zeroCrc ??= crc32(new Uint8Array(this.pageBytes));
+				this.crc[f] = this.zeroCrc;
 			}
 			this.stats.fillMs += performance.now() - t0;
 		}
@@ -407,7 +477,7 @@ export class Pager {
 			const t1 = performance.now();
 			this.store.write(page, bytes);
 			this.stored[page] = 1;
-			this.writtenPages.add(page);
+			this.writtenMap[page] = 1;
 			this.stats.writebacks++;
 			this.stats.evictMs += performance.now() - t1;
 		} else this.stats.cleanEvictions++;
@@ -471,7 +541,7 @@ export class Pager {
 	private check(page: number, address: number, bytes: number) {
 		if (
 			!this.identity[page] &&
-			(page < this.layout.heapStart || page * PAGE >= this.logicalBytes)
+			(page < this.layout.heapStart || page * this.pageBytes >= this.logicalBytes)
 		)
 			throw new TranslationMiss(address >>> 0, bytes);
 	}
@@ -497,7 +567,7 @@ export class Pager {
 			this.free.splice(this.free.indexOf(g), 1);
 			this.free.push(h);
 		} else {
-			const tmp = (this.tmp ??= new Uint8Array(PAGE));
+			const tmp = (this.tmp ??= new Uint8Array(this.pageBytes));
 			tmp.set(bg);
 			bg.set(bh);
 			bh.set(tmp);
@@ -514,12 +584,14 @@ export class Pager {
 		this.pageOf[g] = rh;
 		this.pageOf[h] = rg;
 		this.frameOf[rh] = g;
-		this.table[rh] = this.mapped[g] ? ((this.phys[g]! - rh) * PAGE) | 0 : MISS_ENTRY;
+		this.table[rh] = this.mapped[g] ? ((this.phys[g]! - rh) * this.pageBytes) | 0 : MISS_ENTRY;
 		if (this.wtable)
 			this.wtable[rh] = this.mapped[g] && this.dirty[g] ? this.table[rh]! : MISS_ENTRY;
 		if (rg >= 0) {
 			this.frameOf[rg] = h;
-			this.table[rg] = this.mapped[h] ? ((this.phys[h]! - rg) * PAGE) | 0 : MISS_ENTRY;
+			this.table[rg] = this.mapped[h]
+				? ((this.phys[h]! - rg) * this.pageBytes) | 0
+				: MISS_ENTRY;
 			if (this.wtable)
 				this.wtable[rg] = this.mapped[h] && this.dirty[h] ? this.table[rg]! : MISS_ENTRY;
 		}
@@ -542,7 +614,7 @@ export class Pager {
 		this.deltaOf(first, address, bytes, write);
 		this.keep = this.identity[first] ? -1 : this.frameOf[first]!;
 		try {
-			this.deltaOf(next, next * PAGE, bytes, write);
+			this.deltaOf(next, next * this.pageBytes, bytes, write);
 		} finally {
 			this.keep = -1;
 		}
@@ -553,7 +625,7 @@ export class Pager {
 		if (!ok && this.pairAt !== undefined)
 			ok = this.placeAt(first, this.pairAt) && this.placeAt(next, this.pairAt + 1);
 		if (!ok || this.table[first] !== this.table[next])
-			throw new TranslationMiss(next * PAGE, bytes, 'page straddle');
+			throw new TranslationMiss(next * this.pageBytes, bytes, 'page straddle');
 		return this.table[first]!;
 	}
 
@@ -561,10 +633,10 @@ export class Pager {
 		this.sync();
 		const address = (pointer >>> 0) + offset;
 		if (address > 0xffffffff) throw new TranslationMiss(address >>> 0, bytes, 'address wrap');
-		const first = address >>> PAGE_SHIFT;
+		const first = address >>> this.pageShift;
 		const last = address + bytes - 1;
 		if (last > 0xffffffff) throw new TranslationMiss(address, bytes, 'address wrap');
-		if (last >>> PAGE_SHIFT === first) return this.deltaOf(first, address, bytes, write);
+		if (last >>> this.pageShift === first) return this.deltaOf(first, address, bytes, write);
 		this.stats.straddles++;
 		return this.pair(first, address, bytes, write);
 	}
@@ -590,12 +662,12 @@ export class Pager {
 	/** physical byte address of the start of a logical page, filled and mapped for the host */
 	base(page: number, write = false): number {
 		this.sync();
-		if (this.identity[page]) return page * PAGE;
-		this.check(page, page * PAGE, 0);
+		if (this.identity[page]) return page * this.pageBytes;
+		this.check(page, page * this.pageBytes, 0);
 		const before = this.stats.hard + this.stats.zero;
 		const f = this.resident(page, write);
 		if (this.stats.hard + this.stats.zero !== before) this.stats.hostFaults++;
-		return this.phys[f]! * PAGE;
+		return this.phys[f]! * this.pageBytes;
 	}
 
 	/** like `base`, with the frame of `keepPage` protected from the clock while this page fills */
@@ -736,9 +808,9 @@ export class LogicalHeap {
 		let done = 0;
 		while (done < length) {
 			const a = address + done;
-			const inPage = a & (PAGE - 1);
-			const n = Math.min(length - done, PAGE - inPage);
-			fn(this.pager.base(a >>> PAGE_SHIFT, write) + inPage, n, done);
+			const inPage = a & (this.pager.pageBytes - 1);
+			const n = Math.min(length - done, this.pager.pageBytes - inPage);
+			fn(this.pager.base(a >>> this.pager.pageShift, write) + inPage, n, done);
 			done += n;
 		}
 	}
@@ -774,6 +846,8 @@ export class LogicalHeap {
 			throw new RangeError('folio.pager: address range');
 		// a chunk never crosses a page of the source or of the target; the order keeps an overlap exact
 		const backward = target > start;
+		const size = this.pager.pageBytes;
+		const shift = this.pager.pageShift;
 		let done = 0;
 		while (done < n) {
 			const left = n - done;
@@ -783,17 +857,16 @@ export class LogicalHeap {
 			if (backward) {
 				const sEnd = end - done;
 				const tEnd = target + n - done;
-				len = Math.min(left, ((sEnd - 1) & (PAGE - 1)) + 1, ((tEnd - 1) & (PAGE - 1)) + 1);
+				len = Math.min(left, ((sEnd - 1) & (size - 1)) + 1, ((tEnd - 1) & (size - 1)) + 1);
 				s = sEnd - len;
 				t = tEnd - len;
 			} else {
 				s = start + done;
 				t = target + done;
-				len = Math.min(left, PAGE - (s & (PAGE - 1)), PAGE - (t & (PAGE - 1)));
+				len = Math.min(left, size - (s & (size - 1)), size - (t & (size - 1)));
 			}
-			const from = this.pager.base(s >>> PAGE_SHIFT) + (s & (PAGE - 1));
-			const to =
-				this.pager.baseKeeping(t >>> PAGE_SHIFT, true, s >>> PAGE_SHIFT) + (t & (PAGE - 1));
+			const from = this.pager.base(s >>> shift) + (s & (size - 1));
+			const to = this.pager.baseKeeping(t >>> shift, true, s >>> shift) + (t & (size - 1));
 			this.pager.view().copyWithin(to, from, from + len);
 			this.stats.copyChunks++;
 			done += len;
@@ -806,9 +879,9 @@ export class LogicalHeap {
 		let total = 0;
 		let a = address;
 		while (total < max) {
-			const inPage = a & (PAGE - 1);
-			const limit = Math.min(PAGE - inPage, max - total);
-			const at = this.pager.base(a >>> PAGE_SHIFT) + inPage;
+			const inPage = a & (this.pager.pageBytes - 1);
+			const limit = Math.min(this.pager.pageBytes - inPage, max - total);
+			const at = this.pager.base(a >>> this.pager.pageShift) + inPage;
 			const segment = this.pager.view().subarray(at, at + limit);
 			const z = segment.indexOf(0);
 			if (z >= 0) {
@@ -833,14 +906,17 @@ export class LogicalHeap {
 	private element(kind: Kind, index: number): number | undefined {
 		const off = index * kind.bpe;
 		if (off + kind.bpe > this.pager.logicalBytes) return undefined;
-		const at = this.pager.base(off >>> PAGE_SHIFT) + (off & (PAGE - 1));
+		const at =
+			this.pager.base(off >>> this.pager.pageShift) + (off & (this.pager.pageBytes - 1));
 		return kind.get(this.dv(), at);
 	}
 
 	private put(kind: Kind, index: number, value: number) {
 		const off = index * kind.bpe;
 		if (off + kind.bpe > this.pager.logicalBytes) return;
-		const at = this.pager.base(off >>> PAGE_SHIFT, true) + (off & (PAGE - 1));
+		const at =
+			this.pager.base(off >>> this.pager.pageShift, true) +
+			(off & (this.pager.pageBytes - 1));
 		kind.put(this.dv(), at, value);
 	}
 
@@ -865,10 +941,12 @@ export class LogicalHeap {
 			subarray(a?: number, b?: number) {
 				const from = clamp(a, 0);
 				const to = Math.max(clamp(b, length()), from);
-				const first = (from * bpe) >>> PAGE_SHIFT;
-				if (to > from && (to * bpe - 1) >>> PAGE_SHIFT === first) {
+				const shift = heap.pager.pageShift;
+				const first = (from * bpe) >>> shift;
+				if (to > from && (to * bpe - 1) >>> shift === first) {
 					heap.pager.stats.viewDirty++;
-					const at = heap.pager.base(first, true) + ((from * bpe) & (PAGE - 1));
+					const at =
+						heap.pager.base(first, true) + ((from * bpe) & (heap.pager.pageBytes - 1));
 					return new (ctor as any)(heap.pager.memory.buffer, at, to - from);
 				}
 				return slice(from, to);

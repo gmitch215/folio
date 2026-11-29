@@ -21,14 +21,25 @@ import { loadPagedCheckpoint, runPagedSlice } from '../../../../src/memory/paged
 
 const PAGE = 65536;
 const TOTAL = 4000;
-const layout: Layout = {
-	tableBase: 4 * PAGE,
-	identity: [[0, 5]],
-	heapStart: 16,
-	frameRuns: [
-		[5, 9],
-		[12, Infinity]
-	]
+// the layouts of the two translation page sizes, in their own page units
+const layouts: Record<number, Layout> = {
+	16: {
+		tableBase: 4 * PAGE,
+		identity: [[0, 5]],
+		heapStart: 16,
+		frameRuns: [
+			[5, 9],
+			[12, Infinity]
+		]
+	},
+	12: {
+		pageShift: 12,
+		tableBits: 18,
+		tableBase: 4 * PAGE,
+		identity: [[0, 64]],
+		heapStart: 256,
+		frameRuns: [[320, Infinity]]
+	}
 };
 
 // run(budget) stores i + 1 at slot i of a 40 page by 100 word grid and counts in a word at 256
@@ -48,14 +59,21 @@ const wat = `(module (import "env" "memory" (memory 20)) (global $sp (mut i32) (
 		(i32.const 0))
 	(func (export "steps") (result i32) (i32.load (i32.const 256))))`;
 
-function guestModule() {
+function guestModule(shift: number) {
 	const mod = binaryen.parseText(wat);
 	mod.setFeatures(binaryen.Features.MVP);
 	const bytes = mod.emitBinary();
 	mod.dispose();
+	const layout = layouts[shift]!;
 	return new WebAssembly.Module(
 		new Uint8Array(
-			translate(bytes, { tableBase: layout.tableBase, staticLimit: 0, stackFloor: 0 }).bytes
+			translate(bytes, {
+				tableBase: layout.tableBase,
+				staticLimit: 0,
+				stackFloor: 0,
+				pageShift: shift,
+				...(layout.tableBits ? { tableBits: layout.tableBits } : {})
+			}).bytes
 		)
 	);
 }
@@ -94,7 +112,8 @@ function storageOf(db: DatabaseSync): DurableObjectStorage {
 }
 
 // a new isolate: new memory, new pager over an empty scratch store, new instance
-function isolate(frames: number, poolBytes: number) {
+function isolate(frames: number, poolBytes: number, shift = 16) {
+	const layout = layouts[shift]!;
 	const memory = new WebAssembly.Memory({
 		initial: Math.max(20, physicalPagesFor(layout, frames))
 	});
@@ -102,7 +121,7 @@ function isolate(frames: number, poolBytes: number) {
 		poolBytes
 	});
 	const pager = new Pager({ memory, layout, frames, store, logicalBytes: 56 * PAGE });
-	const instance = new WebAssembly.Instance(guestModule(), {
+	const instance = new WebAssembly.Instance(guestModule(shift), {
 		env: { memory },
 		folio: pager.imports.folio
 	});
@@ -110,12 +129,12 @@ function isolate(frames: number, poolBytes: number) {
 	return { memory, pager, ex };
 }
 
-async function drive(frames: number, budget: number, poolBytes = 4096) {
+async function drive(frames: number, budget: number, poolBytes = 4096, shift = 16) {
 	const db = new DatabaseSync(':memory:');
 	const storage = storageOf(db);
 	let events = 0;
 	for (;;) {
-		const { pager, ex } = isolate(frames, poolBytes);
+		const { pager, ex } = isolate(frames, poolBytes, shift);
 		events++;
 		const out = await runPagedSlice({
 			storage,
@@ -188,4 +207,27 @@ test('successive slices on one pager keep committing and keep the logical size',
 	expect(second.epoch).toBeGreaterThan(first.epoch);
 	expect(second.byteLength).toBeGreaterThanOrEqual(first.byteLength);
 	db.close();
+});
+
+test('a 4 KiB paged guest finishes across isolates and every slot comes back exact', async () => {
+	const { db, storage, events } = await drive(24, 200, 4096, 12);
+	expect(events).toBeGreaterThanOrEqual(4);
+	const { memory, pager } = isolate(24, 4096, 12);
+	expect(pager.pageBytes).toBe(4096);
+	expect(pager.identityRanges).toEqual([[0, 4]]);
+	expect(loadPagedCheckpoint(sqlCheckpointStore(storage.sql), pager)).toBeDefined();
+	expect(new DataView(memory.buffer).getUint32(256, true)).toBe(TOTAL);
+	const values = slotValues(pager);
+	for (let i = 0; i < TOTAL; i++) if (values[i] !== i + 1) throw new Error(`slot ${i}`);
+	db.close();
+});
+
+test('a 4 KiB and a 64 KiB guest end in the same logical memory', async () => {
+	const small = await drive(24, 313, 4096, 12);
+	const big = await drive(4, 100000, 4096, 16);
+	const a = isolate(24, 4096, 12);
+	const b = isolate(4, 4096, 16);
+	loadPagedCheckpoint(sqlCheckpointStore(small.storage.sql), a.pager);
+	loadPagedCheckpoint(sqlCheckpointStore(big.storage.sql), b.pager);
+	expect(slotValues(a.pager)).toEqual(slotValues(b.pager));
 });
