@@ -1,10 +1,14 @@
-# Technical Report: Shared WebAssembly Memory and Ordered Speculation
+# Technical Report: Shared WebAssembly Memory, Ordered Speculation and Derived Memory
 
 Folio runs native WebAssembly across several V8 isolates over one physical memory allocation. A
 compiler discovers regions of an ordinary Wasm program that can run apart, workers execute them
 against the shared bytes, and an ordered validator keeps the serial result. The original Wasm
 instance stays the coordinator: it keeps scalar results, control flow, mutable globals, tables and
 host effects.
+
+A second line of work asks how much of a program's memory can be stored as something smaller that
+rebuilds it exactly. Its engine, its offline measurements and the library built on them are in
+[Derived Memory](#derived-memory).
 
 This document is the engineering reference. It records what the library does, which platform limits
 shape each backend, what every route costs, and which claims the evidence does not support.
@@ -55,6 +59,8 @@ Folio has three execution backends. They were measured separately and are not on
 | Outside program, BLAKE3 1.8.7                                 | one task per input on the explicit route reaches 2.5x to 3.3x at eight workers; default admission reaches 2.4x to 3.1x (32 x 4 MiB) and 2.0x (128 x 256 KiB) through the iteration route, 1.00x before, and forced admission is 0.40x to 0.51x; the same route gains 1.7x to 2.1x on SHA-256 with a helper per input and nothing on LZ4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Ryzen 9 9900X, `results/corpus/blake3-consumer/`, `results/corpus/iteration-route/`                                                                                |
 | One 64 KiB AES-CBC decrypt call, explicit grains              | 2.1x to 2.7x at eight workers with a 1 MiB private context, 0.7x to 0.9x with the 8 MiB corpus layout                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Ryzen 9 9900X, `results/corpus/single-call-grain/`                                                                                                                 |
 | Baked Drupal lifecycle                                        | 830.5 ms to 444.7 ms elapsed (1.90x), process CPU 0.56 of native, compile through first render                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | M2 Pro, 15 paired rounds, `results/boot/lifecycle/`                                                                                                                |
+| Derived memory, offline engine run                            | 78,916 snapshots (4,054.6 GiB) priced and round-tripped with no failure; derived checkpoints 419.5x against 29.8x for page hashes over 3,269 chains; a live direct tier did not pay (8.4% of reads)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Derived memory, library                                       | frames equal the engine's native sizes on 1,746,495 pages; decode 1.21 us median; checkpoint chains write 6.87x fewer bytes and hold 4.76x fewer than the plain store (5x gate met for written bytes, not for stored); a restore into the planned smaller memory lowers the platform meter by 44.0 MiB, 90.8% of the plan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 The corpus holds library kernels and no full application. See
 [Independent Corpus](#independent-corpus).
@@ -309,6 +315,11 @@ An ordinary source memory needs an explicit copy into the worker group before sp
 and committed writes update the owner and the mirror. `memoryMode` and `snapshotBytes` report the
 difference. A singleton region at an observation boundary runs at its owner, which avoids both the
 message and the snapshot.
+
+Memory that the host owns, such as checkpoints, boot state and cold regions, can also be stored as
+derivations instead of bytes, and a heap can be restored into a smaller memory than it ran in. A guest's
+own loads and stores cannot be redirected that way, because nothing traps when a page is missing
+([Derived Memory](#derived-memory)).
 
 ---
 
@@ -3487,6 +3498,172 @@ node scripts/research/evidence.ts
 
 ---
 
+## Derived Memory
+
+Folio's other features keep memory as bytes. This section asks how much of a Wasm program's linear memory can be stored as something smaller that rebuilds it exactly, and what reading it back costs. The module page is [Derived](docs/modules/derived.md), and the study summary is [Derived Memory](docs/studies/derived-memory.md). The engine that measured it, its sources and its published database are in [experiments/derived-engine](experiments/derived-engine/README.md).
+
+Two kinds of figure appear here and stay apart. Offline figures come from one run of a C engine that priced pages, encoded and decoded them and replayed access traces in a simulator; no runtime served memory that way. Implementation figures come from the library in `src/derived`, measured on the same chains and in local workerd and deployed Workers.
+
+### The Engine Run
+
+| item              | value                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| machine           | paisley-park, AMD Ryzen 9 9900X (12 cores, 24 threads), NVIDIA RTX 4070                            |
+| wall time         | 85.5 hours, 2026-11-25 to 2026-11-28                                                               |
+| artifacts fetched | 96,184 (658 GiB) from 83 sources                                                                   |
+| distinct binaries | 56,852, in 2,766 families, 1,529 runnable                                                          |
+| snapshots priced  | 78,916 (4,054.6 GiB raw), every page round-tripped, 40.7 million round trips, 0 failures           |
+| workload adapters | 230; 456 runs, 451 ran to completion, 424 verified against a recomputed check                      |
+| published         | 3,311 objects (433.2 GiB) and the final database, public at `https://folio-derived.gmitch215.dev/` |
+
+Pricing codes each 4 KiB page against a ladder: raw, zstd level 1 per page, liveness, exact tiers (zero, constant, module image, parent page, sparse and bitmap exception lists), predictors (temporal, delta, stride, match, lookup and word-width variants with a Rice-coded residual), and an oracle that takes the cheapest exact form per page. A selector trained on training families picks a form without trying all of them and is priced on held-out families. The test split is frozen: discovery and selector training never read it.
+
+### What the Offline Run Measured
+
+| population                              | zstd-1 per page | oracle, standalone | oracle, incremental |
+| --------------------------------------- | --------------- | ------------------ | ------------------- |
+| corpus runs, Q3 and above (28 families) | 3.42x           | 74.5x              | 151.1x              |
+| checked workloads, Q4 (48 families)     | 4.06x           | 5.18x              | 14.79x              |
+| both, pooled by bytes (75 families)     | 3.65x           | 11.8x              | 32.5x               |
+
+Expansions are raw bytes over coded bytes. Standalone prices a page alone and incremental may reference the parent snapshot. Corpus runs are mostly zero pages and the module image, which is why their oracle is large; workloads that do real work mutate more memory and land near zstd.
+
+| finding                                                                                     | figure                                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| initial memory that is zero, byte-weighted over 1,900 families                              | 80.4% (the rest is the data image)                                                                               |
+| pages whose best form is zero, or the module image                                          | 77.3%, 22.3% (every other predictor wins under 0.2%)                                                             |
+| savings a fixed catalog of two keeps against the oracle, then six within 0.24% of its bytes | 95.8% of savings, then 1.0024x                                                                                   |
+| decoder for the six-predictor catalog                                                       | 69.7 to 76.6 KB of Wasm, 4.3 to 5.1 us per page in every V8 tier                                                 |
+| learned selector against the oracle on held-out families                                    | 2.52x standalone, 2.23x incremental; a staged fixed policy reaches 1.0003x                                       |
+| page-hash checkpoints against derived checkpoints, over 19,335 snapshots in 3,269 chains    | 29.8x against 419.5x (chain medians 18.1x and 882.8x)                                                            |
+| derived encoding is the smallest checkpoint form                                            | 85.9% of corpus checkpoints, 81.4% of workload checkpoints                                                       |
+| pages unchanged between consecutive snapshots                                               | 99.8% over all runs, 96.0% for Q3 corpus runs, 82.9% for checked workloads                                       |
+| replay determinism, dynamic runs                                                            | 192 of 5,334 replays identical, 1,682 differ; modules that import no clock, random or poll call matched 45 of 59 |
+| dlmalloc recognized, dead share                                                             | 244 of 325 corpus families and 44 of 138 workload families; median dead share 0.03% and 5.9%                     |
+| bytes readable without decoding, touched pages kept native against direct                   | 2.92x against 36.8x (corpus), 4.25x against 9.10x (workloads), 18 families each                                  |
+| restart-point predictors against the random-access gap                                      | recover 95.9% of the bytes random access loses; one word in 210 ns, a 64-word window in 400 ns                   |
+| search on a GPU, 1.15 billion programs                                                      | recovered all 7 planted operators in 35 of 35 lab runs; on real memory the best net saving is 1.2% to 1.9%       |
+
+### PHP Heaps
+
+The engine measured Drupal, Thunder and varbase request-boundary snapshots, taken by Drupflare's local harness on its PHP build, as a separate population.
+
+| site    | snapshots | oracle | zstd-1 per page |
+| ------- | --------- | ------ | --------------- |
+| Drupal  | 68        | 34.0x  | 4.54x           |
+| Thunder | 62        | 28.7x  | 3.71x           |
+| varbase | 29        | 7.29x  | 3.23x           |
+
+| question                                        | result                                                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| liveness against the allocation ledger          | zero falsely dead ranges on 366 of 366 valid snapshots                                                                               |
+| live bytes typed as Zend objects                | 82.95% pooled over 273 snapshots; 11 of 21 classes under 80%                                                                         |
+| object-aware coding against whole-image zstd-19 | 1.095 of the baseline, larger, on 134 held-out snapshots; 1.079 with metadata free and the baseline's own coder on the residue       |
+| references to shipped artifacts and the module  | 0.99 to 1.06 of the baseline                                                                                                         |
+| references to same-site training snapshots      | 0.55 (16-byte strings), 0.84 (whole allocations) on 95 held-out snapshots; 0.66 and 0.89 with the held-out image's own chain removed |
+
+Whole-image zstd-19 with long-distance matching reaches 6x to 10x on these heaps, against 3.2x to 4.5x for zstd-1 per page. Restoring a boundary snapshot at the smallest legal size would remove a median 23.69 MiB (Drupal, maximum 48.44) and 8.75 MiB (Thunder). Drupflare's local harness restored 12, 27 and 12 snapshots at the smaller extent and matched an unrestored control on responses and database state in all 51; light requests keep the saving, and admin and write chains grow back to the control's size.
+
+### Registered Gates
+
+Decision rules D1 to D20 were fixed before the data they read. A missed rule closes the mechanism it names and leaves the objective open.
+
+| id  | rule                                                                        | result                                                                                                                                                             |
+| --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | catalog size by bytes saved net of decoder cost                             | K=6                                                                                                                                                                |
+| D2  | ship the learned selector within 1.10x of the oracle                        | not met: 2.52x and 2.23x                                                                                                                                           |
+| D3  | liveness hooks for an allocator in 25% of families at 20% median dead share | not met: recognition passes, dead share does not                                                                                                                   |
+| D4  | derived pages join the live tier at 3x expansion and bounded request time   | no verdict from the engine                                                                                                                                         |
+| D5  | derived encoding as a checkpoint representation chosen per checkpoint       | adopted                                                                                                                                                            |
+| D6  | a discovered predictor enters at 5% net savings on held-out families        | not met: 1.2% to 1.9%                                                                                                                                              |
+| D7  | split cold PHP extensions first above 3 code bytes per module byte          | not met: 1.54 to 2.34                                                                                                                                              |
+| D8  | prototype a live direct tier if 80% of reads hit random-access pages        | not met: 8.4%                                                                                                                                                      |
+| D11 | a restart-point predictor recovers 50% of the random-access gap             | met: 95.9%                                                                                                                                                         |
+| D12 | prototype random-access mechanisms at 5x over touched-native                | not met: 1.2x to 4.7x                                                                                                                                              |
+| D13 | zero falsely dead ranges against the allocation ledger                      | met: 366 of 366                                                                                                                                                    |
+| D14 | explain 80% of live PHP heap bytes                                          | split: 83.0% pooled, 11 of 21 classes under 80%                                                                                                                    |
+| D15 | artifact references cut total bytes by 10%                                  | not met as registered: 0.99 to 1.06; same-site references 0.66 and 0.89 with other chains only, whole allocations passing 0.90 pooled by 0.009 and varbase failing |
+| D16 | object-aware encoding 20% smaller than the best byte baseline               | not met: 1.095                                                                                                                                                     |
+| D17 | specialized discovery with runtime-specific validation                      | not measured in the engine run                                                                                                                                     |
+| D18 | equivalent requests and durable state after restoring at a smaller extent   | equivalent on 51 of 51 restores in the engine run; exceptions and host I/O were not compared                                                                       |
+| D19 | a smaller linear-memory extent and a lower net isolate charge               | smaller extent on every restore; the charge was not measured in the engine run                                                                                     |
+| D20 | D10's thresholds hold in production placement                               | not measured                                                                                                                                                       |
+
+D9 and D10 are acceptance gates for an implementation: D9 asks that a derived owner cost at most 1.25x the median request when default-on and 2x under pressure against native and block-compressed paging, and D10 asks that a deployed Thunder route recover at least 16 MiB of metered memory at no more than 1.25x the median. They were measured on the library below.
+
+### The Library
+
+`@gmitch215/folio/derived` is the engine's codec as a library. `experiments/derived-engine/wasm/derived_codec.c` includes the engine's `codec.c` unmodified and adds the member dispatch, two fixed arenas and the exports. It builds to two Wasm modules embedded as base64: a 71,423-byte decoder and a 392,281-byte encoder that adds zstd's compressors. `experiments/derived-engine/wasm/source.json` pins the hash of each source and of each module per compiler, and a unit test fails when an embedded module is not the bytes a recorded build produced.
+
+| part             | what it does                                                                                                                         | decision it carries                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| page codec       | codes a 4 KiB page as the smallest of zero, constant, module image, parent page, 32-bit and 64-bit word deltas, zstd level 1 and raw | the encoder tries every member and keeps the smallest, because the learned selector cost 2.52x the oracle; module and parent compete only when the caller supplies the page they name |
+| block            | one 64 KiB Wasm page as a zero, key, delta, zstd, xor or raw block                                                                   | the whole-block zstd candidate exists because per-page frames cannot see repeats across the sixteen pages of a block                                                                  |
+| checkpoint store | `CheckpointStore` over keyframe and delta rows                                                                                       | each delta is coded against the page's previous version; a group is rewritten as a keyframe after `maxChain` deltas or when its delta bytes outweigh its keyframe row (`maxBloat`)    |
+| holder           | `SyncHolder` for `ElasticRegion`                                                                                                     | chunks of 64 KiB and more are held as zstd blocks by default                                                                                                                          |
+| extent restore   | `planExtent`, `applyExtent`, `lowerMemoryMinimum`                                                                                    | the engine's top-chunk rule and four mstate words, from the layout facts the build reports                                                                                            |
+| pricing          | `priceChain` and `scripts/research/derived.ts price`                                                                                 | the engine's report shape for a user's own chain                                                                                                                                      |
+
+The catalog omits the engine's match, lookup-table, stride and median predictors and its per-region lags. The engine's match predictor needs an anchor index over the parent memory and the others need per-region discovery that a runtime does not do. Checkpoint chains put a bound on what match could add: see the next subsection.
+
+On Workers the codec compiles from embedded bytes, which the platform allows at module scope and refuses inside a request. The Durable Object test in `tests/integration/derived` compiles it at module scope in local workerd and restores exactly across forced aborts.
+
+### Implementation Measurements
+
+Every figure in this subsection is from the library, on the chains the engine used or on the platform, and each study lives under `results/memory/derived-*`.
+
+**Fidelity and cost** ([derived-codec](results/memory/derived-codec/README.md)). Over 1,746,495 pages from the corpus pool, every image of the imported chains and synthetic pages, the library's frames equal the native codec's sizes (1,954,244,638 bytes, equal to the native minimum), pick the native minimum member in every case and round-trip through the codec and the decoder, with no mismatch and no tie. The pages cover zero 509,622, zstd 724,386, temporal 401,956, raw 50,853, w32 37,313, module 12,021, w64 6,349 and constant 3,995. On the final modules the decode median is 1.21 us per page and the 99th percentile 5.7 us, and the encode median is 14.3 us, in V8's default tier on the Ryzen 9 9900X. The first fast-path build failed the p99 limit at 20.56 us because w64 escape codes of 127 bits read bit by bit; the final modules read them in words.
+
+**Checkpoint stores** ([derived-checkpoints](results/memory/derived-checkpoints/README.md)). Over 32 imported chains (49 segments) the final store writes 6.87 times fewer bytes than the plain page store byte-weighted and 8.03 times at the chain median, holds 4.76 and 4.57 times fewer at the end of a chain, and restores exactly in 2,232 of 2,232 checks. The first design held 2.18 times fewer. The whole-block zstd form cut stored bytes by about 26% and a rule that rewrites a group once its deltas outweigh its keyframe cut them by about 33% at the price of 13% more written bytes. The engine's match predictor would have covered at most 1.46% of the derived stream. A booted gmux machine checkpoints into 40,660 and 35,411 bytes for its second and third checkpoints, against 375,754 and 355,779 for packed pages deflated, and restores and continues.
+
+**A derived holder under a request trace** ([derived-owner](results/memory/derived-owner/README.md)). Replaying a 133 MiB PHP heap through `ElasticRegion` over 14 requests, a holder that keeps each 64 KiB chunk as one zstd frame stores 29.2 MiB, per-page derived frames store 36.0 MiB, and the smaller of the two stores 28.6 MiB at about three times the CPU, against 127 MiB raw. Block compression has the least codec time at every frame budget. With a quarter of the heap resident a request gains 2.1 to 2.7 plain requests of codec time at the median, and with half resident 3% to 4%, against 144% to 197% at the 90th percentile. Three times total expansion needs about 6% of the heap resident, where block paging adds about 11 requests at the median.
+
+**Restoring into a smaller memory** ([derived-extent](results/memory/derived-extent/README.md)). `planExtent` on a Drupal boundary returns the engine's recipe: 249 pages for 1,024, with the same four mstate words. On the platform meter the 1,024-page memory reads 74,413,391 bytes and the 249-page memory 28,276,048, in all three rounds, a difference of 44.0 MiB that is 90.8% of the 48.4 MiB planned. The guest was not running. Drupflare's harness then restored 16 boundaries through `planExtent` and `applyExtent`: the target page count equals its own rule on 65 of 65 shrinking restores, every patched word matches, the applied image is byte-equal to its own, and bodies, status sequences, rows written and exceptions equal the unrestored control. Host I/O equals the control at statement level on 284 of 320 window pairs, and the control differs from itself on 3 of 80. The plan needs the whole live memory: trimmed to the break it targets a page above the view, so `planExtent` now refuses a view that is not whole pages.
+
+**Soak** ([derived-soak](results/memory/derived-soak/README.md)). 100,000 commits of a 4 MiB memory left RSS between 177 and 195 MiB, the codec's Wasm memory and persistent pool constant, 8 to 32 rows in the store, a slowest commit of 132 ms and an exact final restore.
+
+### Gates After the Implementation
+
+| gate     | rule                                                                                             | result                                                                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1       | library sizes equal native on at least 1,000,000 pages                                           | met: 1,746,495 pages, 0 mismatches                                                                                                                                                                                                                      |
+| F2       | decoder at most 80 KB                                                                            | met: 71,423 B (the encoder module is 392,281 B)                                                                                                                                                                                                         |
+| F3       | decode median at most 6 us, p99 at most 20 us, encode median at most 30 us                       | met: 1.21, 5.7 and 14.3 us                                                                                                                                                                                                                              |
+| F4       | derived store at least 5x smaller than the plain store                                           | written bytes met (6.87x, 8.03x); stored bytes not met (4.76x, 4.57x)                                                                                                                                                                                   |
+| F5       | no non-identical restore                                                                         | met: no mismatch in any run                                                                                                                                                                                                                             |
+| F6       | surface and docs                                                                                 | see Reproduce                                                                                                                                                                                                                                           |
+| D4       | request time at most 1.25x at the median with 3x expansion                                       | not met on the PHP trace: the median clause holds with half the heap resident, where memory is 1.3x smaller                                                                                                                                             |
+| D8, D12  | live direct tier and random-access mechanisms                                                    | not met, unchanged; no live tier was built                                                                                                                                                                                                              |
+| D9       | acceptance against native and block-compressed paging                                            | not met as an improvement: block paging matches the derived holder on bytes and beats it on CPU                                                                                                                                                         |
+| D17      | specialized discovery                                                                            | not run; reopens only if a runtime decode loss appears that the catalog cannot absorb                                                                                                                                                                   |
+| D18      | equivalent responses, database state, exceptions, host I/O and request sequences after restoring | met on responses, database state, exceptions and request sequences; host I/O equal at statement level on 284 of 320 window pairs, and the control differs from itself on 3 of 80; reported by the Drupflare session, raw records not in this repository |
+| D19      | lower extent and lower net isolate charge                                                        | met at the restore point (44.0 MiB lower); the charge after the guest regrows was not measured on the platform                                                                                                                                          |
+| D10, D20 | Thunder route meter and production placement                                                     | open                                                                                                                                                                                                                                                    |
+
+A missed gate closes the mechanism it names and leaves the objective open.
+
+### What This Does Not Show
+
+- **Request time on a platform.** The owner replay measures codec time against a plain adapter's mean time per request. The plain runs differ from their golden transcript at two body hashes, so those means are indicative.
+- **KV and R2 effects after a restore.** The host I/O comparison covers database and module-file calls; no local counter existed for the others.
+- **A running guest after a smaller restore.** The platform reading is the memory at the moment of restore. Admin and write chains regrow to the unrestored size within a few requests.
+- **Long chains in a Durable Object.** The soak runs in process. The Durable Object test has fourteen epochs.
+- **Generalization of the chains.** Thirty-two chains from one PHP build and one kernel, many of them short. The byte-weighted figures are dominated by the long gmux chains.
+- **A catalog beyond the engine's.** The library has no match, lookup, stride or median predictor, and no per-region discovery.
+
+### Reproduce
+
+```sh
+bun run build:derived
+bun run test
+node scripts/analyze/derived.ts
+node scripts/research/evidence.ts
+```
+
+The studies' READMEs give the paisley commands for the replay, the chain runs and the owner replay, and `experiments/derived-extent` gives the metered run.
+
+---
+
 ## Historical Copied-Memory Results
 
 These predate physical sharing and are evidence for a managed capacity workaround. They are
@@ -3731,6 +3908,18 @@ Limits added by the v1.1 work:
 | Does any deployed fix complete the failing Thunder routes?                                                               | No. Closed mechanisms: the idle module charge, retained buffers, boot garbage with a directory cache, and committed heap as the meter's basis. The guarded 4 MiB stack is safe locally and not shown on the platform at n = 2 to 3 per arm. Paged PHP is exact and priced locally and was not deployed. On 21 November a deployed A/B of committing before an alarm move showed more storage resets than the old path (11 of 150 against 1 of 150), and a `memory.grow` governor turns an oversized request into a failed one with the memory unchanged. The objective is NOT MET and open                                                                                |
 | Do the unit counts of this report describe the release tree?                                                             | The unit project has 101 spec files. The last complete run on the release tree, on 12 November, passed 1,496 tests in 101 files. The run on 10 November passed 1,151 tests in 72 files, before the final ownership changes                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
+Limits added by derived memory:
+
+| Question                                                                       | Status                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Can a running guest's heap be held derived behind its own loads and stores?    | No. Nothing traps when a page is missing, per-access translation is closed for PHP above, and only 8.4% of reads land on pages readable without decoding. A derived holder under `ElasticRegion` costs 3% to 4% of a request at the median with half the heap resident and about eleven requests at the 3x expansion point. |
+| Does a derived holder beat plain block compression?                            | No on the PHP trace: block paging stores within 2% and costs less CPU at every frame budget.                                                                                                                                                                                                                                |
+| Is the checkpoint store's stored-bytes gate met?                               | No: 4.76x byte-weighted and 4.57x at the chain median against 5x. Written bytes are met (6.87x and 8.03x). The varbase chains hold 3.3x.                                                                                                                                                                                    |
+| What does a restore into a smaller memory save after the guest regrows?        | Not measured on the platform. The meter reads 44.0 MiB lower at the restore point; admin and write chains regrow to the unrestored size locally. Only the top chunk returns, so heavy boundaries save 1.2 to 2.8 MiB.                                                                                                       |
+| Does the derived codec change a request's latency on a platform?               | Not measured. The owner replay reports codec time against an adapter mean that is itself indicative.                                                                                                                                                                                                                        |
+| Does a Thunder route recover 16 MiB of metered memory within 1.25x the median? | Open (D10, D20): it needs a deployed route with the restore arm.                                                                                                                                                                                                                                                            |
+| Does a discovered or specialized predictor beat the catalog at runtime?        | Not run (D17). The search cleared at most 1.9% net on held-out families.                                                                                                                                                                                                                                                    |
+
 Work that the evidence points to and no row above closes: general browser extraction without JSPI,
 transparent distributed paging with durable recovery, automatic parallelism inside an ordinary PHP
 request, and complete consumer process and effects integration. The task and reset results do not
@@ -3851,6 +4040,8 @@ Rig footprints on the Ryzen rig stayed small (control 752 KiB, placement 1020 Ki
 200 to 264 KiB), with 133 GiB free on `/` and over 25 GiB of available RAM afterwards. No server
 setting, package installation, unrelated service restart or protected mount access was involved.
 
+The derived-memory studies under `results/memory/derived-*` are summarized by `node scripts/analyze/derived.ts`, which also writes their manifests, and verified by `node scripts/research/evidence.ts`. `bun run build:derived` rebuilds the two embedded Wasm modules from `experiments/derived-engine/wasm` (it needs `clang` and `wasm-ld`), and a unit test fails when the embedded bytes are not the output of a compiler recorded in `source.json`. The engine's own gate is `make CUDA=1 test-all` in `experiments/derived-engine` on Linux. The chain, fidelity and owner runs ran on the Ryzen rig through Node 26 against read-only copies of the imported chains, and their READMEs list the commands. The rig has no `wasm-ld`, so three unit files that compile C to Wasm do not run there; every other unit and integration test, the build, the surface check, the analyzers and the evidence check did.
+
 ---
 
 ## Related Work
@@ -3871,6 +4062,8 @@ Perspective is the direct pressure on the tracked route. It reports 23.0x on 28 
 APOLLO profiles its first chunk of iterations for addresses and trip counts, not time, and its next step is whether a model builds. Perspective and Privateer decide at compile time. The closest run-time decision that measures time is an Oracle patent [34] that compares measured parallel and serial times per iteration; it was read through its description and the start of its claims, which normalize measured times per iteration across invocations, and its claims were not read in full. No work found measures a first tracked batch and decides on the ratio. The admission-quality scoring in the corpus section shows that claim is weak on this corpus: a threshold on measured serial work picks the same winners.
 
 Janus [30] runs private per-thread storage on binaries with static analysis and run-time checks, so the private stack of the slice pool has a binary precedent. The slice pool drops the checks and leaves independence to the caller, with an optional serial audit; no work with that combination was found. Mytkowicz et al. [31] enumerate start states for finite-state machines and Qiu et al. [32] speculate with ordered validation and name serial validation as their bottleneck, which is the structure of Folio's ordered check. Self-adjusting computation [33] propagates changes through a recorded computation. The recorded-boundary route is a persisted, hash-chain version of those ideas with early cutoff on equal end state; no match was found for that form, and the validator's share of wall time at eight workers is not measured here.
+
+Derived memory sits beside page-granular compressed memory, snapshot systems and checkpoint compression. Google's far-memory system compresses cold OS pages with LZO and reports a median ratio of 3x with a spread of 2x to 6x, 31% of cold memory incompressible, and decompression at 6.4 us at the median and 9.1 us at the 98th percentile [47]. Meta's TMO reports savings of 20% to 32% of total memory across millions of servers, and 7% to 12% of resident memory through a compressed backend across five applications [48]. Both work at the OS page with one compressor and decode on first touch. zswap stores same-value pages with a zero length [49]. Zippads compresses objects of 128 bytes or less and reports a 1.63x higher ratio than a compressed-hierarchy baseline in simulation [46], at a different layer from a page. REAP reports that more than 97% of the pages of 7 of 10 serverless functions are identical across invocations and stores the working set without compression [50]. Hou et al. delta-compress dirty pages against the previous checkpoint interval and report up to 92% traffic reduction on one workload and little on another at one-second and longer intervals [51]. None of these six stores a per-page choice among zero, module image, earlier version, word delta, zstd and raw, and none restores a heap into a smaller memory. That is a statement about these sources, not about the field. The papers were read as text extractions and no figure was cross-checked against a second copy; [49] was read through a summary and gives no figure.
 
 ## References
 
@@ -3965,3 +4158,15 @@ Numbers appear in order of first use. Sources with a pinned commit or tag name i
 [44] L. Labell, J. Chandler and K. Fisher, "Automatic Discovery and Synthesis of Checksum Algorithms from Binary Data Samples," PLAS 2020 (read: abstract and introduction; the rest searched for parallelism and binary input): <https://www.eecs.tufts.edu/~chandler/checksums2020.pdf>
 
 [45] CRC RevEng, version 3.0.6 (README read 2026-11-03): <https://reveng.sourceforge.io/>
+
+[46] P.-A. Tsai and D. Sanchez, "Compress Objects, Not Cache Lines: An Object-Based Compressed Memory Hierarchy," ASPLOS 2019, doi 10.1145/3297858.3304006 (read: full text through a text extraction of the author's PDF)
+
+[47] A. Lagar-Cavilla et al., "Software-Defined Far Memory in Warehouse-Scale Computers," ASPLOS 2019, doi 10.1145/3297858.3304053 (read: full text through a text extraction of the Google-hosted PDF)
+
+[48] J. Weiner et al., "TMO: Transparent Memory Offloading in Datacenters," ASPLOS 2022, doi 10.1145/3503222.3507731 (read: full text through a text extraction)
+
+[49] Linux kernel documentation, "zswap" and "zram": <https://www.kernel.org/doc/html/latest/admin-guide/mm/zswap.html> (read 2026-11-28 through a fetch summary, not the raw page)
+
+[50] D. Ustiugov, P. Petrov, M. Kogias, E. Bugnion and B. Grot, "Benchmarking, Analysis, and Optimization of Serverless Function Snapshots," ASPLOS 2021, doi 10.1145/3445814.3446714 (read: full text through a text extraction of the EPFL copy)
+
+[51] K.-Y. Hou, K. G. Shin, Y. Turner and S. Singhal, "Tradeoffs in Compressing Virtual Machine Checkpoints," VTDC 2013 (read: full text through a text extraction)
