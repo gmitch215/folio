@@ -1,6 +1,7 @@
 import { crc32 } from 'node:zlib';
 import type { Codec } from '../../experiments/elastic-ladder/lz4.ts';
 import type { Backend } from '../../experiments/elastic-ladder/store.ts';
+import type { PageSource } from '../../src/memory/paged-continuation.ts';
 import {
 	MISS_ENTRY,
 	PAGE_SHIFT,
@@ -163,6 +164,8 @@ export interface PagerOptions {
 	logicalBytes: number;
 	/** with a write table: take a CRC when a page turns dirty and write it back only if it changed */
 	verify?: boolean;
+	/** where a page the store does not hold is read from before it reads as zeros */
+	base?: PageSource;
 }
 
 let zeroCrc: number | undefined;
@@ -215,8 +218,11 @@ export class Pager {
 	private keep = -1;
 	private tmp: Uint8Array | undefined;
 	private pairAt: number | undefined;
+	private source: PageSource | undefined;
+	private writtenPages = new Set<number>();
 
 	constructor(options: PagerOptions) {
+		this.source = options.base;
 		this.memory = options.memory;
 		this.layout = options.layout;
 		this.frames = options.frames;
@@ -256,6 +262,76 @@ export class Pager {
 		return this.stats;
 	}
 
+	// the PagedGuest contract of src/memory/paged-continuation.ts
+
+	get identityRanges() {
+		return this.layout.identity;
+	}
+
+	// writes modified resident pages to the store and starts dirty tracking again; frames stay mapped
+	flush() {
+		this.sync();
+		for (let f = 0; f < this.frames; f++) {
+			const page = this.pageOf[f]!;
+			if (page < 0) continue;
+			const bytes = this.fv(f);
+			let write: boolean;
+			if (this.wtable) {
+				write = this.dirty[f] === 1;
+				if (write && this.verify) write = crc32(bytes) !== this.crc[f];
+				this.wtable[page] = MISS_ENTRY;
+				this.dirty[f] = 0;
+			} else write = crc32(bytes) !== this.crc[f];
+			if (write) {
+				this.store.write(page, bytes);
+				this.stored[page] = 1;
+				this.writtenPages.add(page);
+				this.stats.writebacks++;
+			}
+			if (!this.wtable) this.crc[f] = crc32(bytes);
+		}
+	}
+
+	written(): number[] {
+		return [...this.writtenPages].sort((a, b) => a - b);
+	}
+
+	mark() {
+		this.writtenPages.clear();
+	}
+
+	readPage(page: number, into: Uint8Array) {
+		this.sync();
+		const f = this.frameOf[page]!;
+		if (f >= 0) into.set(this.fv(f));
+		else if (this.stored[page]) this.store.read(page, into);
+		else if (!this.source?.read(page, into)) into.fill(0);
+	}
+
+	// every frame free and every heap page unmapped, over a restored checkpoint
+	attach(base: PageSource, logicalBytes: number) {
+		this.sync();
+		this.source = base;
+		this.logicalBytes = Math.max(logicalBytes, this.memory.buffer.byteLength);
+		this.table.fill(MISS_ENTRY);
+		this.wtable?.fill(MISS_ENTRY);
+		for (let p = 0; p < TABLE_ENTRIES; p++)
+			if (this.identity[p]) {
+				this.table[p] = 0;
+				if (this.wtable) this.wtable[p] = 0;
+			}
+		this.frameOf.fill(-1);
+		this.pageOf.fill(-1);
+		this.mapped.fill(0);
+		this.dirty.fill(0);
+		this.stored.fill(0);
+		this.free.length = 0;
+		for (let f = this.frames - 1; f >= 0; f--) this.free.push(f);
+		this.hand = 0;
+		this.keep = -1;
+		this.writtenPages.clear();
+	}
+
 	private sync() {
 		if (this.buf === this.memory.buffer) return;
 		this.buf = this.memory.buffer;
@@ -288,8 +364,12 @@ export class Pager {
 		const bytes = this.fv(f);
 		const t0 = performance.now();
 		const crc = !this.wtable;
+		let have = false;
 		if (this.stored[page]) {
 			this.store.read(page, bytes);
+			have = true;
+		} else if (this.source?.read(page, bytes)) have = true;
+		if (have) {
 			this.stats.hard++;
 			const t1 = performance.now();
 			if (crc) this.crc[f] = crc32(bytes);
@@ -327,6 +407,7 @@ export class Pager {
 			const t1 = performance.now();
 			this.store.write(page, bytes);
 			this.stored[page] = 1;
+			this.writtenPages.add(page);
 			this.stats.writebacks++;
 			this.stats.evictMs += performance.now() - t1;
 		} else this.stats.cleanEvictions++;

@@ -76,6 +76,30 @@ test('a pool large enough for the heap never touches the spill', () => {
 	expect(store.poolHits).toBeGreaterThan(0);
 });
 
+test('zero, incompressible and searched pages round trip', () => {
+	const noise = new Uint8Array(PAGE);
+	let x = 12345;
+	for (let i = 0; i < PAGE; i++) noise[i] = (x = (x * 1103515245 + 12345) >>> 0) >>> 16;
+	for (const search of [false, true]) {
+		const store = new TieredPageStore(new SqlBlockSpill(sqlite()), {
+			poolBytes: 1024,
+			search
+		});
+		store.write(1, new Uint8Array(PAGE));
+		store.write(2, noise);
+		store.write(3, content(3));
+		for (const [page, want] of [
+			[1, new Uint8Array(PAGE)],
+			[2, noise],
+			[3, content(3)]
+		] as const) {
+			const out = new Uint8Array(PAGE);
+			store.read(page, out);
+			expect(Buffer.from(out)).toEqual(Buffer.from(want));
+		}
+	}
+});
+
 test('a page that was never written is not found', () => {
 	const store = new TieredPageStore(new SqlBlockSpill(sqlite()), { poolBytes: 1024 });
 	expect(() => store.read(3, new Uint8Array(PAGE))).toThrow('no stored page');

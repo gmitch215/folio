@@ -1,4 +1,4 @@
-import { createPageCodec, type PageCodec } from '../../src/derived/codec.ts';
+import { createPageCodec, isZeroPage, type PageCodec } from '../../src/derived/codec.ts';
 import { decodeDerived, encodeDerived } from '../../src/derived/image.ts';
 import type { PageStore } from './elastic-pager.ts';
 
@@ -13,7 +13,10 @@ export interface TieredOptions {
 	poolBytes: number;
 	/** the instantiate image of linear memory, for the module predictor */
 	module?: Uint8Array;
+	/** zstd level of the block form, default 1 */
 	zstdLevel?: number;
+	/** try the per-page members and the xor form too, at about ten times the encode cost */
+	search?: boolean;
 	codec?: PageCodec;
 }
 
@@ -65,17 +68,35 @@ export class TieredPageStore implements PageStore {
 		into.set(this.decode(page, held.block));
 	}
 	write(page: number, bytes: Uint8Array) {
-		const block = encodeDerived(this.codec, bytes, {
-			index: page,
-			module: this.options.module,
-			zstdLevel: this.options.zstdLevel
-		});
+		const block = this.options.search ? this.searched(page, bytes) : this.fast(bytes);
 		const old = this.pool.get(page);
 		if (old) {
 			this.bytes -= old.block.length;
 			this.pool.delete(page);
 		}
 		this.admit(page, { block, dirty: true });
+	}
+	private searched(page: number, bytes: Uint8Array) {
+		return encodeDerived(this.codec, bytes, {
+			index: page,
+			module: this.options.module,
+			zstdLevel: this.options.zstdLevel ?? 6
+		});
+	}
+	// zero is one byte, otherwise one zstd call; raw when zstd does not shrink the page
+	private fast(bytes: Uint8Array) {
+		if (isZeroPage(bytes)) return Uint8Array.of(2);
+		const z = this.codec.encodeBlock(bytes, this.options.zstdLevel ?? 1);
+		if (z.length >= bytes.length) {
+			const raw = new Uint8Array(bytes.length + 1);
+			raw[0] = 3;
+			raw.set(bytes, 1);
+			return raw;
+		}
+		const out = new Uint8Array(z.length + 1);
+		out[0] = 4;
+		out.set(z, 1);
+		return out;
 	}
 	private admit(page: number, held: Held) {
 		this.pool.set(page, held);
