@@ -1,0 +1,293 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Derived Memory | @gmitch215/folio - v1.3.0</title><link rel="icon" href="../assets/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="128x128" href="../assets/favicon_128.png"/><link rel="apple-touch-icon" href="../assets/favicon.png"/><meta name="description" content="Documentation for @gmitch215/folio"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script defer src="../assets/custom.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body class="docs-guide"><script>try{document.documentElement.dataset.theme=localStorage.getItem("tsd-theme")||"os"}catch(e){document.documentElement.dataset.theme="os"}</script><a class="docs-skip" href="#docs-main">Skip to content</a>
+<header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><button type="button" class="docs-menu" popovertarget="docs-sidebar">Menu</button><a href="../index.html" class="title">@gmitch215/folio <span class="docs-version">v1.3.0</span></a>
+<button id="tsd-search-trigger" class="tsd-widget docs-search" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg><span>Search the docs</span><kbd aria-hidden="true">/</kbd></button><a class="docs-github" href="https://github.com/gmitch215/folio">GitHub</a><button type="button" class="docs-theme" id="docs-theme" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span class="docs-sr">Theme</span></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog></div></header>
+<div class="container container-main">
+<div class="docs-sidebar" id="docs-sidebar" popover><div class="docs-sidebar-head"><span>Documentation</span><button type="button" class="docs-close" popovertarget="docs-sidebar" popovertargetaction="hide">Close</button></div><nav class="docs-nav" aria-label="Documentation"><details class="docs-group" data-group="Start"><summary>Start</summary><ul><li><a href="../index.html">Overview</a></li><li><a href="../documents/docs_getting-started.html">Getting Started</a></li><li><a href="https://github.com/gmitch215/folio/tree/master/examples" class="docs-ext" rel="noopener">Examples</a></li></ul></details><details class="docs-group" data-group="Modules"><summary>Modules</summary><ul><li><a href="../documents/docs_modules_README.html">All Modules</a></li></ul><p class="docs-section" id="docs-section-1-0">Parallelism</p><ul aria-labelledby="docs-section-1-0"><li><a href="../documents/docs_modules_core.html">Core</a></li><li><a href="../documents/docs_modules_pools.html">Pools</a></li><li><a href="../documents/docs_modules_folds-and-certificates.html">Folds and Certificates</a></li></ul><p class="docs-section" id="docs-section-1-1">Platforms</p><ul aria-labelledby="docs-section-1-1"><li><a href="../documents/docs_modules_workers.html">Workers</a></li><li><a href="../documents/docs_modules_browser.html">Browser</a></li></ul><p class="docs-section" id="docs-section-1-2">Memory and State</p><ul aria-labelledby="docs-section-1-2"><li><a href="../documents/docs_modules_memory.html">Memory</a></li><li><a href="../documents/docs_modules_boot.html">Boot</a></li><li><a href="../documents/docs_modules_continuation.html">Continuation</a></li><li><a href="../documents/docs_modules_derived.html">Derived</a></li></ul></details><details class="docs-group" data-group="Guides"><summary>Guides</summary><ul><li><a href="../documents/docs_configuration.html">Configuration</a></li><li><a href="../documents/docs_limits.html">Limits</a></li><li><a href="../documents/ADVANCED_USAGE.html">Advanced Usage</a></li></ul></details><details class="docs-group" data-group="Studies" open><summary>Studies</summary><ul><li><a href="../documents/docs_studies_README.html">All Studies</a></li><li><a href="../documents/docs_studies_storage-resets.html">Storage Resets</a></li><li><a href="../documents/docs_studies_continuation-across-events.html">Continuation Across Events</a></li><li><a href="../documents/docs_studies_elastic-memory.html">Elastic Memory</a></li><li><a href="../documents/docs_studies_boot-images.html">Boot Images</a></li><li><a href="../documents/docs_studies_memory-accounting.html">Memory Accounting</a></li><li><a href="../documents/docs_studies_derived-memory.html" aria-current="page">Derived Memory</a></li><li><a href="../documents/docs_studies_parallel-execution.html">Parallel Execution</a></li></ul></details><details class="docs-group" data-group="Reference"><summary>Reference</summary><ul><li><a href="../documents/TECHNICAL_REPORT.html">Technical Report</a></li><li><a href="../modules.html">API Reference</a></li></ul></details></nav><a class="docs-side-gh" href="https://github.com/gmitch215/folio">GitHub</a></div>
+<main class="col-content" id="docs-main" tabindex="-1">
+<p class="docs-eyebrow">Studies</p>
+<div class="tsd-panel tsd-typography"><h1 id="derived-memory" class="tsd-anchor-link">Derived Memory<a href="#derived-memory" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<h2 id="question" class="tsd-anchor-link">Question<a href="#question" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>How much of a Wasm program's linear memory can be stored as something smaller that rebuilds it exactly, and what does reading it back cost? The study has two halves. An engine priced pages offline across a wide corpus. A library then implemented the parts that survived and measured them on the same chains, in local workerd and on the platform.</p>
+<p>The module page is <a href="docs_modules_derived.html">Derived</a> and the full record is in the <a href="TECHNICAL_REPORT.html#derived-memory">Technical Report</a>.</p>
+<h2 id="instruments" class="tsd-anchor-link">Instruments<a href="#instruments" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>instrument</th>
+<th>what it reads</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>derived-memory engine</td>
+<td>96,184 fetched artifacts, 56,852 binaries, 78,916 priced snapshots (4,054.6 GiB raw), every page round-tripped</td>
+<td><code>experiments/derived-engine</code>, published at <code>folio-derived.gmitch215.dev</code></td>
+</tr>
+<tr>
+<td>fidelity replay</td>
+<td>the library's frames against the engine's native codec on 1,746,495 pages</td>
+<td><code>results/memory/derived-codec</code></td>
+</tr>
+<tr>
+<td>checkpoint chains</td>
+<td>the stores on 32 imported chains of Drupal, Thunder, varbase and gmux memory</td>
+<td><code>results/memory/derived-checkpoints</code></td>
+</tr>
+<tr>
+<td>owner replay</td>
+<td>real PHP request traces through <code>ElasticRegion</code> over three holders</td>
+<td><code>results/memory/derived-owner</code></td>
+</tr>
+<tr>
+<td>metered extent run</td>
+<td>the platform meter on a restore at the smaller size</td>
+<td><code>results/memory/derived-extent</code></td>
+</tr>
+<tr>
+<td>soak</td>
+<td>100,000 commits for leaks and growth</td>
+<td><code>results/memory/derived-soak</code></td>
+</tr>
+<tr>
+<td>paged interpreter</td>
+<td>the translated PHP interpreter in Node through the pager over three stores</td>
+<td><code>results/memory/derived-pager</code></td>
+</tr>
+</tbody>
+</table>
+<p>Offline figures and implementation figures stay apart. A ratio is raw bytes over coded bytes unless a row says share.</p>
+<h2 id="design" class="tsd-anchor-link">Design<a href="#design" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The engine prices each 4 KiB page against a ladder (raw, zstd level 1, exact tiers, predictors, an oracle that takes the cheapest exact form) and ran for 85.5 hours on one machine. The library keeps what held up. A page is coded as the smallest of zero, constant, the module image's page, the previous version's page, a 32-bit or 64-bit word delta, zstd level 1 and raw. A 64 KiB Wasm page is a block of sixteen of those, or one zstd frame, or the page XORed with its parent and compressed. A checkpoint store writes each changed page as a delta against its previous version, rewrites a group as a keyframe after eight deltas or when the deltas outweigh the keyframe, and so bounds what a restore reads and what the store holds. The library omits what the engine's measurements closed: a learned selector, object-aware coding, artifact references and a live direct-read tier.</p>
+<h2 id="the-claims" class="tsd-anchor-link">The Claims<a href="#the-claims" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>claim</th>
+<th>evidence</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the library's frames equal the engine's native sizes and round-trip</td>
+<td>1,746,495 pages, 0 mismatches of any kind</td>
+<td>met (F1)</td>
+</tr>
+<tr>
+<td>the decoder is under 80 KB and decodes within 6 us median and 20 us p99</td>
+<td>71,423 B; 1.21 us and 5.7 us; encode median 14.3 us</td>
+<td>met (F2, F3)</td>
+</tr>
+<tr>
+<td>a derived checkpoint store writes and holds fewer bytes than the plain store</td>
+<td>written 6.87x byte-weighted, 8.03x median; stored 4.76x and 4.57x</td>
+<td>measured, no target (F4)</td>
+</tr>
+<tr>
+<td>a restore into the smaller memory lowers the platform meter</td>
+<td>46.1 MB lower on a 74.4 MB baseline, 90.8% of the planned reduction</td>
+<td>met at the restore point (D19, partial)</td>
+</tr>
+<tr>
+<td>a derived holder keeps a PHP heap in less memory</td>
+<td>133 MiB held in 28.6 to 29.2 MiB; 3x total expansion at about 6% resident, about 11 extra requests at the median</td>
+<td>capacity measured, time a cost (D4, D9)</td>
+</tr>
+<tr>
+<td>the store does not leak over 100,000 commits</td>
+<td>RSS 177 to 195 MiB, rows 8 to 32, pool constant, final restore exact</td>
+<td>met</td>
+</tr>
+</tbody>
+</table>
+<h2 id="results" class="tsd-anchor-link">Results<a href="#results" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="what-the-offline-run-found" class="tsd-anchor-link">What the Offline Run Found<a href="#what-the-offline-run-found" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Expansions are raw bytes over coded bytes.</p>
+<table>
+<thead>
+<tr>
+<th>population</th>
+<th>zstd-1 per page</th>
+<th>oracle, standalone</th>
+<th>oracle, incremental</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>corpus runs, Q3 and above (28 families)</td>
+<td>3.42x</td>
+<td>74.5x</td>
+<td>151.1x</td>
+</tr>
+<tr>
+<td>checked workloads, Q4 (48 families)</td>
+<td>4.06x</td>
+<td>5.18x</td>
+<td>14.79x</td>
+</tr>
+</tbody>
+</table>
+<p>Page-hash checkpoints reach 29.8x and derived checkpoints 419.5x over 19,335 snapshots in 3,269 chains. The oracle is an upper bound that no selector reaches: a learned selector costs 2.52x it, and a fixed six-predictor catalog is within 0.24% of its bytes. Only 8.4% of reads land on pages readable without decoding, so a live direct tier did not pay. On PHP heaps whole-image zstd-19 with long-distance matching reaches 6x to 10x, against 3.2x to 4.5x for zstd-1 per page, and typed-object coding (1.095 of that baseline) and references to shipped artifacts (0.99 to 1.06) did not beat it. <a href="TECHNICAL_REPORT.html#derived-memory">Derived Memory in the report</a> has every row.</p>
+<h3 id="fidelity-and-cost" class="tsd-anchor-link">Fidelity and Cost<a href="#fidelity-and-cost" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The replay over 1,746,495 pages (zstd 724,386, zero 509,622, temporal 401,956, raw 50,853, w32 37,313, module 12,021, w64 6,349, constant 3,995) found no size difference, no non-minimal pick and no round-trip failure through the codec or the decoder. The library's frames total 1,954,244,638 bytes, equal to the native minimum. On the final modules a page decodes in 1.21 us at the median and 5.7 us at the 99th percentile, and encodes in 14.3 us at the median. Per member, w64 decodes in 2.95 us and zstd in 5.16 us. A first fast-path build failed the p99 limit at 20.56 us because w64 escape codes read bit by bit.</p>
+<h3 id="checkpoint-chains" class="tsd-anchor-link">Checkpoint Chains<a href="#checkpoint-chains" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Over 32 imported chains of Drupal, Thunder, varbase and gmux memory (49 segments), the final store configuration writes 6.87 times fewer bytes than the plain page store byte-weighted and 8.03 times at the chain median, and holds 4.76 and 4.57 times fewer at the end of a chain. Every one of 2,232 restores in the last run is exact.</p>
+<table>
+<thead>
+<tr>
+<th>configuration</th>
+<th>stored vs plain, byte-weighted</th>
+<th>stored, chain median</th>
+<th>written vs plain, byte-weighted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>first design, per-page frames and <code>maxChain</code> only</td>
+<td>2.18</td>
+<td>3.05</td>
+<td>5.97</td>
+</tr>
+<tr>
+<td>plus whole-block zstd and the bloat rule at 1</td>
+<td>4.47</td>
+<td>4.46</td>
+<td>7.16</td>
+</tr>
+<tr>
+<td>final: bloat 0.25, XOR block</td>
+<td>4.76</td>
+<td>4.57</td>
+<td>6.87</td>
+</tr>
+</tbody>
+</table>
+<p>By family the final stored ratios are 4.7 on the Drupal and Thunder chains, 3.3 on varbase and 79.5 on gmux. The whole-block zstd form cut written and stored bytes by about 26% on its own, and the bloat rule cut stored bytes by about 33% at 13% more written bytes. The match predictor would have covered at most 1.46% of the derived stream, so it stayed out. Commit takes a median 488 ms because it encodes every changed page, and eight varbase segments take over a second; restore takes at most 205 ms and did not grow from zero to sixteen delta rows. On a booted gmux machine the second and third checkpoints are 40,660 and 35,411 bytes against 375,754 and 355,779 for packed pages deflated, and the first is 15% larger.</p>
+<h3 id="holders-under-a-request-trace" class="tsd-anchor-link">Holders Under a Request Trace<a href="#holders-under-a-request-trace" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>On the <code>dfs</code> trace, a 133 MiB PHP heap over 14 requests, 64 KiB chunks:</p>
+<table>
+<thead>
+<tr>
+<th>holder</th>
+<th>stored</th>
+<th>added per request at 12.5% frames</th>
+<th>at 25%</th>
+<th>at 50%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>raw (native)</td>
+<td>127 MiB</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>per-page derived frames</td>
+<td>36.0 MiB</td>
+<td>8,923 ms</td>
+<td>2,398 ms</td>
+<td>45 ms</td>
+</tr>
+<tr>
+<td>zstd block per 64 KiB</td>
+<td>29.2 MiB</td>
+<td>3,013 ms</td>
+<td>756 ms</td>
+<td>11 ms</td>
+</tr>
+<tr>
+<td>derived-zstd (library <code>zstd</code> mode)</td>
+<td>29.2 MiB</td>
+<td>3,747 ms</td>
+<td>990 ms</td>
+<td>15 ms</td>
+</tr>
+<tr>
+<td>derived-best (library <code>derived</code> mode)</td>
+<td>28.6 MiB</td>
+<td>9,455 ms</td>
+<td>2,715 ms</td>
+<td>50 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Medians, against a plain request of about 363 ms. Faults, evictions and write-backs are identical across holders at each budget, so the holders differ only in encoding. Per-page derived frames stored more than a plain zstd block on <code>dfs</code>, <code>dfm</code> and <code>dfl</code>, which is why the library's holder defaults to the block form. The smallest holder, derived-best, is 2% below block paging at about three times its time. Half the heap resident costs 3% to 4% of a request at the median and 144% to 197% at the 90th percentile; a quarter resident costs 2.1 to 2.7 requests.</p>
+<h3 id="restoring-into-a-smaller-memory" class="tsd-anchor-link">Restoring Into a Smaller Memory<a href="#restoring-into-a-smaller-memory" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><code>planExtent</code> on a Drupal boundary returned 249 pages for a 1,024-page memory, the same target and four mstate words as the engine's recipe, and the platform meter read 74,413,391 bytes for the full memory and 28,276,048 bytes for the smaller one, identical in three rounds: a difference of 44.0 MiB, 90.8% of the 48.4 MiB planned. Drupflare's local harness restored 51 boundaries at the smaller size with its own plan and matched an unrestored control on responses and database state. A second pass used <code>planExtent</code> and <code>applyExtent</code> on 16 boundaries of Drupal and Thunder: the target page count equals the harness's own rule on 65 of 65 shrinking restores, every patched word matches, <code>applyExtent</code>'s image is byte-equal to the harness's, and all seven plan checks held. Bodies, status sequences, rows written and thrown exceptions equal the control. Host I/O equals the control at statement level on 284 of 320 window pairs; of the 36 that differ, about 22 are alarm work landing in another window, four are session-collection deletes, two read one more file, and two have no cause found, and the control differs from itself on 3 of 80 pairs. The extra rows a Thunder write chain once showed are alarm timing: with the alarm in the same window in both arms, the restored run writes the control's 983 rows exactly. These figures were reported by the Drupflare session from its own harness, and the raw records are not in this repository. Light requests keep the saving; admin and write chains grow back to the control's size. Heavy boundaries save 1.2 to 2.8 MiB because only the top chunk returns.</p>
+<h3 id="a-paged-interpreter" class="tsd-anchor-link">A Paged Interpreter<a href="#a-paged-interpreter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The translated PHP interpreter runs a heap far larger than its frames with evicted pages held as derived blocks. In Node, a program whose heap reached 237.7 MiB ran in 21.8 MiB of physical memory (256 frames) and returned the all-resident checksum in all 42 matrix runs, also at 333.8 MiB. The evicted pages took 224.9 MiB raw, 32.9 MiB derived, and 2.0 or 8.0 MiB in memory with a 2 or 8 MiB pool spilling to SQLite. Against 4.24 s native the inline shape took 5.12 s all-resident, 5.48 s over the derived store and 6.31 s over the tiered store; the call shape, a module 4.4 MB larger than the shipped one, took 6.58, 6.65 and 7.25 s. On a Thunder cache flush (85.9 MiB of heap) in Drupflare's local workerd, 512 frames over the derived store matched the native control on status, body hash and database digest in 12.0 to 12.5 s against 2.9 to 3.2 s, using 37.8 MiB of physical memory and 22.4 MiB of store against 91.0 MiB native. Cold admin, the export and the front page also completed over raw, derived and tiered stores in both module shapes. Status, body hash and database digest match the native reference everywhere except the flush at 768 frames and above, which shows one or two extra state rows. Drupal writes those rows back in a post-flush fill that runs 5 s after the flush, and the slower elastic runs finish it before the digest is read, so the digest compared unequal work. Read as Node RSS with eager compilation, the module costs 128 MiB shipped, 460 MiB inline and 248 MiB call-shaped; the platform meter is not measured. Study: <code>results/memory/derived-pager</code>.</p>
+<h2 id="reading" class="tsd-anchor-link">Reading<a href="#reading" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The offline ratios say what an oracle could reach. The implementation says what survives a catalog a runtime can run: zero, module, parent, word and zstd forms recover most of it on checkpoints, and a whole-block zstd form recovers the cross-page repeats that per-page frames cannot see. For a live tier the holder adds capacity at a time cost: 3x total expansion at about 6% of the heap resident, at about 11 extra requests at the median, and zstd blocks hold the bytes as well as any derived form on the PHP trace. A running guest reaches a holder only through a translated access path. That path now runs on the PHP interpreter, and what remains open is the platform meter, the module's compiled size and the time. The place derived memory pays today is state the host owns and rewrites in small changes, which is what a checkpoint is, and the smaller restore, which needs no codec at all.</p>
+<h2 id="closed-and-open" class="tsd-anchor-link">Closed and Open<a href="#closed-and-open" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>gate</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1, D5</td>
+<td>K=6 and derived checkpoints adopted and implemented; the checkpoint store holds 4.76x fewer bytes than the plain store and writes 6.87x fewer</td>
+</tr>
+<tr>
+<td>D2, D3, D6, D7, D8, D12, D16</td>
+<td>not met; the mechanisms they name are closed</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>3x total expansion needs about 6% of the heap resident, at about 11 extra requests at the median; the median request clause of 1.25x holds with half resident (1.03x to 1.04x), where total memory is 1.3x smaller; request time is reported as a cost</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>zstd blocks hold the 133 MiB heap in 29.2 MiB and the smaller of blocks and per-page frames in 28.6 MiB; time is reported as a cost, lowest for blocks</td>
+</tr>
+<tr>
+<td>D11, D13</td>
+<td>met</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>split</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>not met as registered (artifact references 0.99 to 1.06); the other-chain control puts same-site references at 0.66 for strings and 0.89 for whole allocations, which passes 0.90 pooled by 0.009 and fails on varbase</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>D18</td>
+<td>met on responses, database state, exceptions and request sequences through <code>planExtent</code> and <code>applyExtent</code>; host I/O equal at statement level on 284 of 320 window pairs, and the control differs from itself on 3 of 80</td>
+</tr>
+<tr>
+<td>D19</td>
+<td>meter lower by 44.0 MiB at the restore point; after regrowth, a 50-drive platform run on stock Drupal recovers 24.7 MiB at the median on the front route and 1.2 to 6.8 MiB on admin routes, where a restore that regrew to 64 MiB reads the same as the control</td>
+</tr>
+<tr>
+<td>D10, D20</td>
+<td>D10 measured once on the platform for one Thunder install: only admin recovers 16 MiB at 1.25x of the wall time (22.1 MiB, or 12.8 MiB without the first control drive), and admin-modules and admin-config end at the same size in both arms. D20 is open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also" class="tsd-anchor-link">See Also<a href="#see-also" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><a href="docs_modules_derived.html">Derived</a> for the API and options</li>
+<li><a href="docs_limits.html#derived">Limits</a></li>
+<li><a href="TECHNICAL_REPORT.html#derived-memory">Technical Report</a></li>
+<li><a href="https://github.com/gmitch215/folio/tree/master/experiments/derived-engine">experiments/derived-engine</a></li>
+</ul>
+</div><nav class="docs-pager" aria-label="Previous and next pages"><a rel="prev" class="docs-pager-prev" href="../documents/docs_studies_memory-accounting.html"><span class="docs-pager-label">Previous</span><span class="docs-pager-title">Memory Accounting</span><span class="docs-pager-desc">The memory ladder, the growth governor and the platform memory line.</span></a><a rel="next" class="docs-pager-next" href="../documents/docs_studies_parallel-execution.html"><span class="docs-pager-label">Next</span><span class="docs-pager-title">Parallel Execution</span><span class="docs-pager-desc">Scaling, pools, certification and the router gates.</span></a></nav></main>
+<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#question">Question</a></li><li class="docs-toc-h2"><a href="#instruments">Instruments</a></li><li class="docs-toc-h2"><a href="#design">Design</a></li><li class="docs-toc-h2"><a href="#the-claims">The Claims</a></li><li class="docs-toc-h2"><a href="#results">Results</a></li><li class="docs-toc-h3"><a href="#what-the-offline-run-found">What the Offline Run Found</a></li><li class="docs-toc-h3"><a href="#fidelity-and-cost">Fidelity and Cost</a></li><li class="docs-toc-h3"><a href="#checkpoint-chains">Checkpoint Chains</a></li><li class="docs-toc-h3"><a href="#holders-under-a-request-trace">Holders Under a Request Trace</a></li><li class="docs-toc-h3"><a href="#restoring-into-a-smaller-memory">Restoring Into a Smaller Memory</a></li><li class="docs-toc-h3"><a href="#a-paged-interpreter">A Paged Interpreter</a></li><li class="docs-toc-h2"><a href="#reading">Reading</a></li><li class="docs-toc-h2"><a href="#closed-and-open">Closed and Open</a></li><li class="docs-toc-h2"><a href="#see-also">See Also</a></li></ul></nav></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>
