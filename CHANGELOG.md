@@ -22,6 +22,18 @@
   - `moduleImage` and `modulePageAt`, the instantiate image of a module's data segments.
   - `priceImage` and `priceChain`, and `node scripts/research/derived.ts price` for a chain of your
     own memory images.
+- `@gmitch215/folio/memory` hands a dropped guest's memory to its successor:
+  - `MemoryPool`, a weak pool of `WebAssembly.Memory` objects by key. `keep(key, memory)` stores one,
+    `claim(key, descriptor, options)` returns a kept memory that fits the descriptor (zeroed, and grown
+    to the initial size) or a new one, and `bytes`, `residency` and `forget` report and drop what is
+    kept. A claim reports `reused`, `startBytes` and `grown()`. `zero` and `acceptLarger` options
+    cover a restore that overwrites every byte and a guest that treats memory past its start size as
+    free space. The pool generalizes the spare-memory slot of a PHP host and the per-object pool of a
+    Linux machine host. The deployed measurements are in the report's Reusing a Dropped Memory
+    section.
+  - `importMemory`, which moves a module's one defined memory to an `env.memory` import with the same
+    limits, so the host can pass a pooled memory in.
+  - the `memory-reuse` example, and a section in the Memory and Continuation pages.
 - `runSlice` takes an optional `store(hooks)` that builds the checkpoint store, so a continuation
   chain can keep derived checkpoints. `hooks.guard` and `hooks.sync` carry the signal cut and the
   storage flush.

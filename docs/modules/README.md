@@ -12,7 +12,7 @@ and reach is [Workers](workers.md) and [Browser](browser.md).
 | `@gmitch215/folio`              | Node                        | Parallel execution, instance checkpoints, the execution host, task and slice pools, folds, certificates and the router | [Core](core.md), [Pools](pools.md), [Folds and Certificates](folds-and-certificates.md) |
 | `@gmitch215/folio/workers`      | Workers and Durable Objects | Managed execution on Durable Object lanes and the portable client of the execution host                                | [Workers](workers.md)                                                                   |
 | `@gmitch215/folio/browser`      | Browsers without JSPI       | One counted-loop call on shared memory across Web Workers                                                              | [Browser](browser.md)                                                                   |
-| `@gmitch215/folio/memory`       | Portable                    | The growth governor, page directories and leases, and elastic regions                                                  | [Memory](memory.md)                                                                     |
+| `@gmitch215/folio/memory`       | Portable                    | The growth governor, page directories and leases, elastic regions and memory reuse                                     | [Memory](memory.md)                                                                     |
 | `@gmitch215/folio/boot`         | Portable                    | Baked boot images that start a module from a booted heap                                                               | [Boot](boot.md)                                                                         |
 | `@gmitch215/folio/continuation` | Portable                    | Wasm guests across Durable Object alarm events, with page-hash checkpoints in SQLite                                   | [Continuation](continuation.md)                                                         |
 | `@gmitch215/folio/derived`      | Portable                    | Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore                    | [Derived](derived.md)                                                                   |
@@ -36,6 +36,8 @@ Start from what you have and what you want.
   cannot share physical memory, so that backend copies snapshots or learned byte ranges.
 - **A browser page.** Use [Browser](browser.md) when the runtime has no JSPI.
 - **A guest that must not exceed a memory size.** Use the growth governor in [Memory](memory.md).
+- **A guest dropped and booted again in the same isolate.** Reuse its memory with the pool in
+  [Memory](memory.md#reusing-a-dropped-memory).
 - **A module that boots slowly.** Bake the booted heap into the module with [Boot](boot.md).
 - **A job that needs more CPU than one Durable Object event allows.** Use
   [Continuation](continuation.md).

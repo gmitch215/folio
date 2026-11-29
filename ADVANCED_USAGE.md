@@ -166,6 +166,35 @@ if (found.length) throw new Error('the image holds a real secret; bake from thro
 
 On a Durable Object Drupal host, the after-render image delivered as static assets cut the first request of a fresh site that matches the pack by 60% to 72% of cpuTime (n=5 per run, two runs), and the serve path after a drop by 44% (555 ms against 989 ms, n=4 per arm). A site whose configuration differs boots plain ([Baked Boot Images](TECHNICAL_REPORT.md#baked-boot-images)).
 
+### Memory After a Drop
+
+A host that recycles its interpreter, to stay under a memory line or to start clean, drops the guest and boots another in the same isolate. V8 frees the dropped `WebAssembly.Memory` only at a full collection, so the next boot used to hold both heaps. `MemoryPool` and `importMemory` from `@gmitch215/folio/memory` hand the dropped memory to the next boot. On a deployed farmOS every reset after a drop had found the old 93 to 113 MB heap alive, and the interpreter now boots into the dropped memory at 0.984 and 0.995 of the speed of the binary that defined its own memory (A/A 0.998). The module has to import its memory, so rewrite it at build time with `importMemory`.
+
+A reused memory starts at the largest size any earlier interpreter reached, and a drop cannot shrink it. A recycle guard on absolute size would then fire on every invocation, so the guard compares growth since the boot.
+
+```ts
+import { MemoryPool, type MemoryClaim } from '@gmitch215/folio/memory';
+
+const pool = new MemoryPool();
+const LIMITS = { initial: 1024, maximum: 65536 };
+const RECYCLE_ABOVE_BYTES = 112 * 1048576;
+
+export function boot(key: string): MemoryClaim {
+  return pool.claim(key, LIMITS);
+}
+
+// size alone would recycle a reused memory every time; growth since the boot says it is oversized
+export function oversized(claim: MemoryClaim, bootBytes: number): boolean {
+  return claim.grown(bootBytes) > 0 && claim.memory.buffer.byteLength >= RECYCLE_ABOVE_BYTES;
+}
+
+export function drop(key: string, claim: MemoryClaim): void {
+  pool.keep(key, claim.memory);
+}
+```
+
+The recycle threshold now sets the permanent size of the memory. The pool reaches only the isolate it lives in, so a new isolate pays the ordinary allocation. See [Memory](docs/modules/memory.md#reusing-a-dropped-memory) and [Reusing a Dropped Memory](TECHNICAL_REPORT.md#reusing-a-dropped-memory).
+
 ### What Parallelism Does Here
 
 Independent work on private contexts scales and one render does not. Regenerating 31 pages on ten private contexts read 7.65x at the median (n=20, process CPU 1.087x), and eight concurrent renders read 7.06x ([Independent PHP Requests and the Drupal Render Breakdown](TECHNICAL_REPORT.md#independent-php-requests-and-the-drupal-render-breakdown)). One uncached Drupal render under automatic extraction read 0.87x to 1.02x with no worker dispatched, because about 90% of it is PHP execution on one thread. The block build and placeholder share of the cold stock render bound a gain near 1.15x from launching blocks early, and no prototype exists ([Work Inside One PHP Request](TECHNICAL_REPORT.md#work-inside-one-php-request)).
@@ -217,6 +246,8 @@ The report records what crossing an isolate costs, and the figures set which des
 | One page operation, remote owners  | 25.5 ms per operation, with no executor cache                                            | [managed-envelope](https://github.com/gmitch215/folio/blob/master/results/execution/elastic-memory/managed-envelope/README.md) |
 | One record dispatched to a lane    | 17 to 29 times the serial time with run-encoded sets                                     | [Managed Corpus Transfer](TECHNICAL_REPORT.md#managed-corpus-transfer)                                                         |
 | A call of about 34 ns              | `Folio.run` adds about 0.65 us, so the machine core ready queue reads 0.052x per call    | [Static Admission and the Native Fallback](TECHNICAL_REPORT.md#static-admission-and-the-native-fallback)                       |
+
+A machine whose object was evicted lands in the same isolate again, and its evicted memory is still charged there. A 2,400-page boot in that isolate was reset 12 of 12 times, and a 100 MiB machine checkpointed, aborted and restored exact 6 of 6 times into its predecessor's memory and 0 of 6 into a new allocation. Keep each machine's memory in a `MemoryPool` under its object id and claim it at the restore, as in [Reusing the Memory of an Evicted Guest](https://github.com/gmitch215/folio/blob/master/docs/modules/continuation.md#reusing-the-memory-of-an-evicted-guest).
 
 All platform rows are one account, one colo and one day. A process that issues many small calls to another isolate pays the hop on every one, so the unit that crosses should be a span of pages, a whole record batch or a whole process slice.
 

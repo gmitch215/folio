@@ -40,7 +40,10 @@ is run, stored and resumed, and the program stays as compiled.
   translated PHP interpreter ran a 238 MiB heap in 22 MiB of frames plus a derived pool, with the
   same output as the all-resident run. Offline, derived checkpoints priced at 419.5x against 29.8x
   for page hashes, and the decoder is 71 KB of Wasm. The growth governor turns an oversized
-  allocation into a failure the guest can report.
+  allocation into a failure the guest can report. A guest that is dropped and booted again in the
+  same isolate can take its predecessor's memory, so the isolate holds one heap where it held two:
+  a 100 MiB machine restored exact 6 of 6 times into its predecessor's memory and 0 of 6 into a new
+  one.
 - **State.** Checkpoints restore a private instance between jobs. Boot images start a module from a
   booted memory. Continuations run a guest across Durable Object alarm events and commit only the
   pages that changed.
@@ -61,6 +64,7 @@ every page it brings back.
 | -------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Capacity | Derived memory                                                                    | Store checkpoints, boot state and cold regions as derivations, and restore a heap into a smaller memory   | [Derived](docs/modules/derived.md)                               |
 | Capacity | Growth governor, elastic regions, page directory and leases                       | Refuse `memory.grow` past a byte cap, hold a byte range larger than its frames, and hold bounded pages    | [Memory](docs/modules/memory.md)                                 |
+| Capacity | Memory reuse                                                                      | Give a dropped guest's memory to its successor, and rewrite a module to import the memory it is given     | [Memory](docs/modules/memory.md)                                 |
 | State    | Continuations                                                                     | Run a Wasm guest across Durable Object alarm events with checkpoints in SQLite, including a paged guest   | [Continuation](docs/modules/continuation.md)                     |
 | State    | Baked boot images                                                                 | Write a booted memory into the module as data segments                                                    | [Boot](docs/modules/boot.md)                                     |
 | State    | Instance checkpoints and the execution host                                       | Restore a private instance between jobs, and serve a program over an authenticated fetch handler          | [Core](docs/modules/core.md)                                     |
@@ -123,6 +127,7 @@ package with `node examples/<name>.ts` after `bun run build:c` and `bun run buil
   one.
 - `boot-image` bakes captured memory into a module.
 - `growth-governor` caps `memory.grow` on a guest's memory and shows the guest's failed allocation.
+- `memory-reuse` boots a guest into the memory of one it dropped.
 - `continuation` runs a guest across alarm events with checkpoints in storage, including a paged guest
   whose memory is larger than its `WebAssembly.Memory`.
 
@@ -137,7 +142,7 @@ Folio has seven subpaths. Each one names a runtime boundary or a feature.
 | `@gmitch215/folio`              | Node                        | `Folio`, the compiler, folds, certificates, the router, task and slice pools, the execution host    | [Core](docs/modules/core.md)                 |
 | `@gmitch215/folio/workers`      | Workers and Durable Objects | `ManagedFolio`, `FolioLane`, the remote client `RemoteFolio` and the frame and value codecs         | [Workers](docs/modules/workers.md)           |
 | `@gmitch215/folio/browser`      | Browsers without JSPI       | `BrowserFolio`, which runs one counted-loop call on shared memory                                   | [Browser](docs/modules/browser.md)           |
-| `@gmitch215/folio/memory`       | Portable                    | Page directories and leases, the growth governor and elastic regions                                | [Memory](docs/modules/memory.md)             |
+| `@gmitch215/folio/memory`       | Portable                    | Page directories and leases, the growth governor, elastic regions and memory reuse                  | [Memory](docs/modules/memory.md)             |
 | `@gmitch215/folio/boot`         | Portable                    | Boot images: `bakeModule`, `captureImage`, `applyImage`, `checkBaked` and the image errors          | [Boot](docs/modules/boot.md)                 |
 | `@gmitch215/folio/continuation` | Portable                    | Wasm guests across Durable Object alarm events, with page-hash checkpoints in Durable Object SQLite | [Continuation](docs/modules/continuation.md) |
 | `@gmitch215/folio/derived`      | Portable                    | The page codec, derived checkpoint stores, holders, extent restore and pricing of a memory chain    | [Derived](docs/modules/derived.md)           |

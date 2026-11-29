@@ -245,6 +245,12 @@ not are unchanged
 ([Elastic Memory Study](../TECHNICAL_REPORT.md#elastic-memory-study),
 [epoch-arm](https://github.com/gmitch215/folio/blob/master/results/execution/epoch-arm/README.md)).
 
+**Memory reuse avoids two heaps and does not shrink one.** A dropped memory is handed to the next
+guest only inside one isolate, a reused memory keeps the largest size any guest gave it, and the
+module has to import its memory. The collector may take a kept memory before the claim, and the
+claim then allocates a new one
+([Reusing a Dropped Memory](../TECHNICAL_REPORT.md#reusing-a-dropped-memory)).
+
 **The managed page plane misses its gate.** Dense runs miss the p90 rule on days 1 and 2, the
 unpaged pair reads 5.8x, and the time model misses on the chase cells. One call returned after 1,012
 s and the cause is not found ([Elastic Memory Study](../TECHNICAL_REPORT.md#elastic-memory-study)).

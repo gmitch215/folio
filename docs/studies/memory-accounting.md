@@ -107,6 +107,14 @@ With one deploy per arm the savings on the platform were 17.9 MiB (4 MiB stack) 
 
 With the 100 MiB cap, PHP's own `catch` never ran, the memory stayed at its 96 MiB boot size, and shutdown, startup and `1+1` still worked. Every run repeated byte for byte ([growth-governor](https://github.com/gmitch215/folio/blob/master/experiments/growth-governor/README.md)). The governor guards linear memory only. It turns a platform memory reset into a failed request and does not bound the JS-side charge.
 
+### Reusing a Dropped Memory
+
+A dropped `WebAssembly.Memory` stays alive until V8 runs a full collection, and the next boot used to allocate a second heap beside it. On a deployed farmOS every reset after a drop found the old 93 to 113 MB heap still alive. The PHP interpreter now imports its memory, and a boot after a drop zeroes the dropped one and instantiates into it, so the isolate never holds two heaps. Interleaved speed against the binary that defined its own memory read 0.984 and 0.995, against 0.998 for the control pair. The earlier fix, a 48 MiB pressure buffer that provoked a collection, watched a weak reference to a small wrapper object, which dies in a scavenge while the heap needs a full collection, so 3 of 4 boots after a drop still found the heap alive.
+
+A probe on a deployed object held memories in 8 MiB steps: wasm memory survived at 96, 128, 160 and 192 MiB on 6 of 6 objects, and all 6 reset on the step past 200 MiB, with the same result for memory nobody wrote to and for byte buffers. A second memory booted beside a resident one survived at 76 MiB resident (173 MiB total, 4 of 4) and reset at 101 MiB (198 MiB, 4 of 4), 121 MiB (218 MiB, 4 of 4) and 121 MiB without the blobs (199 MiB, 4 of 4).
+
+gmux saw the same charge from the other side. A 2400-page boot in an evicted object's isolate was reset 12 of 12 times, whether the machine was aborted 0, 5 or 30 s earlier or idle-evicted 75 s earlier. A 100 MiB machine checkpointed, aborted and restored exact 6 of 6 times into its predecessor's memory and 0 of 6 into a new allocation. `MemoryPool` and `importMemory` in `@gmitch215/folio/memory` carry the mechanism. The report section is [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory).
+
 ### The Platform Line
 
 The measured kill line of the Drupal host is about 203 MiB on the platform meter, and the documented 128 MB sizes nothing there. On the Free plan a Durable Object isolate was not reset at 128 MB: with the unmodified module and 64 MiB of memory it held 216 MiB of live memory and buffers before a reset, and with 1,322 pages 194.6 MiB (n=3 objects each, one 8 MiB step per request). The larger memory cost 40 MiB of headroom for 18.6 MiB of added memory, and the cause of the factor of 2.1 is not determined. The two numbers are not reconciled, and the platform meter reading is the measured one.
@@ -123,6 +131,6 @@ Open: whether `WebAssembly.Memory` counts toward the reset limit the same way as
 
 ## See Also
 
-- Report: [A Drupal Distribution on Durable Objects](../../TECHNICAL_REPORT.md#a-drupal-distribution-on-durable-objects), [Storage Resets and the Growth Governor](../../TECHNICAL_REPORT.md#storage-resets-and-the-growth-governor)
+- Report: [A Drupal Distribution on Durable Objects](../../TECHNICAL_REPORT.md#a-drupal-distribution-on-durable-objects), [Storage Resets and the Growth Governor](../../TECHNICAL_REPORT.md#storage-resets-and-the-growth-governor), [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory)
 - Module: [Memory](../modules/memory.md)
 - Related studies: [Elastic Memory](elastic-memory.md), [Storage Resets](storage-resets.md)

@@ -2,13 +2,14 @@
 
 ## Overview
 
-`@gmitch215/folio/memory` holds linear memory that outlives one call. It exports three groups of tools.
+`@gmitch215/folio/memory` holds linear memory that outlives one call. It exports four groups of tools.
 
 - `governGrowth` caps `memory.grow` on one `WebAssembly.Memory`, so a guest that outgrows its budget fails its own allocation and keeps running, in place of the platform resetting the object.
+- `MemoryPool` and `importMemory` hand a dropped guest's memory to its successor, so an isolate holds one allocation where it would hold two while the collector catches up. `importMemory` rewrites a module so it imports the memory the pool provides.
 - `PageDirectory`, `MemoryPageOwner`, `ResidentPageLease` and the `PageOwner` transport contract keep page metadata in a directory, keep page bytes at owners and hand bounded resident copies to callers as leases.
 - `ElasticRegion` and `AsyncElasticRegion` address a byte range larger than the window of chunk frames that holds it. `sqlHolder`, `peerHolder` and `peerStore` are the stores behind a region, and `StaleChunkError` is the refusal for a chunk whose stored copy is old or missing.
 
-Use the governor to turn an out-of-memory reset into a failed request. Use a directory when several owners hold pages of one logical arena. Use a region when a Durable Object needs a heap larger than the memory it can keep resident.
+Use the governor to turn an out-of-memory reset into a failed request. Use the pool when a guest is dropped and booted again in the same isolate. Use a directory when several owners hold pages of one logical arena. Use a region when a Durable Object needs a heap larger than the memory it can keep resident.
 
 The helpers for imported memory limits, the iteration arena layout and the hash-verified lease cache live in `src/memory/` and are internal. The entry does not export them. Boot images and checkpoints, which the same folder implements, have their own entries: [Boot](boot.md) and [Continuation](continuation.md).
 
@@ -220,12 +221,88 @@ export class Owner extends DurableObject<Env> {
 
 A peer may lose its chunks. A peer holder alone suits data the owner can rebuild, and a peer in front of storage needs the owner to keep the storage copy. A chunk the peer dropped is refused as missing.
 
+### Reusing a Dropped Memory
+
+V8 frees a dropped `WebAssembly.Memory` only when it runs a full collection, and nothing a Worker or Durable Object does forces one. A guest that is dropped and booted again in the same isolate therefore allocates a second heap beside the first, and for a while the isolate pays for both. `MemoryPool` removes the overlap. It keeps a weak reference to the dropped memory and gives that allocation to the next guest, which zeroes or overwrites it and instantiates into it. The isolate holds one heap where it held two. The memory does not get smaller, and the reuse only avoids two allocations at once.
+
+Two things have to be true for this to work. The module has to import its memory, because an instance cannot take a memory it did not ask for, and `importMemory` rewrites a module that defines one memory so it imports `env.memory` with the same limits, the same shared flag and the same export. Run it when you build. Workers refuse to compile Wasm at request time, so the rewritten bytes are what the Worker bundles.
+
+```ts
+import { readFileSync, writeFileSync } from 'node:fs';
+import { importMemory } from '@gmitch215/folio/memory';
+
+writeFileSync('guest.imported.wasm', importMemory(readFileSync('guest.wasm')));
+```
+
+The pool lives at module scope, which lasts as long as the isolate. `claim(key, descriptor)` returns the memory kept under `key` when it fits the descriptor and a new `WebAssembly.Memory` when it does not. `keep(key, memory)` stores a memory for the next claim.
+
+```ts
+import { MemoryPool } from '@gmitch215/folio/memory';
+
+const pool = new MemoryPool();
+const limits = { initial: 16, maximum: 4096 };
+
+const first = pool.claim('site', limits);
+first.memory.grow(8);
+pool.keep('site', first.memory);
+
+const second = pool.claim('site', limits);
+console.log(second.reused, second.memory === first.memory, second.startBytes, second.grown());
+```
+
+```text
+true true 1572864 0
+```
+
+A Durable Object keeps the memory when it drops its guest, and claims one when it boots the next. The key can be a fixed name for a single spare slot or the object id when an isolate hosts several guests.
+
+```ts no-check
+import { MemoryPool, type MemoryClaim } from '@gmitch215/folio/memory';
+import { DurableObject } from 'cloudflare:workers';
+import guest from './guest.imported.wasm';
+
+const pool = new MemoryPool();
+const LIMITS = { initial: 1024, maximum: 65536 };
+
+export class Machine extends DurableObject {
+  #claim?: MemoryClaim;
+  #instance?: WebAssembly.Instance;
+
+  boot(): boolean {
+    this.#claim = pool.claim(this.ctx.id.toString(), LIMITS);
+    this.#instance = new WebAssembly.Instance(guest, { env: { memory: this.#claim.memory } });
+    return this.#claim.reused;
+  }
+
+  drop(): void {
+    if (!this.#claim) return;
+    pool.keep(this.ctx.id.toString(), this.#claim.memory);
+    this.#claim = undefined;
+    this.#instance = undefined;
+  }
+}
+```
+
+A claim fits when the collector has not taken the kept memory, its shared flag matches the descriptor, its maximum matches when the pool knows it, and it is not larger than the descriptor's initial size unless `acceptLarger` allows that, which it does by default. A kept memory smaller than the initial size grows to it. A memory that does not fit stays kept, and the claim allocates a new one. A reused memory is zeroed, because a module assumes zeros where it has no data segment. Pass `zero: false` when the successor restores an image over every byte, and pass `acceptLarger: false` for a guest that treats everything past its start size as free space, since a larger memory would change what it sees.
+
+`claim.reused` says which case happened, and `pool.bytes(key)` and `pool.residency()` report what is kept and how large it is, for a `/stats` route or a log line. Four rules come with the pool.
+
+- **Nothing may run in a kept memory.** Once a successor claims it, a predecessor that still runs would write into the successor's state. Keep a memory only after its guest is dropped.
+- **A reused memory keeps the largest size any guest gave it.** A drop cannot shrink it. A recycle guard that compares the absolute size to a threshold would then drop the guest on every invocation, so compare `claim.grown()`, which counts bytes of growth since the claim, or `claim.grown(sizeAfterBoot)` for the growth since the boot finished. A recycle threshold sets the permanent size of the memory.
+- **The reference is weak.** If V8 already collected the memory, the claim allocates a new one. A spec that wants to see a reuse has to hold the memory itself until it has made its assertions.
+- **The pool reuses within one isolate.** A new isolate has an empty pool, and its guest pays the ordinary allocation.
+
+The start size is the host's choice once the memory is imported, and the platform charges a memory at its full size, touched or not. The Drupflare report recorded an untouched 80 MiB memory adding 84 MB to the platform reading, so it started its PHP interpreter at 64 MiB, 13 to 17 MB less per fresh isolate. The measurements behind the pool are in [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory) in the technical report.
+
+For a guest restored from a checkpoint after its object was evicted, see [Reusing the Memory of an Evicted Guest](continuation.md#reusing-the-memory-of-an-evicted-guest).
+
 ## Limits
 
 - The governor guards linear memory only. It turns a platform memory reset into a failed request and does not bound the JavaScript-side charge. The cap value for a given build is unmeasured: the request-reuse arm of one earlier build held 113.9 MiB after its full workload, which a 112 MiB cap would refuse. See [Storage Resets and the Growth Governor](../../TECHNICAL_REPORT.md#storage-resets-and-the-growth-governor).
 - The measured platform line is about 203 MiB on the platform meter, taken from the host report for one Drupal distribution on Durable Objects. The documented 128 MB and that measured line are unreconciled, and the meter reading is the measured one. No deployed fix completed the failing routes of that distribution. See [A Drupal Distribution on Durable Objects](../../TECHNICAL_REPORT.md#a-drupal-distribution-on-durable-objects) and [Memory Accounting](../studies/memory-accounting.md).
 - The page directory is volatile. It has no crash recovery and no durable owners. Recovery needs a persisted manifest, a transaction decision log and durable or replicated owners. The measured evidence is local protocol evidence with copied pages and explicit spans. It does not cover deployed aggregate capacity or transparent native Wasm paging. See [Distributed Page Ownership and Writeback](../../TECHNICAL_REPORT.md#distributed-page-ownership-and-writeback).
 - Elastic memory for a PHP guest is open. Software translation of every access did not meet its gate: on a quiet rig, tau for the full path read 1.581 on the stock front page. Compressed pages on the fault path are closed, because a deployed object decoded at 257 MiB/s and the fault needs 520 to 850 MiB/s. Narrow arenas are refuted: four arenas on Thunder admin read a tau of 1.75 to 2.80 against a predicted 0.59 to 0.64. The dynamic guard count of 0.308 per access on Thunder admin predicted a tau of about 0.18 to 0.19 for an epoch design, and the built per-base epoch arm read 0.783 on admin, so that mechanism is closed at the current shapes. Each result closes a mechanism and leaves the objective open. See [Elastic Memory Study](../../TECHNICAL_REPORT.md#elastic-memory-study) and [Elastic Memory](../studies/elastic-memory.md).
+- `MemoryPool` avoids two heaps alive at once and does not lower the size of either. It reuses a memory only inside one isolate, a reused memory keeps the largest size any guest gave it, and a module has to import its memory to take part. The PHP interpreter that needed it grew past its recycle threshold on its first request and kept that size. See [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory).
 - The report records no deployed measurement of `ElasticRegion`, `AsyncElasticRegion`, `sqlHolder` or `peerHolder`. Their evidence is unit tests that compare a region with a plain `Uint8Array` over 20,000 random reads and writes, a read back after a new region restores the version table, and the stale and missing chunk refusals.
 - The managed page plane did not meet its gate on days 1 and 2. Dense runs failed the p90 rule, and the time model missed chase cells. See [Elastic Memory Study](../../TECHNICAL_REPORT.md#elastic-memory-study).
 
@@ -236,5 +313,5 @@ A peer may lose its chunks. A peer holder alone suits data the owner can rebuild
 - The API reference for `@gmitch215/folio/memory`, generated from `src/memory.ts`.
 - [Boot](boot.md) and [Continuation](continuation.md) for the other two uses of linear memory in this package.
 - [Workers](workers.md) for the managed backend that copies snapshots.
-- [Distributed Page Ownership and Writeback](../../TECHNICAL_REPORT.md#distributed-page-ownership-and-writeback), [Elastic Memory Study](../../TECHNICAL_REPORT.md#elastic-memory-study) and [Storage Resets and the Growth Governor](../../TECHNICAL_REPORT.md#storage-resets-and-the-growth-governor) in the technical report.
+- [Distributed Page Ownership and Writeback](../../TECHNICAL_REPORT.md#distributed-page-ownership-and-writeback), [Elastic Memory Study](../../TECHNICAL_REPORT.md#elastic-memory-study), [Storage Resets and the Growth Governor](../../TECHNICAL_REPORT.md#storage-resets-and-the-growth-governor) and [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory) in the technical report.
 - [Elastic Memory](../studies/elastic-memory.md) and [Memory Accounting](../studies/memory-accounting.md) for the studies.

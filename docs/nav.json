@@ -71,7 +71,7 @@
 						{
 							"title": "Memory",
 							"path": "docs/modules/memory.md",
-							"description": "The growth governor, page directory and leases, and elastic regions."
+							"description": "The growth governor, page directory and leases, elastic regions and memory reuse."
 						},
 						{
 							"title": "Boot",

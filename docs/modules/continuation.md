@@ -230,6 +230,48 @@ The page numbers in this contract are 64 KiB pages, the unit of a checkpoint, wh
 
 The guest has to stop at a quiescent point, as for any guest of this module. For the PHP interpreter that means a park that the build can reach, with the pager state out of the way: nothing about the pager is part of the guest's own state, so a commit can happen whenever `run` returns.
 
+### Reusing the Memory of an Evicted Guest
+
+An object that loses its guest and restores a checkpoint usually lands in the same isolate, and the evicted guest's memory is still charged to it until V8 collects it. A restore that allocates a second memory holds both. `MemoryPool` from [Memory](memory.md#reusing-a-dropped-memory) gives the restore the old allocation. The module has to import its memory (`importMemory`), the guest keeps its memory in the pool while it runs, and the successor claims it before `runSlice` restores into it. A restore writes the checkpoint over the claimed memory, which `claim` has already zeroed.
+
+```ts no-check
+import { cpuSignal, runSlice } from '@gmitch215/folio/continuation';
+import { MemoryPool, type MemoryClaim } from '@gmitch215/folio/memory';
+import { DurableObject } from 'cloudflare:workers';
+import guest from './guest.imported.wasm';
+
+const pool = new MemoryPool();
+const LIMITS = { initial: 1600, maximum: 2048 };
+
+export class Job extends DurableObject {
+  #claim?: MemoryClaim;
+  #instance?: WebAssembly.Instance;
+
+  override async alarm(): Promise<void> {
+    const key = this.ctx.id.toString();
+    if (!this.#instance) {
+      this.#claim = pool.claim(key, LIMITS);
+      this.#instance = new WebAssembly.Instance(guest, { env: { memory: this.#claim.memory } });
+      // a successor in this isolate finds it under the key, once this instance is gone
+      pool.keep(key, this.#claim.memory);
+    }
+    const memory = this.#claim!.memory;
+    const run = this.#instance.exports.run as (budget: number) => number;
+    const steps = this.#instance.exports.get_steps as () => number;
+    const signal = cpuSignal(this.#instance, memory);
+    await runSlice({
+      storage: this.ctx.storage,
+      memory,
+      signal,
+      run: (budget) => (run(budget) ? 'finished' : signal?.raised ? 'signal' : 'budget'),
+      steps
+    });
+  }
+}
+```
+
+The pool holds the memory weakly, so keeping it while the guest runs costs nothing: when the instance goes away the memory stays reachable only through the pool until a successor claims it or V8 collects it. A guest that treats everything past its start size as free space, such as a kernel, should claim with `acceptLarger: false`, so a restore only reuses a memory no larger than the one the guest starts with. The Drupflare and gmux reports measured the evicted-guest case on deployed objects. See [Reusing a Dropped Memory](../../TECHNICAL_REPORT.md#reusing-a-dropped-memory).
+
 ### PHP Guests
 
 PHP is the first guest measured with this module. It needs a build with the interrupt-park patch. The patch places a poll at the interrupt check of the interpreter loop. A park saves the current execute data and opline, then jumps back to the host. A resume re-enters the interpreter with the saved execute data at the saved opline. The Zend VM keeps its frames on the heap, so a jump out of the interpreter loop keeps every live value in linear memory, and a parked state is a quiescent point.

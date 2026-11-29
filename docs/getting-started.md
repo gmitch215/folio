@@ -116,6 +116,7 @@ The right entry depends on who can say which work is independent.
 | Execution in Workers and Durable Objects                                    | `ManagedFolio` and `FolioLane`                               | [Workers](modules/workers.md)                               |
 | A browser without JSPI                                                      | `BrowserFolio`                                               | [Browser](modules/browser.md)                               |
 | A memory cap, a page directory or a booted heap                             | `governGrowth`, `PageDirectory`, `bakeModule`                | [Memory](modules/memory.md), [Boot](modules/boot.md)        |
+| A guest dropped and booted again in the same isolate                        | `MemoryPool`, `importMemory`                                 | [Memory](modules/memory.md)                                 |
 | A guest that needs more CPU than one Durable Object event allows            | `runSlice`                                                   | [Continuation](modules/continuation.md)                     |
 | A guest whose heap is larger than its memory, continued across events       | `runPagedSlice`                                              | [Continuation](modules/continuation.md)                     |
 | Checkpoints or cold regions stored as derivations                           | `sqlDerivedCheckpointStore`, `derivedHolder`                 | [Derived](modules/derived.md)                               |

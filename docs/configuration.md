@@ -222,6 +222,10 @@ default) and `workers`.
 | `new Lease(options)`                    | `fetchRange`           | `(offset, length) => Promise<Uint8Array>` | required   | The remote read.                                                                    |
 | `new Lease(options)`                    | `residentBytes`        | `number`                                  | 4 MiB      | LRU budget in bytes, raised to one page when smaller.                               |
 | `new Lease(options)`                    | `retries`              | `number`                                  | 1          | Refetches of a page whose bytes failed verification.                                |
+| `importMemory(bytes, options)`          | `module`               | `string`                                  | `env`      | Import module name of the memory the rewritten module takes.                        |
+| `importMemory(bytes, options)`          | `name`                 | `string`                                  | `memory`   | Import field name of that memory.                                                   |
+| `pool.claim(key, descriptor, options)`  | `zero`                 | `boolean`                                 | `true`     | Zero a reused memory. `false` when the caller overwrites every byte.                |
+| `pool.claim(key, descriptor, options)`  | `acceptLarger`         | `boolean`                                 | `true`     | Take a kept memory larger than `descriptor.initial` pages. `false` declines it.     |
 | elastic regions                         | `byteLength`           | `number`                                  | required   | Logical size in bytes, a whole number of chunks.                                    |
 | elastic regions                         | `chunkBytes`           | `number`                                  | required   | A power of two from 4 KiB to 8 MiB.                                                 |
 | elastic regions                         | `frames`               | `number`                                  | required   | Resident window in chunks, at least 1.                                              |

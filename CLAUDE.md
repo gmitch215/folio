@@ -30,8 +30,8 @@ release notes.
     (`tasks`), instance checkpoints (`context`) and the execution host (`host`).
   - `remote/` the portable client, frame codec and value codec (`remote`, `frames`, `values`).
   - `managed/` the Workers and Durable Object backend.
-  - `memory/` elastic memory: pages and leases, the growth governor, memory imports and the
-    iteration arena layout; boot images (`bake`, `./boot` subpath); continuations across Durable
+  - `memory/` elastic memory: pages and leases, the growth governor, memory reuse (`reuse`,
+    `import-memory`), memory imports and the iteration arena layout; boot images (`bake`, `./boot` subpath); continuations across Durable
     Object alarm events with page-hash checkpoints in SQLite (`continuation`, `./continuation`),
     and the same for a paged guest larger than its memory (`paged-continuation`).
   - `derived/` memory stored as derivations (`./derived`): the page codec over two embedded Wasm
