@@ -315,6 +315,54 @@ Compressing evicted chunks does not pay on the fault path. A decoder must run fa
 
 **Limit.** `ElasticRegion` serves host code and explicit spans. A native Wasm guest cannot address a region transparently, and the software translation that would let it misses its gate on every PHP route. The managed page plane missed its gates on both Free plan days it ran, and a region has one trusted writer ([Elastic Memory](docs/studies/elastic-memory.md)).
 
+## Smaller Checkpoints and Restores
+
+A job that checkpoints a large memory pays for every changed page, in bytes and in rows. Derived memory stores each changed 64 KiB page as the smallest block that rebuilds it, and restores a heap into a smaller memory than it ran in. Price a chain of your own images first, because the saving depends on how much of the memory a job rewrites between checkpoints:
+
+```sh
+node scripts/research/derived.ts price --module guest.wasm boot.mem step-1.mem step-2.mem
+```
+
+`runSlice` takes a `store` factory, so a long job keeps its alarm chain and changes only where the pages go. Pass the hooks through, because `guard` is how a raised platform signal abandons a commit and `sync` is how the attempt row survives a kill.
+
+```ts no-check
+import { cpuSignal, runSlice } from '@gmitch215/folio/continuation';
+import { createPageCodec, moduleImage, sqlDerivedCheckpointStore } from '@gmitch215/folio/derived';
+import { DurableObject } from 'cloudflare:workers';
+import guest from './guest.wasm';
+
+// compile at module scope; Workers refuse to compile Wasm from bytes inside a request
+const codec = createPageCodec();
+const module = moduleImage(new Uint8Array(guest)).image;
+
+export class Job extends DurableObject {
+  #instance?: WebAssembly.Instance;
+
+  override async alarm(): Promise<void> {
+    const instance = (this.#instance ??= new WebAssembly.Instance(guest));
+    const memory = instance.exports.memory as WebAssembly.Memory;
+    const run = instance.exports.run as (budget: number) => number;
+    const steps = instance.exports.get_steps as () => number;
+    const signal = cpuSignal(instance, memory);
+
+    await runSlice({
+      storage: this.ctx.storage,
+      memory,
+      signal,
+      steps,
+      run: (budget) => (run(budget) ? 'finished' : signal?.raised ? 'signal' : 'budget'),
+      store: (hooks) => sqlDerivedCheckpointStore(this.ctx.storage.sql, { ...hooks, codec, module })
+    });
+  }
+}
+```
+
+The `module` image predicts pages the guest never wrote. A module that applies its data with `memory.init` at startup has no active segments, so give the store the memory a boot captured instead: copy `memory.buffer` after the guest's own boot, as [Boot](docs/modules/boot.md) does when it captures an image. A restore needs the same bytes, so ship them with the Worker.
+
+A commit costs encoder time. Each changed 64 KiB page is up to sixteen codec pages, and the encoder tries every member on each. The time follows the number of changed pages, and the study reports it per commit. A job that rewrites most of its memory every event should price a chain first and consider `zstdLevel: 1`, or a plain `sqlCheckpointStore`.
+
+For a PHP-class heap the second tool is the smaller restore. `planExtent` reads the allocator state of a boundary snapshot and returns the pages it can drop, `applyExtent` builds the image to copy in, `lowerMemoryMinimum` lets the module accept a memory that small, and `governGrowth` from [Memory](docs/modules/memory.md) keeps the restored guest from growing past a cap the first request would have stayed under. The restore only recovers the top chunk, so check how much of the freed space sits below the highest live allocation before counting on it. See [Derived](docs/modules/derived.md) and [Derived Memory](docs/studies/derived-memory.md).
+
 ## Durable Task Lanes
 
 `LanePool` spreads independent CPU units across Durable Object lanes. The coordinator holds a task table in its SQLite, lanes with distinct object ids claim tasks by RPC under a lease, and the coordinator folds the results in id order. The module page, [Workers](docs/modules/workers.md#task-lanes), has the code. This section states what the pool promises.

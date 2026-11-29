@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- `@gmitch215/folio/derived`, memory stored as derivations, with these names:
+  - `createPageCodec`, `createPageDecoder`, `compileCodec`, `compileDecoder`, `frameMember`,
+    `isZeroPage`, `DerivedError`, `codecPageBytes` and `maxBlockLevel`. The codec compiles from the
+    derived-memory engine's own C source into two embedded Wasm modules, a 71 KB decoder and an
+    encoder that adds zstd's compressors. It codes a 4 KiB page as the smallest of zero, constant,
+    module image, parent page, 32-bit and 64-bit word deltas, zstd level 1 and raw.
+  - `encodeDerived` and `decodeDerived`, one 64 KiB Wasm page as a zero, key, delta, zstd, xor or raw
+    block, with the parent and the module image as optional context.
+  - `memoryDerivedCheckpointStore` and `sqlDerivedCheckpointStore`, a `CheckpointStore` that writes
+    each changed page as a delta against its previous version and rewrites a group as a keyframe row
+    after `maxChain` deltas or when its deltas outweigh its keyframe (`maxBloat`).
+  - `derivedHolder`, a `SyncHolder` that keeps the cold chunks of an `ElasticRegion` encoded.
+  - `planExtent`, `applyExtent` and `lowerMemoryMinimum`, a restore of a dlmalloc heap into the
+    smallest legal memory.
+  - `moduleImage` and `modulePageAt`, the instantiate image of a module's data segments.
+  - `priceImage` and `priceChain`, and `node scripts/research/derived.ts price` for a chain of your
+    own memory images.
+- `runSlice` takes an optional `store(hooks)` that builds the checkpoint store, so a continuation
+  chain can keep derived checkpoints. `hooks.guard` and `hooks.sync` carry the signal cut and the
+  storage flush.
+- `bun run build:derived` regenerates the embedded modules from `experiments/derived-engine/wasm`.
+
 ## 1.2.0
 
 ### Breaking

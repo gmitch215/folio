@@ -33,6 +33,13 @@ prints the directory. CI sets `FOLIO_SQLITE_SOURCE` from it for the SQLite lanes
 its sha256 and prints the path. A present archive with the pinned hash is left alone. The affine
 miniz tests need this file.
 
+`derived.ts` compiles the page codec in `experiments/derived-engine/wasm` to the two Wasm modules the
+`./derived` entry embeds (`bun run build:derived`), writes `src/derived/decoder-module.ts` and
+`codec-module.ts`, and records the source hashes and each compiler's output hash in
+`experiments/derived-engine/wasm/source.json`. It needs `clang` with the wasm32 target and `wasm-ld`
+(`LLVM` points at a toolchain directory), and runs `experiments/derived-engine/vendor/fetch.sh` when the
+pinned zstd sources are absent.
+
 `api-surface.ts` checks the public surface against `dist/`. `record <out.json>` writes, for each
 `package.json` export key, the runtime export names and the declaration names with the source
 module each one is declared in. `diff <baseline.json>` prints the names added or removed per key
@@ -73,6 +80,9 @@ diagram, search, drawer, theme and no-JavaScript results. `render.js` and `rende
 every page and draw the Mermaid and math fences.
 
 ## Research
+
+`scripts/research/derived.ts price` prices a chain of raw memory images under the derived codec and
+against page-hash checkpoints, so a workload can be measured before it adopts `./derived`.
 
 `scripts/research/` holds the studies behind the Independent Corpus and boot image sections of `TECHNICAL_REPORT.md`. Every
 harness writes a new `raw.jsonl` and refuses to overwrite an existing one. Each raw file starts with

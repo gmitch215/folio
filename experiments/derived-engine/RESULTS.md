@@ -216,22 +216,25 @@ its request-boundary snapshots as a separate population.
 | Thunder | 62        | 5                 | 28.7   | 3.71            |
 | varbase | 29        | 4                 | 7.29   | 3.23            |
 
-| question                                                     | result                                                                             |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| liveness against the allocation ledger                       | zero falsely dead ranges on 366 of 366 valid snapshots                             |
-| share of live bytes typed as Zend objects                    | 82.95% pooled over 273 snapshots; boot snapshots 60.8%, 11 of 21 classes under 80% |
-| unknown live bytes                                           | 21.7% of live payload, led by plain allocations of 4 MiB, 64 KiB, 2 MiB and 8 MiB  |
-| object-aware coding against whole-image zstd-19              | 1.095 of the baseline (larger) on 134 held-out snapshots                           |
-| the same with metadata free                                  | 1.06 on 73 and on 95 held-out snapshots: the field transform loses before metadata |
-| the same with the leftover bytes on the baseline's own coder | 1.079 metadata free on 73 (Drupal and Thunder): the coder is not the cause         |
-| references to shipped artifacts and the module               | 0.99 to 1.06 of the baseline at 16-byte granularity                                |
-| references to same-site training snapshots                   | 0.55 (16-byte strings), 0.84 (whole allocations) on 95 held-out snapshots          |
-| whole artifacts, rebased compiled structures                 | no measurable gain                                                                 |
+| question                                                     | result                                                                                                                      |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| liveness against the allocation ledger                       | zero falsely dead ranges on 366 of 366 valid snapshots                                                                      |
+| share of live bytes typed as Zend objects                    | 82.95% pooled over 273 snapshots; boot snapshots 60.8%, 11 of 21 classes under 80%                                          |
+| unknown live bytes                                           | 21.7% of live payload, led by plain allocations of 4 MiB, 64 KiB, 2 MiB and 8 MiB                                           |
+| object-aware coding against whole-image zstd-19              | 1.095 of the baseline (larger) on 134 held-out snapshots                                                                    |
+| the same with metadata free                                  | 1.06 on 73 and on 95 held-out snapshots: the field transform loses before metadata                                          |
+| the same with the leftover bytes on the baseline's own coder | 1.079 metadata free on 73 (Drupal and Thunder): the coder is not the cause                                                  |
+| references to shipped artifacts and the module               | 0.99 to 1.06 of the baseline at 16-byte granularity                                                                         |
+| references to same-site training snapshots                   | 0.55 (16-byte strings), 0.84 (whole allocations) on 95 held-out snapshots; 0.66 and 0.89 with same-chain references removed |
+| whole artifacts, rebased compiled structures                 | no measurable gain                                                                                                          |
 
 Whole-image zstd-19 with long-distance matching reaches 6x to 10x on these heaps, against 3.2x to 4.5x
-for zstd-1 per page. The references to same-site snapshots mostly reuse a snapshot from the same
-request chain, so they show how much a heap repeats its own history, not how well a reference set
-generalizes.
+for zstd-1 per page. The references to same-site snapshots reuse snapshots from other request chains
+too: a control that drops every reference from the held-out image's own chain (15 reference images,
+one per capture directory) moves the strings from 0.55 to 0.66 and whole allocations from 0.84 to
+0.89 pooled, with 0.88 on Drupal, 0.87 on Thunder and 0.94 on varbase. Whole artifacts reach 1.00 and
+rebased compiled structures 0.999. Dropping references of the same route class as well changes no
+figure by more than 0.006.
 
 ### Smaller Restores
 
@@ -268,28 +271,28 @@ firing of a debounced background alarm inside the request window; its size is no
 
 ## Gates in Detail
 
-| id  | deciding numbers                                                                                                                                      | verdict               |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| D1  | K=2 keeps 95.8% of savings at 4.39x the oracle's bytes; K=6 1.0024x; K=13 pays back only above 235 MB to 21 GB of state                               | K=6                   |
-| D2  | selector over oracle on validation families: 2.52 standalone, 2.23 incremental (needs 1.10)                                                           | not met               |
-| D3  | recognition 75.1% and 31.9% of families (needs 25%); median dead share 0.03% and 5.9% (needs 20%)                                                     | not met               |
-| D4  | touched-native expansion 2.92x corpus, 4.25x workloads, 1.19x to 1.42x on the Drupal site (needs 3x); request time not measured                       | no verdict            |
-| D5  | derived smallest on 85.9% and 81.4% of checkpoints; per-checkpoint choice                                                                             | adopted               |
-| D6  | lab recall 100% (needs 50%); net savings 1.2% to 1.9% on promotion families (needs 5%)                                                                | not met               |
-| D7  | code charge on the platform meter 1.54 to 2.34 bytes per module byte (trigger 3)                                                                      | not met               |
-| D8  | 8.4% of reads on random-access pages (needs 80%); materialized-only ratio 2.85 (needs 2)                                                              | not met               |
-| D9  | needs a runtime implementation                                                                                                                        | not measured          |
-| D10 | needs a metered deploy of an implementation                                                                                                           | not measured          |
-| D11 | 95.9% of the gap recovered at 64 words (needs 50%); without the two largest contributors 88.0%                                                        | met                   |
-| D12 | direct over touched-native 1.16 to 4.69 (needs 5); write absorption not built                                                                         | not met               |
-| D13 | 366 of 366 valid ledger-backed snapshots, one torn snapshot excluded as invalid ground truth                                                          | met                   |
-| D14 | 82.95% pooled; per-site peaks 76.8% to 92.1%; 11 of 21 classes under 80%                                                                              | split                 |
-| D15 | 0.99 to 1.06 for artifact references; 0.55 and 0.84 for same-chain references (needs 0.90); a control with other-chain references not run             | not met as registered |
-| D16 | 1.095 on 134 held-out snapshots, 1.098 on the pre-registered 73 (needs 0.80); 1.079 with metadata free and the baseline's coder on the leftover bytes | not met               |
-| D17 | no specialized discovery run                                                                                                                          | not measured          |
-| D18 | 51 of 51 restores equivalent on responses and database state, heavy boundaries and stored images included; exceptions and host I/O not compared       | partial               |
-| D19 | smaller extent on every restore; isolate total 2.9 to 5.9 MiB lower locally; net charge on the platform meter not measured                            | partial               |
-| D20 | depends on D10                                                                                                                                        | not measured          |
+| id  | deciding numbers                                                                                                                                                                                                       | verdict               |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| D1  | K=2 keeps 95.8% of savings at 4.39x the oracle's bytes; K=6 1.0024x; K=13 pays back only above 235 MB to 21 GB of state                                                                                                | K=6                   |
+| D2  | selector over oracle on validation families: 2.52 standalone, 2.23 incremental (needs 1.10)                                                                                                                            | not met               |
+| D3  | recognition 75.1% and 31.9% of families (needs 25%); median dead share 0.03% and 5.9% (needs 20%)                                                                                                                      | not met               |
+| D4  | touched-native expansion 2.92x corpus, 4.25x workloads, 1.19x to 1.42x on the Drupal site (needs 3x); request time not measured                                                                                        | no verdict            |
+| D5  | derived smallest on 85.9% and 81.4% of checkpoints; per-checkpoint choice                                                                                                                                              | adopted               |
+| D6  | lab recall 100% (needs 50%); net savings 1.2% to 1.9% on promotion families (needs 5%)                                                                                                                                 | not met               |
+| D7  | code charge on the platform meter 1.54 to 2.34 bytes per module byte (trigger 3)                                                                                                                                       | not met               |
+| D8  | 8.4% of reads on random-access pages (needs 80%); materialized-only ratio 2.85 (needs 2)                                                                                                                               | not met               |
+| D9  | needs a runtime implementation                                                                                                                                                                                         | not measured          |
+| D10 | needs a metered deploy of an implementation                                                                                                                                                                            | not measured          |
+| D11 | 95.9% of the gap recovered at 64 words (needs 50%); without the two largest contributors 88.0%                                                                                                                         | met                   |
+| D12 | direct over touched-native 1.16 to 4.69 (needs 5); write absorption not built                                                                                                                                          | not met               |
+| D13 | 366 of 366 valid ledger-backed snapshots, one torn snapshot excluded as invalid ground truth                                                                                                                           | met                   |
+| D14 | 82.95% pooled; per-site peaks 76.8% to 92.1%; 11 of 21 classes under 80%                                                                                                                                               | split                 |
+| D15 | 0.99 to 1.06 for artifact references (needs 0.90); same-site references 0.55 and 0.84, 0.66 and 0.89 with other-chain references only (the 0.90 rule holds pooled for whole allocations by 0.009 and fails on varbase) | not met as registered |
+| D16 | 1.095 on 134 held-out snapshots, 1.098 on the pre-registered 73 (needs 0.80); 1.079 with metadata free and the baseline's coder on the leftover bytes                                                                  | not met               |
+| D17 | no specialized discovery run                                                                                                                                                                                           | not measured          |
+| D18 | 51 of 51 restores equivalent on responses and database state, heavy boundaries and stored images included; exceptions and host I/O not compared                                                                        | partial               |
+| D19 | smaller extent on every restore; isolate total 2.9 to 5.9 MiB lower locally; net charge on the platform meter not measured                                                                                             | partial               |
+| D20 | depends on D10                                                                                                                                                                                                         | not measured          |
 
 ## What This Does Not Show
 
@@ -299,8 +302,9 @@ firing of a debounced background alarm inside the request window; its size is no
   implementation has to measure this.
 - **Memory charged by a platform.** Expansion is raw bytes over coded bytes. What a host charges
   depends on what stays resident, which only a deployed implementation shows.
-- **Generalization of references.** Reference-based results reuse snapshots from the same site and
-  mostly the same request chain.
+- **Generalization of references.** Reference-based results reuse snapshots of the same site. The
+  control with other-chain references used one reference image per capture directory, not every
+  training image, and does not test references across sites.
 - **Breadth targets.** The corpus reached 56,341 hashes and 2,256 families, short of 100,000 and
   5,000; 662 executable families met its target of 500.
 

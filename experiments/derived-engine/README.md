@@ -11,7 +11,10 @@ memory snapshots (4,054 GiB raw) and wrote 3,311 objects (433.2 GiB) to a public
 are in [RESULTS.md](RESULTS.md). Building, deploying and operating it are in [MANUAL.md](MANUAL.md).
 
 These are measurements of what the engine simulated and priced offline. They are not results from a
-runtime that serves memory this way.
+runtime that serves memory this way. The library builds on them: the page codec, derived checkpoint
+stores, holders and extent restore of `@gmitch215/folio/derived` compile from this engine's `codec.c`,
+and [Derived Memory](../../docs/studies/derived-memory.md) reports what that implementation measured
+on the same chains and on the platform.
 
 ## How It Works
 
@@ -116,28 +119,28 @@ were amended once, on 2026-11-25, before their deciding data; both texts are in 
 
 ### Gates
 
-| id  | rule (short)                                                                            | result                                                                     |
-| --- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| D1  | choose catalog size K by bytes saved net of the catalog's own decoder cost              | K=6 for isolate-scale state                                                |
-| D2  | ship the learned selector only within 1.10x of the oracle                               | not met: 2.52x standalone, 2.23x incremental                               |
-| D3  | build liveness hooks for an allocator in 25% of families with 20% median dead share     | not met: recognition passes, dead share does not                           |
-| D4  | derived pages join the live memory tier at 3x median expansion and bounded request time | no verdict: expansion straddles 3x, request time unmeasured                |
-| D5  | derived encoding as a checkpoint representation, chosen per checkpoint by total bytes   | adopted: derived is smallest on 85.9% of corpus checkpoints                |
-| D6  | a discovered predictor enters the catalog at 5% net savings on held-out families        | not met: 1.2% to 1.9%; the lab recall clause is met                        |
-| D7  | split cold PHP extensions first if code exceeds 3 bytes per module byte on the meter    | not met: 1.54 to 2.34                                                      |
-| D8  | prototype a live direct tier if 80% of reads land on random-access pages                | not met: 8.4%                                                              |
-| D9  | runtime acceptance against native and block-compressed paging                           | not measured; measured on an implementation                                |
-| D10 | metered memory recovered on the Thunder route within 1.25x p50                          | not measured; needs a deployed implementation                              |
-| D11 | a restart-point predictor recovers 50% of the random-access gap at 64 words             | met: 95.9%                                                                 |
-| D12 | prototype random-access mechanisms at 5x over touched-native expansion                  | not met: 1.2x to 4.7x                                                      |
-| D13 | zero falsely dead ranges against the allocation ledger                                  | met on 366 of 366 valid ledger-backed snapshots                            |
-| D14 | explain 80% of live PHP heap bytes, or report the unknown class                         | split: 83.0% pooled over 273 snapshots, under 80% on 11 of 21 classes      |
-| D15 | artifact references cut total bytes by 10% after metadata                               | not met as registered; same-route references reach 0.55                    |
-| D16 | object-aware encoding 20% smaller than the strongest byte baseline                      | not met: 1.095 of the baseline                                             |
-| D17 | specialized discovery with runtime-specific validation                                  | not measured                                                               |
-| D18 | equivalent requests and durable state after restoring at a smaller extent               | 51 of 51 restores equivalent, including heavy boundaries and stored images |
-| D19 | a smaller linear-memory extent and a lower net isolate charge                           | smaller extent shown; charge not measured                                  |
-| D20 | D10's thresholds hold in production placement                                           | not measured                                                               |
+| id  | rule (short)                                                                            | result                                                                                                         |
+| --- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| D1  | choose catalog size K by bytes saved net of the catalog's own decoder cost              | K=6 for isolate-scale state                                                                                    |
+| D2  | ship the learned selector only within 1.10x of the oracle                               | not met: 2.52x standalone, 2.23x incremental                                                                   |
+| D3  | build liveness hooks for an allocator in 25% of families with 20% median dead share     | not met: recognition passes, dead share does not                                                               |
+| D4  | derived pages join the live memory tier at 3x median expansion and bounded request time | no verdict: expansion straddles 3x, request time unmeasured                                                    |
+| D5  | derived encoding as a checkpoint representation, chosen per checkpoint by total bytes   | adopted: derived is smallest on 85.9% of corpus checkpoints                                                    |
+| D6  | a discovered predictor enters the catalog at 5% net savings on held-out families        | not met: 1.2% to 1.9%; the lab recall clause is met                                                            |
+| D7  | split cold PHP extensions first if code exceeds 3 bytes per module byte on the meter    | not met: 1.54 to 2.34                                                                                          |
+| D8  | prototype a live direct tier if 80% of reads land on random-access pages                | not met: 8.4%                                                                                                  |
+| D9  | runtime acceptance against native and block-compressed paging                           | not measured; measured on an implementation                                                                    |
+| D10 | metered memory recovered on the Thunder route within 1.25x p50                          | not measured; needs a deployed implementation                                                                  |
+| D11 | a restart-point predictor recovers 50% of the random-access gap at 64 words             | met: 95.9%                                                                                                     |
+| D12 | prototype random-access mechanisms at 5x over touched-native expansion                  | not met: 1.2x to 4.7x                                                                                          |
+| D13 | zero falsely dead ranges against the allocation ledger                                  | met on 366 of 366 valid ledger-backed snapshots                                                                |
+| D14 | explain 80% of live PHP heap bytes, or report the unknown class                         | split: 83.0% pooled over 273 snapshots, under 80% on 11 of 21 classes                                          |
+| D15 | artifact references cut total bytes by 10% after metadata                               | not met as registered; same-site references reach 0.66 (strings) and 0.89 (allocations) with other chains only |
+| D16 | object-aware encoding 20% smaller than the strongest byte baseline                      | not met: 1.095 of the baseline                                                                                 |
+| D17 | specialized discovery with runtime-specific validation                                  | not measured                                                                                                   |
+| D18 | equivalent requests and durable state after restoring at a smaller extent               | 51 of 51 restores equivalent, including heavy boundaries and stored images                                     |
+| D19 | a smaller linear-memory extent and a lower net isolate charge                           | smaller extent shown; charge not measured                                                                      |
+| D20 | D10's thresholds hold in production placement                                           | not measured                                                                                                   |
 
 What a result means:
 
@@ -150,14 +153,15 @@ What a result means:
 
 ## Files
 
-| path        | contents                                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `src/`      | the engine, by concern: `core`, `pipeline`, `scheduling`, `control`, `discovery`, `research` |
-| `cuda/`     | the GPU screening kernel                                                                     |
-| `tests/`    | unit tests mirroring `src/`, shared helpers in `support/`, e2e scripts and fixtures          |
-| `adapters/` | workload adapters and their shared hosts                                                     |
-| `corpus/`   | corpus definitions and resolved URL lists                                                    |
-| `deploy/`   | systemd unit and setup scripts, as templates                                                 |
-| `tools/`    | code-size probe, census and research tools                                                   |
-| `vendor/`   | `fetch.sh` pins and downloads SQLite, zstd, cJSON and libyaml                                |
-| `derived`   | the control wrapper, local or over ssh                                                       |
+| path        | contents                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| `src/`      | the engine, by concern: `core`, `pipeline`, `scheduling`, `control`, `discovery`, `research`      |
+| `cuda/`     | the GPU screening kernel                                                                          |
+| `tests/`    | unit tests mirroring `src/`, shared helpers in `support/`, e2e scripts and fixtures               |
+| `wasm/`     | the wasm32 wrapper around `codec.c` that the library embeds, with pinned source and output hashes |
+| `adapters/` | workload adapters and their shared hosts                                                          |
+| `corpus/`   | corpus definitions and resolved URL lists                                                         |
+| `deploy/`   | systemd unit and setup scripts, as templates                                                      |
+| `tools/`    | code-size probe, census and research tools                                                        |
+| `vendor/`   | `fetch.sh` pins and downloads SQLite, zstd, cJSON and libyaml                                     |
+| `derived`   | the control wrapper, local or over ssh                                                            |

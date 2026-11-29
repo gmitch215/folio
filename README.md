@@ -6,8 +6,8 @@ Folio is a toolkit for running, resetting and bounding WebAssembly modules in Ja
 Its core runs native WebAssembly across several V8 isolates that share one physical memory
 allocation. It finds inline memory regions and pure calls in ordinary programs, validates the ones
 it cannot prove independent, and keeps the serial result. Around the core sit task and slice pools,
-exact stream folds, instance checkpoints, baked boot images, a growth governor and a portable client
-for workerd and managed Cloudflare Workers.
+exact stream folds, instance checkpoints, baked boot images, a growth governor, memory stored as
+derivations and a portable client for workerd and managed Cloudflare Workers.
 
 ## Table of Contents
 
@@ -41,6 +41,10 @@ instance between jobs, starts a module from a booted heap and refuses memory gro
 - **Instance Control.** Checkpoints restore a private instance between jobs, boot images start a
   module from a booted memory, and the growth governor turns an oversized allocation into a failure
   the guest can report.
+- **Derived Memory.** Checkpoints, boot state and cold regions can be kept as the smallest frame that
+  rebuilds each 4 KiB page: zero, the module's own bytes, a small edit of the earlier version, a word
+  delta or compressed text. An offline study over 78,916 snapshots priced derived checkpoints at 419.5x
+  against 29.8x for page hashes; the library's decoder is 71 KB of Wasm.
 - **Portable.** The client and the managed backend use fetch, WebSockets and Durable Objects, with
   no Node imports and no request-time Wasm compilation.
 
@@ -60,6 +64,7 @@ and a small job loses to dispatch overhead.
 | Browser backend                                                                   | Attach Web Workers to one shared memory, with page leases for transports that copy bytes                  | [Browser](docs/modules/browser.md)                               |
 | Growth governor, page directory and leases                                        | Refuse `memory.grow` past a byte cap, and hold bounded resident pages                                     | [Memory](docs/modules/memory.md)                                 |
 | Baked boot images                                                                 | Write a booted memory into the module as data segments                                                    | [Boot](docs/modules/boot.md)                                     |
+| Derived memory                                                                    | Store checkpoints, boot state and cold regions as derivations, and restore a heap into a smaller memory   | [Derived](docs/modules/derived.md)                               |
 | Continuations                                                                     | Run a Wasm guest across Durable Object alarm events with page-hash checkpoints in SQLite                  | [Continuation](docs/modules/continuation.md)                     |
 | Profiling and the consumer harness                                                | Time worker, validation, commit and replay cost, and time any Wasm module against a native instance of it | [Core](docs/modules/core.md)                                     |
 
@@ -120,7 +125,7 @@ package with `node examples/<name>.ts` after `bun run build:c` and `bun run buil
 
 ## 🗂️ Modules
 
-Folio has six subpaths. Each one names a runtime boundary or a feature.
+Folio has seven subpaths. Each one names a runtime boundary or a feature.
 
 | Import                          | Runs on                     | Purpose                                                                                             | Page                                         |
 | ------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
@@ -130,6 +135,7 @@ Folio has six subpaths. Each one names a runtime boundary or a feature.
 | `@gmitch215/folio/memory`       | Portable                    | Page directories and leases, the growth governor and elastic regions                                | [Memory](docs/modules/memory.md)             |
 | `@gmitch215/folio/boot`         | Portable                    | Boot images: `bakeModule`, `captureImage`, `applyImage`, `checkBaked` and the image errors          | [Boot](docs/modules/boot.md)                 |
 | `@gmitch215/folio/continuation` | Portable                    | Wasm guests across Durable Object alarm events, with page-hash checkpoints in Durable Object SQLite | [Continuation](docs/modules/continuation.md) |
+| `@gmitch215/folio/derived`      | Portable                    | The page codec, derived checkpoint stores, holders, extent restore and pricing of a memory chain    | [Derived](docs/modules/derived.md)           |
 
 [Modules](docs/modules/README.md) helps choose between them, and
 [Configuration](docs/configuration.md) lists every option. Subpaths from 1.1 that are not in this
@@ -142,8 +148,9 @@ names moved. The generated API reference is published to GitHub Pages from `bun 
 Folio keeps the serial result and does not promise a speedup. The automatic routes found no gain on
 independent library kernels and on three unmodified outside programs, and the explicit routes win
 where the caller names the independent work. [Limits](docs/limits.md) lists what does not
-parallelize, the gates that were not met and the platform limits, and the
-[technical report](TECHNICAL_REPORT.md) holds the figures, the instruments and the raw samples under
+parallelize, the gates that were not met and the platform limits. Derived memory covers state the
+host owns, such as checkpoints, and cannot page a running guest's heap behind its back; its offline
+ratios were priced and not served. The [technical report](TECHNICAL_REPORT.md) holds the figures, the instruments and the raw samples under
 [results](https://github.com/gmitch215/folio/tree/master/results).
 
 ## 🔧 Development
