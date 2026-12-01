@@ -103,19 +103,34 @@ export class MemoryPool {
 		descriptor: WebAssembly.MemoryDescriptor,
 		options: ClaimOptions = {}
 	): MemoryClaim {
-		const entry = this.#entries.get(key);
-		const kept = entry?.ref.deref();
-		if (entry && !kept) this.#entries.delete(key);
-		if (entry && kept && this.#fits(entry, kept, descriptor, options.acceptLarger ?? true)) {
-			this.#entries.delete(key);
-			const pages = kept.buffer.byteLength / PAGE_BYTES;
-			if (pages < descriptor.initial) kept.grow(descriptor.initial - pages);
-			if (options.zero ?? true) new Uint8Array(kept.buffer).fill(0);
-			return this.#claimed(kept, true);
-		}
+		const taken = this.take(key, descriptor, options);
+		if (taken) return taken;
 		const memory = new WebAssembly.Memory(descriptor);
 		this.#created.set(memory, { ...descriptor });
 		return this.#claimed(memory, false);
+	}
+
+	/**
+	 * Like {@link claim}, but returns undefined when nothing kept fits instead of allocating a new
+	 * memory, so a caller can check first and choose what to do when the pool is empty. The options
+	 * are the same. A restore that overwrites every page passes `zero: false` to skip the fill, and
+	 * `acceptLarger: false` so it only takes a memory no larger than the start size.
+	 */
+	take(
+		key: string,
+		descriptor: WebAssembly.MemoryDescriptor,
+		options: ClaimOptions = {}
+	): MemoryClaim | undefined {
+		const entry = this.#entries.get(key);
+		const kept = entry?.ref.deref();
+		if (entry && !kept) this.#entries.delete(key);
+		if (!entry || !kept || !this.#fits(entry, kept, descriptor, options.acceptLarger ?? true))
+			return undefined;
+		this.#entries.delete(key);
+		const pages = kept.buffer.byteLength / PAGE_BYTES;
+		if (pages < descriptor.initial) kept.grow(descriptor.initial - pages);
+		if (options.zero ?? true) new Uint8Array(kept.buffer).fill(0);
+		return this.#claimed(kept, true);
 	}
 
 	/** Drops the memory kept under `key`, if any. */

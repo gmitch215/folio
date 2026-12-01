@@ -213,3 +213,37 @@ test('an imported-memory module instantiates twice into one allocation', () => {
 	assert.equal(two.exports.memory, first.memory);
 	assert.deepEqual([...new Uint8Array(second.memory.buffer, 4, 2)], [5, 6]);
 });
+
+test('take returns undefined when nothing fits and allocates nothing', () => {
+	const { pool: p, collect } = pool();
+	assert.equal(p.take('a', limits), undefined);
+	const big = new WebAssembly.Memory({ initial: 4, maximum: 8 });
+	p.keep('a', big, { initial: 4, maximum: 8 });
+	assert.equal(p.take('a', limits, { acceptLarger: false }), undefined);
+	assert.equal(p.bytes('a'), 4 * PAGE);
+	assert.equal(p.take('b', limits), undefined);
+	const other = new WebAssembly.Memory({ initial: 2, maximum: 16 });
+	p.keep('c', other, { initial: 2, maximum: 16 });
+	assert.equal(p.take('c', limits), undefined);
+	collect(big);
+	assert.equal(p.take('a', limits), undefined);
+	assert.equal(p.bytes('a'), 0);
+});
+
+test('take hands out a kept memory like claim, once, zeroed unless zero is false', () => {
+	const { pool: p } = pool();
+	const old = new WebAssembly.Memory({ initial: 1, maximum: 8 });
+	new Uint8Array(old.buffer).fill(7);
+	p.keep('a', old, { initial: 1, maximum: 8 });
+	const taken = p.take('a', limits)!;
+	assert.equal(taken.reused, true);
+	assert.equal(taken.memory, old);
+	assert.equal(old.buffer.byteLength, 2 * PAGE);
+	assert.ok(new Uint8Array(old.buffer).every((byte) => byte === 0));
+	assert.equal(p.take('a', limits), undefined);
+
+	const again = new WebAssembly.Memory({ initial: 2, maximum: 8 });
+	new Uint8Array(again.buffer)[5] = 9;
+	p.keep('a', again);
+	assert.equal(new Uint8Array(p.take('a', limits, { zero: false })!.memory.buffer)[5], 9);
+});
