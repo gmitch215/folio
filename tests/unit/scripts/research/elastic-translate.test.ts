@@ -1,4 +1,5 @@
 import binaryen from 'binaryen';
+import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 import {
 	Pager,
@@ -159,6 +160,40 @@ for (const shape of ['inline', 'call'] as const) {
 		expect(moved.host.counts.straddles).toBeGreaterThan(0);
 	});
 }
+
+const dirtyModule = () =>
+	assemble(`
+		(func (export "put") (param i32 i64) (i64.store offset=4 (local.get 0) (local.get 1)))
+		(func (export "get") (param i32) (result i64) (i64.load (local.get 0)))
+		(func (export "rmw") (param i32) (i32.store (local.get 0) (i32.add (i32.load (local.get 0)) (i32.const 1))))
+		(func (export "put8") (param i32 i32) (i32.store8 (local.get 0) (local.get 1)))`);
+const dirtyOptions: TranslateOptions = { ...options, writeTableBase: 10 * PAGE, dirty: true };
+const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+test('call plus dirty translates, validates and imports exactly slow, slow_w and stack_miss', () => {
+	const { bytes } = translate(dirtyModule(), { ...dirtyOptions, shape: 'call' });
+	expect(WebAssembly.validate(new Uint8Array(bytes))).toBe(true);
+	const imported = WebAssembly.Module.imports(new WebAssembly.Module(new Uint8Array(bytes)))
+		.filter((i) => i.kind === 'function')
+		.map((i) => `${i.module}.${i.name}`)
+		.sort();
+	expect(imported).toEqual(['folio.slow', 'folio.slow_w', 'folio.stack_miss']);
+});
+
+// recorded on the code before the call shape took `dirty`; a new binaryen can change them
+test('the inline output and the call output without dirty are byte for byte what they were', () => {
+	const input = dirtyModule();
+	const hash = (o: TranslateOptions) => sha256(translate(input, o).bytes);
+	expect(hash({ ...options, shape: 'inline' })).toBe(
+		'055d74d5fb177c087b4178132dd507bc3430e75af1c771dd0f674ec06c8770f1'
+	);
+	expect(hash({ ...dirtyOptions, shape: 'inline' })).toBe(
+		'7c0ceff1a213b8965a65907e84087f510c2c3d650805db2ba1e2b1fb91952605'
+	);
+	expect(hash({ ...options, shape: 'call' })).toBe(
+		'eaef13aa834663ea51db5dc15493ede244010adaf53d38c83f87a574c1a23d88'
+	);
+});
 
 test('a translated address lands in the frame the table names', () => {
 	const original = assemble(

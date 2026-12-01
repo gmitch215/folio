@@ -39,7 +39,7 @@ export interface TranslateOptions {
 	floor?: boolean;
 	/** address of the 65,536-entry i32 table inside linear memory */
 	tableBase: number;
-	/** stores look up a second table that holds only pages already marked dirty; a miss calls `folio.slow_w` */
+	/** stores look up a second table that holds only pages already marked dirty; a miss calls `folio.slow_w`. Both shapes take it; the call shape adds a `folio_xl_w` helper beside `folio_xl` */
 	dirty?: boolean;
 	/** address of the write table when `dirty` is set */
 	writeTableBase?: number;
@@ -148,7 +148,6 @@ function run(
 		if (options.writeTableBase === undefined)
 			throw new TypeError('folio.translate: dirty needs writeTableBase');
 		if (
-			shape === 'call' ||
 			options.hoist ||
 			options.cache ||
 			options.arenas ||
@@ -157,7 +156,7 @@ function run(
 			options.floor
 		)
 			throw new TypeError(
-				'folio.translate: dirty needs the inline shape and no hoist, cache, arenas, groups, census or floor'
+				'folio.translate: dirty needs no hoist, cache, arenas, groups, census or floor'
 			);
 	}
 	if (mod.getNumGlobals() === 0) throw new TranslateRefusal(['no stack pointer global']);
@@ -215,32 +214,43 @@ function run(
 	if (shape === 'call') {
 		// (p, o, n) -> p + delta, the lookup of the inline form with o and n as arguments
 		const get = (k: number) => mod.local.get(k, i32);
-		const body = mod.block(
-			null,
-			[
-				mod.local.set(3, mod.i32.add(get(0), get(1))),
-				mod.local.set(
-					4,
-					tableLoad(() => get(3))
-				),
-				mod.if(
-					mod.i32.or(
+		const helper = (name: string, write: boolean) => {
+			const body = mod.block(
+				null,
+				[
+					mod.local.set(3, mod.i32.add(get(0), get(1))),
+					mod.local.set(
+						4,
+						tableLoad(() => get(3), write)
+					),
+					mod.if(
 						mod.i32.or(
-							mod.i32.eq(get(4), mod.i32.const(MISS_ENTRY)),
-							mod.i32.lt_u(get(3), get(0))
+							mod.i32.or(
+								mod.i32.eq(get(4), mod.i32.const(MISS_ENTRY)),
+								mod.i32.lt_u(get(3), get(0))
+							),
+							mod.i32.gt_u(
+								mod.i32.and(get(3), mod.i32.const(pageMask)),
+								mod.i32.sub(mod.i32.const(LAST_BYTE_OF_PAGE), get(2))
+							)
 						),
-						mod.i32.gt_u(
-							mod.i32.and(get(3), mod.i32.const(pageMask)),
-							mod.i32.sub(mod.i32.const(LAST_BYTE_OF_PAGE), get(2))
+						mod.local.set(
+							4,
+							mod.call(
+								write ? imports.slowWrite : imports.slow,
+								[get(0), get(1), get(2)],
+								i32
+							)
 						)
 					),
-					mod.local.set(4, mod.call(imports.slow, [get(0), get(1), get(2)], i32))
-				),
-				mod.i32.add(get(0), get(4))
-			],
-			i32
-		);
-		mod.addFunction('folio_xl', binaryen.createType([i32, i32, i32]), i32, [i32, i32], body);
+					mod.i32.add(get(0), get(4))
+				],
+				i32
+			);
+			mod.addFunction(name, binaryen.createType([i32, i32, i32]), i32, [i32, i32], body);
+		};
+		helper('folio_xl', false);
+		if (options.dirty) helper('folio_xl_w', true);
 	}
 
 	const spValue = (e: number): boolean =>
@@ -257,7 +267,7 @@ function run(
 		const body = binaryen.Function.getBody(fn);
 		if (!body) continue;
 		const fname = binaryen.Function.getName(fn);
-		if (fname === 'folio_xl') continue;
+		if (fname === 'folio_xl' || fname === 'folio_xl_w') continue;
 		const numParams = binaryen.expandType(binaryen.Function.getParams(fn)).length;
 
 		// locals whose every assignment is the stack pointer plus or minus a constant
@@ -452,7 +462,11 @@ function run(
 			write = false
 		): number => {
 			if (shape === 'call')
-				return mod.call('folio_xl', [ptr, mod.i32.const(o), mod.i32.const(bytes)], i32);
+				return mod.call(
+					write ? 'folio_xl_w' : 'folio_xl',
+					[ptr, mod.i32.const(o), mod.i32.const(bytes)],
+					i32
+				);
 			// a pointer that is already a local is used where it is
 			const direct =
 				binaryen.getExpressionId(ptr) === binaryen.LocalGetId

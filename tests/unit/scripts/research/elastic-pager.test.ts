@@ -402,25 +402,45 @@ function dmodule(extra = '') {
 
 const dopts = { tableBase: dlayout.tableBase, writeTableBase: dlayout.writeTableBase, dirty: true };
 
-function drun(frames: number, verify = false) {
+interface DirtyArm {
+	shape?: 'inline' | 'call';
+	// false takes the CRC path: no write table in the layout or the pass
+	dirty?: boolean;
+	// keeps the write table in the pager but builds the pass without `dirty`
+	dropFlag?: boolean;
+}
+
+function drun(
+	frames: number,
+	verify = false,
+	{ shape = 'inline', dirty = true, dropFlag = false }: DirtyArm = {}
+) {
 	const store = new MapStore();
+	const layout: Layout = dirty ? dlayout : { ...dlayout, writeTableBase: undefined };
 	const memory = new WebAssembly.Memory({
-		initial: Math.max(20, physicalPagesFor(dlayout, frames))
+		initial: Math.max(20, physicalPagesFor(layout, frames))
 	});
-	const pager = new Pager({
-		memory,
-		layout: dlayout,
-		frames,
-		store,
-		logicalBytes: 40 * PAGE,
-		verify
-	});
-	const bytes = translate(dmodule(), dopts).bytes;
+	const pager = new Pager({ memory, layout, frames, store, logicalBytes: 40 * PAGE, verify });
+	const calls = { slow: 0, slow_w: 0, stack_miss: 0 };
+	const folio = {
+		slow: (...a: [number, number, number]) => (calls.slow++, pager.slow(...a)),
+		slow_w: (...a: [number, number, number]) => (calls.slow_w++, pager.slowWrite(...a)),
+		stack_miss: (p: number) => (calls.stack_miss++, pager.stackMiss(p))
+	};
+	const options =
+		dirty && !dropFlag ? { ...dopts, shape } : { tableBase: dopts.tableBase, shape };
+	const bytes = translate(dmodule(), options).bytes;
 	const instance = new WebAssembly.Instance(new WebAssembly.Module(new Uint8Array(bytes)), {
 		env: { memory },
-		folio: pager.imports.folio
+		folio
 	});
-	return { ex: instance.exports as Record<string, (...a: any[]) => any>, pager, store, memory };
+	return {
+		ex: instance.exports as Record<string, (...a: any[]) => any>,
+		pager,
+		store,
+		memory,
+		calls
+	};
 }
 
 const touch = (ex: Record<string, (...a: any[]) => any>, from: number, to: number) => {
@@ -572,7 +592,13 @@ test('a translated module on a two frame pool with the dirty bit equals all fram
 
 test('the pass refuses the dirty bit with a shared lookup and keeps refusing bulk memory ops', () => {
 	const bytes = dmodule();
-	for (const bad of [{ hoist: true }, { cache: 'function' }, { groups: true }, { shape: 'call' }])
+	for (const bad of [
+		{ hoist: true },
+		{ cache: 'function' },
+		{ groups: true },
+		{ shape: 'call', hoist: true },
+		{ shape: 'call', floor: true }
+	])
 		expect(() => translate(bytes, { ...dopts, ...bad } as any)).toThrow('dirty');
 	expect(() => translate(bytes, { tableBase: dopts.tableBase, dirty: true })).toThrow(
 		'writeTableBase'
@@ -585,5 +611,101 @@ test('the pass refuses the dirty bit with a shared lookup and keeps refusing bul
 	);
 	expect(() => translate(fill, dopts)).toThrow('memory.fill');
 	expect(() => translate(copy, dopts)).toThrow('memory.copy');
+});
+// #endregion
+
+// #region dirty bit in the call shape
+const callArm: DirtyArm = { shape: 'call' };
+const writeTable = (memory: WebAssembly.Memory) =>
+	new Int32Array(memory.buffer, dlayout.writeTableBase!, 65536);
+
+test('call shape: a store to a clean frame takes one slow_w, then none, and a load takes none after the fill', () => {
+	const { ex, calls } = drun(30, false, callArm);
+	ex.get32!(20 * PAGE);
+	ex.get32!(20 * PAGE + 8);
+	expect(calls).toMatchObject({ slow: 1, slow_w: 0 });
+	ex.put32!(20 * PAGE + 4, 5);
+	expect(calls).toMatchObject({ slow: 1, slow_w: 1 });
+	ex.put32!(20 * PAGE + 8, 6);
+	ex.put8!(20 * PAGE + 100, 7);
+	ex.rmw!(20 * PAGE + 4);
+	expect(ex.get32!(20 * PAGE + 4)).toBe(6);
+	expect(calls).toMatchObject({ slow: 1, slow_w: 1 });
+	ex.put32!(21 * PAGE, 1);
+	expect(calls).toMatchObject({ slow: 1, slow_w: 2 });
+});
+
+test('call shape: eviction writes a dirty frame back and clears its write entry, a clean frame is never written', () => {
+	const { ex, pager, store, memory } = drun(2, false, callArm);
+	ex.put32!(20 * PAGE, 77);
+	ex.get32!(21 * PAGE);
+	expect(writeTable(memory)[20]).not.toBe(-1);
+	touch(ex, 22, 30);
+	expect(pager.isResident(20)).toBe(false);
+	expect(writeTable(memory)[20]).toBe(-1);
+	expect(store.writes).toEqual([20]);
+	expect(pager.stats.writebacks).toBe(1);
+	expect(ex.get32!(20 * PAGE)).toBe(77);
+});
+
+test('call shape: a store that crosses a page takes slow_w and marks both pages dirty', () => {
+	const { ex, store, calls } = drun(6, false, callArm);
+	ex.get32!(20 * PAGE);
+	ex.get32!(22 * PAGE);
+	ex.put!(20 * PAGE + PAGE - 4, 0x1122334455667788n);
+	expect(calls.slow_w).toBeGreaterThanOrEqual(1);
+	expect(ex.get!(20 * PAGE + PAGE - 4)).toBe(0x1122334455667788n);
+	touch(ex, 24, 40);
+	expect(store.writes.sort()).toEqual([20, 21]);
+	expect(ex.get!(20 * PAGE + PAGE - 4)).toBe(0x1122334455667788n);
+	ex.put!(30 * PAGE + PAGE - 4, -5n);
+	const before = calls.slow_w;
+	ex.put!(30 * PAGE + PAGE - 4, -6n);
+	expect(calls.slow_w).toBe(before + 1);
+	expect(ex.get!(30 * PAGE + PAGE - 4)).toBe(-6n);
+});
+
+test('call plus dirty, inline plus dirty and call on the CRC path leave the same bytes through eviction', () => {
+	const arms: DirtyArm[] = [callArm, { shape: 'inline' }, { shape: 'call', dirty: false }];
+	const outputs = arms.map((arm) => {
+		const run = drun(2, false, arm);
+		const { ex } = run;
+		for (let page = 16; page < 30; page++) ex.put32!(page * PAGE + 8, page * 1000);
+		for (let page = 16; page < 30; page++) ex.rmw!(page * PAGE + 8);
+		ex.put!(17 * PAGE + PAGE - 4, 0x0102030405060708n);
+		ex.put8!(25 * PAGE + 3, 200);
+		const out: (number | bigint)[] = [];
+		for (let page = 16; page < 30; page++) out.push(ex.get32!(page * PAGE + 8));
+		out.push(ex.get!(17 * PAGE + PAGE - 4), ex.get8!(25 * PAGE + 3));
+		return { out, run };
+	});
+	expect(outputs[1]!.out).toEqual(outputs[0]!.out);
+	expect(outputs[2]!.out).toEqual(outputs[0]!.out);
+	for (const { run } of outputs) expect(run.pager.stats.writebacks).toBeGreaterThan(10);
+	expect(outputs[0]!.run.pager.stats.writebacks).toBe(outputs[1]!.run.pager.stats.writebacks);
+	expect(outputs[0]!.run.calls.slow_w).toBeGreaterThan(0);
+	expect(outputs[2]!.run.calls.slow_w).toBe(0);
+});
+
+test('falsified: a call pass that drops the store flag never marks a frame dirty and loses the stored page', () => {
+	const { ex, pager, store } = drun(2, false, { shape: 'call', dropFlag: true });
+	ex.put32!(20 * PAGE, 77);
+	touch(ex, 21, 30);
+	expect(pager.stats.dirtyMarks).toBe(0);
+	expect(store.writes).toEqual([]);
+	expect(ex.get32!(20 * PAGE)).toBe(0);
+});
+
+test('falsified: a write entry that eviction leaves behind sends a later store into a frame that holds another page', () => {
+	const { ex, memory, calls } = drun(2, false, callArm);
+	ex.put32!(20 * PAGE, 77);
+	const stale = writeTable(memory)[20]!;
+	touch(ex, 21, 30);
+	expect(writeTable(memory)[20]).toBe(-1);
+	writeTable(memory)[20] = stale;
+	const before = calls.slow_w;
+	ex.put32!(20 * PAGE + 4, 99);
+	expect(calls.slow_w).toBe(before);
+	expect(ex.get32!(20 * PAGE + 4)).toBe(0);
 });
 // #endregion
