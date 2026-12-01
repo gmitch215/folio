@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
+import {
+	memoryDerivedCheckpointStore,
+	sqlDerivedCheckpointStore
+} from '../../../src/derived/checkpoint.ts';
 import {
 	CheckpointError,
 	hashPages,
+	loadCheckpoint,
 	memoryCheckpointStore,
-	type CheckpointStore
+	saveCheckpoint,
+	sqlCheckpointStore,
+	type CheckpointStore,
+	type SqlStorage
 } from '../../../src/memory/continuation.ts';
 import {
 	loadPagedCheckpoint,
@@ -134,6 +143,148 @@ test('a restore copies identity pages and reads heap pages on demand, verified',
 	const copy = store.pages(1, [5]).get(5)!;
 	copy[0] = copy[0]! ^ 1;
 	expect(() => fresh.base!.read(5, into)).toThrow(CheckpointError);
+});
+
+test('a paged checkpoint stores its identity and refuses another identity or epoch', () => {
+	const guest = new FakeGuest();
+	const store = memoryCheckpointStore();
+	savePagedCheckpoint(store, guest, { identity: { binary: 'a' } });
+	assert.deepEqual(store.latest()!.identity, { binary: 'a' });
+	assert.ok(
+		loadPagedCheckpoint(store, new FakeGuest(), { identity: { binary: 'a' }, expectEpoch: 1 })
+	);
+	for (const [options, code] of [
+		[{ identity: { binary: 'b' } }, 'identity'],
+		[{ expectEpoch: 2 }, 'epoch']
+	] as const) {
+		try {
+			loadPagedCheckpoint(store, new FakeGuest(), options);
+			assert.fail('loaded a checkpoint it should refuse');
+		} catch (e) {
+			assert.equal((e as CheckpointError).code, code);
+		}
+	}
+});
+
+function sqlOver(db: DatabaseSync): SqlStorage {
+	return {
+		exec(query: string, ...bindings: (string | number | null | ArrayBuffer)[]) {
+			const args = bindings.map((v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v));
+			const statement = db.prepare(query);
+			if (/^\s*SELECT/i.test(query))
+				return { toArray: () => statement.all(...args) as Record<string, unknown>[] };
+			statement.run(...args);
+			return { toArray: () => [] };
+		}
+	} as unknown as SqlStorage;
+}
+
+// the restored guest must read every logical page as the live guest holds it
+function assertRestored(store: CheckpointStore, guest: FakeGuest, label: string) {
+	const fresh = new FakeGuest();
+	loadPagedCheckpoint(store, fresh);
+	assert.deepEqual(
+		new Uint8Array(fresh.memory.buffer, 0, 2 * PAGE),
+		new Uint8Array(guest.memory.buffer, 0, 2 * PAGE),
+		`${label} identity pages`
+	);
+	for (let page = 2; page < 8; page++) {
+		const into = new Uint8Array(PAGE).fill(0xcc);
+		if (!fresh.base!.read(page, into)) into.fill(0);
+		const live = new Uint8Array(PAGE);
+		guest.readPage(page, live);
+		assert.deepEqual(into, live, `${label} page ${page}`);
+	}
+}
+
+const pagedStores: [string, () => CheckpointStore][] = [
+	[
+		'derived sql',
+		() => sqlDerivedCheckpointStore(sqlOver(new DatabaseSync(':memory:')), { maxChain: 2 })
+	],
+	['derived memory', () => memoryDerivedCheckpointStore({ maxChain: 2 })],
+	[
+		'derived sql, keyframe every commit',
+		() => sqlDerivedCheckpointStore(sqlOver(new DatabaseSync(':memory:')), { maxChain: 1 })
+	],
+	['plain sql', () => sqlCheckpointStore(sqlOver(new DatabaseSync(':memory:')))],
+	['plain memory', () => memoryCheckpointStore()]
+];
+
+for (const [label, make] of pagedStores) {
+	test(`${label}: zero pages in a group are omitted on save and read back as zero`, () => {
+		const guest = new FakeGuest();
+		const store = make();
+		new Uint8Array(guest.memory.buffer)[PAGE + 3] = 5;
+		guest.put(3, 7);
+		guest.put(6, 9);
+		guest.put(5, 0);
+		savePagedCheckpoint(store, guest);
+		assertRestored(store, guest, 'first save');
+
+		// a page that was zero becomes nonzero
+		guest.put(4, 11);
+		savePagedCheckpoint(store, guest);
+		assertRestored(store, guest, 'zero page written');
+
+		// a nonzero page next to zero pages changes
+		guest.put(3, 13);
+		savePagedCheckpoint(store, guest);
+		assertRestored(store, guest, 'neighbour changed');
+
+		// a nonzero page goes back to zero, and later saves still restore
+		guest.put(6, 0);
+		savePagedCheckpoint(store, guest);
+		assertRestored(store, guest, 'page zeroed');
+		for (let round = 0; round < 4; round++) {
+			guest.put(2 + (round % 2), 20 + round);
+			savePagedCheckpoint(store, guest);
+			assertRestored(store, guest, `round ${round}`);
+		}
+	});
+}
+
+test('a derived store still refuses a page that has no block and a nonzero hash', () => {
+	const zero = hashPages(new Uint8Array(PAGE));
+	const hashes = new Uint32Array(12);
+	for (let page = 0; page < 6; page++) hashes.set(zero, page * 2);
+	hashes.set(hashPages(new Uint8Array(PAGE).fill(3)), 0);
+	const commit = (wanted: Uint32Array) =>
+		memoryDerivedCheckpointStore().commit(
+			{ epoch: 1, byteLength: 6 * PAGE, hashes: wanted, globals: {} },
+			new Map([[0, new Uint8Array(PAGE).fill(3)]])
+		);
+	// pages 1 to 5 hold zeros in the manifest, so their missing blocks are zero pages
+	assert.doesNotThrow(() => commit(hashes));
+	// page 3 claims content the store never received
+	const claimed = hashes.slice();
+	claimed.set(hashPages(new Uint8Array(PAGE).fill(2)), 6);
+	assert.throws(
+		() => commit(claimed),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'manifest' &&
+			/page 3/.test(error.message)
+	);
+});
+
+test('batched and whole loads agree on zero pages in the middle of a group', () => {
+	const memory = new WebAssembly.Memory({ initial: 8, maximum: 16 });
+	const bytes = new Uint8Array(memory.buffer);
+	for (const page of [1, 4, 5, 7]) bytes.fill(page, page * PAGE, (page + 1) * PAGE);
+	for (const [, make] of pagedStores.filter(([label]) => label.startsWith('derived'))) {
+		const store = make();
+		saveCheckpoint(store, memory);
+		bytes.fill(0, 4 * PAGE, 5 * PAGE);
+		bytes.fill(9, 2 * PAGE, 3 * PAGE);
+		saveCheckpoint(store, memory);
+		for (const batchPages of [undefined, 1, 3]) {
+			const target = new WebAssembly.Memory({ initial: 1, maximum: 16 });
+			loadCheckpoint(store, target, batchPages ? { batchPages } : {});
+			assert.deepEqual(new Uint8Array(target.buffer), new Uint8Array(memory.buffer));
+		}
+		bytes.fill(4, 4 * PAGE, 5 * PAGE);
+	}
 });
 
 test('a restore refuses mismatched globals and an empty store returns undefined', () => {

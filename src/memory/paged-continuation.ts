@@ -1,9 +1,11 @@
 import type { GlobalValue } from './bake.ts';
 import {
 	CheckpointError,
+	checkManifest,
 	hashPages,
 	runSlice,
 	type CheckpointStore,
+	type LoadOptions,
 	type SaveOptions,
 	type SliceCheckpoint,
 	type SliceOptions
@@ -160,7 +162,8 @@ export function savePagedCheckpoint(
 			globals,
 			state:
 				options.state ??
-				(options.stateJson === undefined ? undefined : JSON.stringify(options.stateJson))
+				(options.stateJson === undefined ? undefined : JSON.stringify(options.stateJson)),
+			...(options.identity ? { identity: { ...options.identity } } : {})
 		},
 		pages
 	);
@@ -177,10 +180,11 @@ export function savePagedCheckpoint(
 export function loadPagedCheckpoint(
 	store: CheckpointStore,
 	guest: PagedGuest,
-	options: { globals?: Record<string, WebAssembly.Global> } = {}
+	options: Pick<LoadOptions, 'globals' | 'identity' | 'expectEpoch'> = {}
 ): { epoch: number; state?: string; json<T>(): T } | undefined {
 	const manifest = store.latest();
 	if (!manifest) return undefined;
+	checkManifest(manifest, options);
 	if (manifest.byteLength % pageBytes)
 		throw new CheckpointError(
 			'manifest',

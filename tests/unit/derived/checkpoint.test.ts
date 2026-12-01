@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import {
+	derivedCodec,
+	derivedStore,
 	memoryDerivedCheckpointStore,
 	sqlDerivedCheckpointStore,
 	type DerivedCheckpointStore
 } from '../../../src/derived/checkpoint.ts';
+import { codecBase64 } from '../../../src/derived/codec-module.ts';
+import { createPageCodec } from '../../../src/derived/codec.ts';
 import {
 	CheckpointError,
 	loadCheckpoint,
@@ -289,4 +293,167 @@ test('maxBloat rewrites a group once its deltas outweigh its keyframe', () => {
 test('maxBloat must be positive', () => {
 	expect(() => memoryDerivedCheckpointStore({ maxBloat: 0 })).toThrow(RangeError);
 	expect(() => memoryDerivedCheckpointStore({ maxBloat: -1 })).toThrow(RangeError);
+});
+
+for (const [name, make] of flavours) {
+	test(`${name}: batched loads equal the default load and read through one reused buffer`, () => {
+		const memory = memoryWith(image(9));
+		const store = make({ maxChain: 3 });
+		const next = rng(41);
+		for (let epoch = 1; epoch <= 8; epoch++) {
+			mutate(memory, next, 60);
+			saveCheckpoint(store, memory);
+		}
+		const expected = new Uint8Array(memory.buffer);
+		for (const batchPages of [1, 4, 100]) {
+			const target = new WebAssembly.Memory({ initial: 1, maximum: 64 });
+			loadCheckpoint(store, target, { batchPages });
+			assert.deepEqual(new Uint8Array(target.buffer), expected, `batch ${batchPages}`);
+		}
+		const buffers = new Set<ArrayBufferLike>();
+		const seen: number[] = [];
+		store.readPages!(store.latest()!.epoch, [0, 1, 2, 3], (index, bytes) => {
+			buffers.add(bytes.buffer);
+			seen.push(index);
+			assert.deepEqual(bytes, expected.subarray(index * PAGE, (index + 1) * PAGE));
+		});
+		assert.deepEqual(seen, [0, 1, 2, 3]);
+		assert.equal(buffers.size, 1);
+	});
+
+	test(`${name}: the store declares copiesPages unless a parent cache keeps the pages`, () => {
+		assert.equal(make().copiesPages, true);
+		assert.equal(make({ cacheBytes: 8 * PAGE }).copiesPages, false);
+	});
+
+	test(`${name}: saves with and without the cache survive writes to the live memory`, () => {
+		for (const options of [{}, { cacheBytes: 8 * PAGE }]) {
+			const memory = memoryWith(image(6));
+			const store = make(options);
+			const next = rng(42);
+			saveCheckpoint(store, memory);
+			mutate(memory, next, 30);
+			saveCheckpoint(store, memory);
+			const kept = new Uint8Array(memory.buffer).slice();
+			new Uint8Array(memory.buffer).fill(0xee);
+			assert.deepEqual(restore(store), kept, JSON.stringify(options));
+		}
+	});
+
+	test(`${name}: clear() empties the store, the cache and latest()`, () => {
+		const memory = memoryWith(image(5));
+		const store = make({ cacheBytes: 8 * PAGE });
+		saveCheckpoint(store, memory);
+		saveCheckpoint(store, memory);
+		store.clear();
+		assert.equal(store.latest(), undefined);
+		assert.equal(loadCheckpoint(store, new WebAssembly.Memory({ initial: 1 })), undefined);
+		const next = rng(43);
+		mutate(memory, next, 20);
+		const again = saveCheckpoint(store, memory);
+		assert.equal(again.epoch, 1);
+		assert.deepEqual(restore(store), new Uint8Array(memory.buffer));
+	});
+
+	test(`${name}: identity round trips and a mismatch names the key`, () => {
+		const memory = memoryWith(image(3));
+		const store = make();
+		saveCheckpoint(store, memory, { identity: { binary: 'a', driver: 'b' } });
+		const target = () => new WebAssembly.Memory({ initial: 1, maximum: 64 });
+		assert.ok(loadCheckpoint(store, target(), { identity: { binary: 'a', driver: 'b' } }));
+		assert.throws(
+			() => loadCheckpoint(store, target(), { identity: { binary: 'a', driver: 'c' } }),
+			(error: unknown) =>
+				error instanceof CheckpointError &&
+				error.code === 'identity' &&
+				/driver/.test(error.message)
+		);
+		assert.throws(
+			() => loadCheckpoint(store, target(), { expectEpoch: 2 }),
+			(error: unknown) => error instanceof CheckpointError && error.code === 'epoch'
+		);
+	});
+}
+
+test('a SQL derived store reports stored bytes and rows that match what it inserted', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = sqlDerivedCheckpointStore(sqlOver(db));
+	const memory = memoryWith(image(20));
+	const next = rng(44);
+	for (let i = 0; i < 3; i++) {
+		mutate(memory, next, 80);
+		const saved = saveCheckpoint(store, memory);
+		const inserted = db
+			.prepare(
+				'SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(bytes)), 0) AS bytes FROM derived_rows WHERE epoch = ?'
+			)
+			.get(saved.epoch) as { n: number; bytes: number };
+		assert.equal(saved.rowsWritten, inserted.n + 1);
+		assert.equal(saved.storedBytes, inserted.bytes + 20 * 2 * 4);
+		assert.ok(saved.phases.commitMs >= 0);
+	}
+	assert.equal(saveCheckpoint(memoryDerivedCheckpointStore(), memory).rowsWritten! > 0, true);
+});
+
+test('a SQL derived store clear() deletes its rows and manifests', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = sqlDerivedCheckpointStore(sqlOver(db));
+	saveCheckpoint(store, memoryWith(image(4)));
+	store.clear();
+	for (const table of ['derived_rows', 'derived_manifest'])
+		assert.equal(
+			(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n,
+			0
+		);
+});
+
+const compiledCodec = () => new WebAssembly.Module(Buffer.from(codecBase64, 'base64'));
+
+test('derivedCodec makes one codec per module and shares it', () => {
+	const one = compiledCodec();
+	const other = compiledCodec();
+	assert.equal(derivedCodec(one), derivedCodec(one));
+	assert.notEqual(derivedCodec(one), derivedCodec(other));
+	assert.equal(derivedCodec(), derivedCodec());
+	assert.equal(derivedCodec(one).pageBytes, 4096);
+});
+
+test('derivedStore opens a SQL derived store over the shared codec', () => {
+	const db = new DatabaseSync(':memory:');
+	const codecModule = compiledCodec();
+	const memory = memoryWith(image(5));
+	const first = derivedStore(sqlOver(db), { codecModule, maxChain: 3 });
+	const next = rng(51);
+	saveCheckpoint(first, memory);
+	mutate(memory, next, 40);
+	saveCheckpoint(first, memory);
+	// a second store in the same isolate reads what the first wrote
+	const second = derivedStore(sqlOver(db), { codecModule, maxChain: 3 });
+	assert.deepEqual(restore(second), new Uint8Array(memory.buffer));
+	assert.equal(second.latest()!.epoch, 2);
+	// without a module the embedded codec is used, and an explicit codec wins
+	assert.deepEqual(restore(derivedStore(sqlOver(db))), new Uint8Array(memory.buffer));
+	const own = createPageCodec(codecModule);
+	const custom = derivedStore(sqlOver(new DatabaseSync(':memory:')), {
+		codecModule,
+		codec: own
+	});
+	saveCheckpoint(custom, memory);
+	assert.deepEqual(restore(custom), new Uint8Array(memory.buffer));
+});
+
+test('a derived manifest table from before identity gains the column and still loads', () => {
+	const db = new DatabaseSync(':memory:');
+	const memory = memoryWith(image(3));
+	saveCheckpoint(sqlDerivedCheckpointStore(sqlOver(db)), memory);
+	db.exec('ALTER TABLE derived_manifest DROP COLUMN identity');
+	const reopened = sqlDerivedCheckpointStore(sqlOver(db));
+	assert.deepEqual(restore(reopened), new Uint8Array(memory.buffer));
+	assert.throws(
+		() =>
+			loadCheckpoint(reopened, new WebAssembly.Memory({ initial: 1 }), {
+				identity: { a: 'b' }
+			}),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'identity'
+	);
 });

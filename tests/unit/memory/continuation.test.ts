@@ -5,13 +5,17 @@ import {
 	CheckpointError,
 	changedPages,
 	cpuSignal,
+	halvedBudget,
 	hashPages,
 	loadCheckpoint,
 	memoryCheckpointStore,
+	peekCheckpoint,
 	runSlice,
 	saveCheckpoint,
 	sqlCheckpointStore,
+	type CheckpointStore,
 	type DurableObjectStorage,
+	type LoadOptions,
 	type StopReason
 } from '../../../src/memory/continuation.ts';
 
@@ -216,7 +220,9 @@ test('round trip: save, load into a fresh memory, read state and globals back', 
 			globals: { lcg: global },
 			stateJson: { at: 3 }
 		});
-		assert.deepEqual(saved, { epoch: 1, pagesWritten: 2, bytesWritten: 2 * PAGE }, label);
+		assert.equal(saved.epoch, 1, label);
+		assert.equal(saved.pagesWritten, 2, label);
+		assert.equal(saved.bytesWritten, 2 * PAGE, label);
 
 		const target = new WebAssembly.Memory({ initial: 1, maximum: 8 });
 		const restoredGlobal = new WebAssembly.Global({ value: 'i64', mutable: true }, 0n);
@@ -358,13 +364,23 @@ function world(target = Infinity, crash = false) {
 	let memory = new WebAssembly.Memory({ initial: 2, maximum: 16 });
 	let guest = guestOver(memory, target);
 	let dying = false;
-	const slice = async (options: { initialBudget?: number } = {}) => {
+	const slice = async (
+		options: {
+			initialBudget?: number;
+			within?: () => void;
+			identity?: Record<string, string>;
+			expectEpoch?: number;
+		} = {}
+	) => {
 		log.push('slice');
 		return runSlice({
 			storage,
 			memory,
 			signal: signalWord(memory),
 			initialBudget: options.initialBudget ?? 100,
+			...(options.within ? { within: options.within } : {}),
+			...(options.identity ? { identity: options.identity } : {}),
+			...(options.expectEpoch !== undefined ? { expectEpoch: options.expectEpoch } : {}),
 			run(n) {
 				log.push('run');
 				if (dying) {
@@ -662,3 +678,479 @@ test('sqlCheckpointStore exposes flush only when it is given a sync', async () =
 	assert.deepEqual(log, ['sync']);
 	assert.equal(memoryCheckpointStore().flush, undefined);
 });
+
+// #region bounded peak, guards, reporting
+function patterned(pages: number, maximum = 64): WebAssembly.Memory {
+	const memory = new WebAssembly.Memory({ initial: pages, maximum });
+	const bytes = new Uint8Array(memory.buffer);
+	for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 31 + (i >> 16) * 7 + 1) & 0xff;
+	return memory;
+}
+
+const freshSql = (db = new DatabaseSync(':memory:')) => sqlCheckpointStore(openStorage(db).sql);
+
+function restoredOf(store: CheckpointStore, options: LoadOptions = {}): Uint8Array {
+	const target = new WebAssembly.Memory({ initial: 1, maximum: 64 });
+	loadCheckpoint(store, target, options);
+	return new Uint8Array(target.buffer);
+}
+
+// the same store with its optional members taken away
+function bare(store: CheckpointStore): CheckpointStore {
+	return {
+		latest: () => store.latest(),
+		pages: (epoch, indexes) => store.pages(epoch, indexes),
+		commit: (manifest, pages) => store.commit(manifest, pages)
+	};
+}
+
+test('a store that declares copiesPages gets views of the live memory, any other gets copies', () => {
+	const memory = patterned(3);
+	for (const [declared, viewed] of [
+		[true, true],
+		[false, false],
+		[undefined, false]
+	] as const) {
+		const inner = memoryCheckpointStore();
+		let seen: Map<number, Uint8Array> | undefined;
+		const store: CheckpointStore = {
+			...bare(inner),
+			...(declared === undefined ? {} : { copiesPages: declared }),
+			commit(manifest, pages) {
+				seen = pages;
+				return inner.commit(manifest, pages);
+			}
+		};
+		saveCheckpoint(store, memory);
+		assert.equal(seen!.get(1)!.buffer === memory.buffer, viewed, String(declared));
+	}
+});
+
+test('a store that copies inside commit survives later writes; one that keeps the bytes needs the copy', () => {
+	const original = new Uint8Array(patterned(3).buffer).slice();
+	const copying = (): CheckpointStore => {
+		const inner = memoryCheckpointStore();
+		return {
+			...bare(inner),
+			copiesPages: true,
+			commit: (manifest, pages) =>
+				inner.commit(
+					manifest,
+					new Map([...pages].map(([index, bytes]) => [index, bytes.slice()]))
+				)
+		};
+	};
+	const keeping = memoryCheckpointStore();
+	assert.equal(keeping.copiesPages, undefined);
+	for (const store of [copying(), keeping]) {
+		const memory = patterned(3);
+		saveCheckpoint(store, memory);
+		new Uint8Array(memory.buffer).fill(0xee);
+		assert.deepEqual(restoredOf(store), original);
+	}
+	// a store that claims to copy and does not is caught by the page hashes
+	const lying: CheckpointStore = { ...memoryCheckpointStore(), copiesPages: true };
+	const memory = patterned(3);
+	saveCheckpoint(lying, memory);
+	new Uint8Array(memory.buffer).fill(0xee);
+	assert.throws(
+		() => restoredOf(lying),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'hash'
+	);
+});
+
+test('the SQL store declares copiesPages and the memory store does not', () => {
+	assert.equal(freshSql().copiesPages, true);
+	assert.equal(memoryCheckpointStore().copiesPages, undefined);
+});
+
+test('batched loads equal the default load for every store shape and batch size', () => {
+	const memory = patterned(7);
+	const flavours: [string, () => CheckpointStore][] = [
+		['memory', () => memoryCheckpointStore()],
+		['memory without readPages', () => bare(memoryCheckpointStore())],
+		['sql', () => freshSql()]
+	];
+	for (const [label, make] of flavours) {
+		const store = make();
+		saveCheckpoint(store, memory);
+		const expected = restoredOf(store);
+		assert.deepEqual(expected, new Uint8Array(memory.buffer), label);
+		for (const batchPages of [1, 3, 7, 100])
+			assert.deepEqual(restoredOf(store, { batchPages }), expected, `${label} ${batchPages}`);
+	}
+});
+
+test('a batched load reads through readPages when the store has it, and pages when not', () => {
+	const inner = freshSql();
+	saveCheckpoint(inner, patterned(5));
+	const calls: string[] = [];
+	const spy: CheckpointStore = {
+		...inner,
+		pages(epoch, indexes) {
+			calls.push(`pages ${indexes.length}`);
+			return inner.pages(epoch, indexes);
+		},
+		readPages(epoch, indexes, visit) {
+			calls.push(`read ${indexes.length}`);
+			inner.readPages!(epoch, indexes, visit);
+		}
+	};
+	restoredOf(spy, { batchPages: 2 });
+	assert.deepEqual(calls, ['read 2', 'read 2', 'read 1']);
+	calls.length = 0;
+	restoredOf({ ...spy, readPages: undefined }, { batchPages: 2 });
+	assert.deepEqual(calls, ['pages 2', 'pages 2', 'pages 1']);
+	calls.length = 0;
+	restoredOf(spy);
+	assert.deepEqual(calls, ['pages 5']);
+});
+
+test('readPages visits pages in order, skips pages with no copy and matches pages()', () => {
+	for (const store of [freshSql(), memoryCheckpointStore()]) {
+		saveCheckpoint(store, patterned(4));
+		const seen: number[] = [];
+		const copies = new Map<number, Uint8Array>();
+		store.readPages!(1, [0, 2, 3, 40], (index, bytes) => {
+			seen.push(index);
+			copies.set(index, bytes.slice());
+		});
+		assert.deepEqual(seen, [0, 2, 3]);
+		for (const [index, bytes] of store.pages(1, [0, 2, 3, 40]))
+			assert.deepEqual(copies.get(index), bytes);
+	}
+});
+
+test('a hash failure in batch mode names the first bad page and leaves later pages unwritten', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = freshSql(db);
+	const memory = patterned(6);
+	saveCheckpoint(store, memory);
+	const row = db.prepare('SELECT g, bytes FROM continuation_groups').get() as {
+		g: number;
+		bytes: Uint8Array;
+	};
+	const damaged = new Uint8Array(row.bytes);
+	damaged[3 * PAGE + 10]! ^= 1;
+	damaged[5 * PAGE + 10]! ^= 1;
+	db.prepare('UPDATE continuation_groups SET bytes = ? WHERE g = ?').run(damaged, row.g);
+
+	const target = new WebAssembly.Memory({ initial: 6, maximum: 64 });
+	new Uint8Array(target.buffer).fill(7);
+	assert.throws(
+		() => loadCheckpoint(store, target, { batchPages: 2 }),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'hash' &&
+			/page 3 /.test(error.message)
+	);
+	const after = new Uint8Array(target.buffer);
+	assert.deepEqual(
+		after.subarray(0, 3 * PAGE),
+		new Uint8Array(memory.buffer).subarray(0, 3 * PAGE)
+	);
+	assert.ok(after.subarray(3 * PAGE).every((byte) => byte === 7));
+	// the default load refuses the same checkpoint and writes nothing
+	const whole = new WebAssembly.Memory({ initial: 6, maximum: 64 });
+	assert.throws(() => loadCheckpoint(store, whole), /first 3/);
+	assert.ok(new Uint8Array(whole.buffer).every((byte) => byte === 0));
+});
+
+test('batchPages must be a positive integer and a missing page is refused in batch mode', () => {
+	const store = freshSql();
+	saveCheckpoint(store, patterned(3));
+	const target = () => new WebAssembly.Memory({ initial: 1, maximum: 8 });
+	for (const bad of [0, -1, 1.5, Number.NaN])
+		assert.throws(() => loadCheckpoint(store, target(), { batchPages: bad }), RangeError);
+	const dropping: CheckpointStore = {
+		...store,
+		readPages: (epoch, indexes, visit) =>
+			store.readPages!(
+				epoch,
+				indexes.filter((index) => index !== 1),
+				visit
+			)
+	};
+	assert.throws(
+		() => loadCheckpoint(dropping, target(), { batchPages: 2 }),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'manifest'
+	);
+	assert.throws(
+		() =>
+			loadCheckpoint({ ...bare(store), pages: () => new Map() }, target(), { batchPages: 2 }),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'manifest'
+	);
+});
+
+test('batched loads keep the size and global checks before any write', () => {
+	const store = memoryCheckpointStore();
+	saveCheckpoint(store, patterned(2));
+	const big = new WebAssembly.Memory({ initial: 3, maximum: 8 });
+	assert.throws(
+		() => loadCheckpoint(store, big, { batchPages: 1 }),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'size'
+	);
+	const small = new WebAssembly.Memory({ initial: 1, maximum: 1 });
+	assert.throws(
+		() => loadCheckpoint(store, small, { batchPages: 1 }),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'size'
+	);
+	assert.ok(new Uint8Array(small.buffer).every((byte) => byte === 0));
+	const global = new WebAssembly.Global({ value: 'i32', mutable: true }, 0);
+	assert.throws(
+		() =>
+			loadCheckpoint(store, new WebAssembly.Memory({ initial: 1 }), {
+				batchPages: 1,
+				globals: { g: global }
+			}),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'global'
+	);
+});
+
+test('identity is stored with the checkpoint and checked on load', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = freshSql(db);
+	const memory = patterned(2);
+	const identity = { binary: 'abc', driver: 'd1' };
+	saveCheckpoint(store, memory, { identity });
+	const reopened = freshSql(db);
+	assert.deepEqual(reopened.latest()!.identity, identity);
+	assert.deepEqual(restoredOf(reopened, { identity }), new Uint8Array(memory.buffer));
+	assert.deepEqual(restoredOf(reopened), new Uint8Array(memory.buffer));
+	const refused = (wanted: Record<string, string>) => {
+		try {
+			restoredOf(reopened, { identity: wanted });
+		} catch (error) {
+			assert.ok(error instanceof CheckpointError);
+			return error;
+		}
+		throw new Error('expected a refusal');
+	};
+	const changed = refused({ binary: 'abc', driver: 'd2' });
+	assert.equal(changed.code, 'identity');
+	assert.match(changed.message, /driver/);
+	assert.match(changed.message, /"d1"/);
+	assert.match(
+		refused({ binary: 'abc' }).message,
+		/driver is "d1" in the checkpoint, absent here/
+	);
+	assert.match(refused({ ...identity, pack: '3' }).message, /pack is absent in the checkpoint/);
+	// batch mode checks first too
+	assert.throws(
+		() => restoredOf(reopened, { identity: { binary: 'x' }, batchPages: 1 }),
+		/binary/
+	);
+	assert.deepEqual(peekCheckpoint(reopened)!.identity, identity);
+});
+
+test('a checkpoint saved without identity loads when none is passed and is refused when one is', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = freshSql(db);
+	saveCheckpoint(store, patterned(1));
+	// a manifest table from before identity existed gets its column when the store opens
+	db.exec('ALTER TABLE continuation_manifest DROP COLUMN identity');
+	const old = freshSql(db);
+	assert.equal(old.latest()!.identity, undefined);
+	assert.equal(restoredOf(old).length, PAGE);
+	assert.throws(
+		() => restoredOf(old, { identity: { binary: 'a' } }),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'identity'
+	);
+	saveCheckpoint(old, patterned(1), { identity: { binary: 'a' } });
+	assert.doesNotThrow(() => restoredOf(freshSql(db), { identity: { binary: 'a' } }));
+	for (const memoryStore of [memoryCheckpointStore()]) {
+		saveCheckpoint(memoryStore, patterned(1));
+		assert.throws(() => restoredOf(memoryStore, { identity: {} }), /no identity/);
+	}
+});
+
+test('expectEpoch refuses a checkpoint at any other epoch', () => {
+	const store = memoryCheckpointStore();
+	const memory = patterned(1);
+	saveCheckpoint(store, memory);
+	saveCheckpoint(store, memory);
+	assert.equal(
+		loadCheckpoint(store, new WebAssembly.Memory({ initial: 1 }), { expectEpoch: 2 })!.epoch,
+		2
+	);
+	assert.throws(
+		() => loadCheckpoint(store, new WebAssembly.Memory({ initial: 1 }), { expectEpoch: 1 }),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'epoch' &&
+			/epoch 2/.test(error.message) &&
+			/expected 1/.test(error.message)
+	);
+});
+
+test('saveCheckpoint reports stored bytes, rows and phases', () => {
+	const memory = patterned(3);
+	let tick = 0;
+	const clock = [10, 14, 30];
+	const saved = saveCheckpoint(freshSql(), memory, { now: () => clock[tick++]! });
+	assert.deepEqual(saved.phases, { encodeMs: 4, commitMs: 16 });
+	// one group row of 16 pages plus the manifest row, and the hash words bound to the manifest
+	assert.equal(saved.rowsWritten, 2);
+	assert.equal(saved.storedBytes, 16 * PAGE + 3 * 2 * 4);
+	const again = saveCheckpoint(freshSql(), memory);
+	assert.ok(again.phases.encodeMs >= 0 && again.phases.commitMs >= 0);
+
+	const plain = saveCheckpoint(memoryCheckpointStore(), memory);
+	assert.equal(plain.storedBytes, undefined);
+	assert.equal(plain.rowsWritten, undefined);
+	assert.equal(plain.bytesWritten, 3 * PAGE);
+});
+
+test('clear() empties the store and the next save starts again at epoch 1', () => {
+	const db = new DatabaseSync(':memory:');
+	const memory = patterned(3);
+	for (const store of [freshSql(db), memoryCheckpointStore()]) {
+		saveCheckpoint(store, memory);
+		saveCheckpoint(store, memory);
+		assert.equal(store.latest()!.epoch, 2);
+		store.clear!();
+		assert.equal(store.latest(), undefined);
+		assert.equal(loadCheckpoint(store, new WebAssembly.Memory({ initial: 1 })), undefined);
+		const again = saveCheckpoint(store, memory);
+		assert.equal(again.epoch, 1);
+		assert.equal(again.pagesWritten, 3);
+	}
+	assert.equal(
+		(db.prepare('SELECT COUNT(*) AS n FROM continuation_manifest').get() as { n: number }).n,
+		1
+	);
+});
+
+test('peekCheckpoint reads epoch, pages, state and identity without touching memory', () => {
+	const store = freshSql();
+	assert.equal(peekCheckpoint(store), undefined);
+	const memory = patterned(3);
+	saveCheckpoint(store, memory, { stateJson: { cwd: '/app' }, identity: { binary: 'a' } });
+	const seen = peekCheckpoint({
+		...store,
+		pages() {
+			throw new Error('peek must not read pages');
+		}
+	})!;
+	assert.equal(seen.epoch, 1);
+	assert.equal(seen.pages, 3);
+	assert.deepEqual(seen.json<{ cwd: string }>(), { cwd: '/app' });
+	assert.deepEqual(seen.identity, { binary: 'a' });
+	const stateless = memoryCheckpointStore();
+	saveCheckpoint(stateless, memory);
+	assert.equal(peekCheckpoint(stateless)!.json(), undefined);
+	assert.equal(peekCheckpoint(stateless)!.identity, undefined);
+});
+
+test('saveCheckpoint inside a transaction the caller holds rolls back with it', () => {
+	const db = new DatabaseSync(':memory:');
+	const store = freshSql(db);
+	const memory = patterned(2);
+	db.exec('BEGIN');
+	saveCheckpoint(store, memory);
+	db.exec('ROLLBACK');
+	assert.equal(freshSql(db).latest(), undefined);
+	db.exec('BEGIN');
+	saveCheckpoint(store, memory);
+	db.exec('COMMIT');
+	assert.equal(freshSql(db).latest()!.epoch, 1);
+});
+
+test('within writes in the commit transaction and a throw there rolls the checkpoint back', async () => {
+	const w = world();
+	w.db.exec('CREATE TABLE cursor (n INTEGER)');
+	let calls = 0;
+	const within = () => {
+		calls++;
+		w.db.prepare('INSERT INTO cursor (n) VALUES (?)').run(w.guest.steps());
+	};
+	await w.slice({ within });
+	await w.slice({ within });
+	assert.equal(calls, 2);
+	assert.deepEqual(
+		(w.db.prepare('SELECT n FROM cursor ORDER BY n').all() as { n: number }[]).map((r) => r.n),
+		[100, 300]
+	);
+
+	const failing = world();
+	await assert.rejects(
+		failing.slice({
+			within() {
+				throw new Error('cursor write failed');
+			}
+		}),
+		/cursor write failed/
+	);
+	const rows = failing.db.prepare('SELECT COUNT(*) AS n FROM continuation_manifest').get() as {
+		n: number;
+	};
+	assert.equal(rows.n, 0);
+});
+
+test('a cut commit does not run within', async () => {
+	const w = world();
+	await w.slice();
+	let calls = 0;
+	const memory = w.memory;
+	w.hooks.beforeInsert = () => new DataView(memory.buffer).setUint32(SIGNAL, 24, true);
+	const cut = await w.slice({ within: () => calls++ });
+	assert.equal(cut.stop, 'cut');
+	assert.equal(calls, 0);
+});
+
+test('halvedBudget halves and never goes below the floor', () => {
+	assert.equal(halvedBudget(400, 100), 200);
+	assert.equal(halvedBudget(150, 100), 100);
+	assert.equal(halvedBudget(101, 1), 50);
+	assert.equal(halvedBudget(1), 1);
+});
+
+test('runSlice saves its identity and refuses to restore a checkpoint with another', async () => {
+	const w = world();
+	const identity = { binary: 'abc', driver: 'd1' };
+	await w.slice({ identity });
+	await w.slice({ identity });
+	assert.deepEqual(freshSql(w.db).latest()!.identity, identity);
+
+	// a new isolate with the same identity restores and carries on
+	w.move();
+	const restored = await w.slice({ identity });
+	assert.equal(restored.restored, true);
+	assert.equal(w.guest.steps(), 300 + 100 * 4);
+
+	// another identity is refused before the guest runs
+	w.move();
+	w.log.length = 0;
+	await assert.rejects(
+		w.slice({ identity: { binary: 'abc', driver: 'd2' } }),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'identity' &&
+			/driver/.test(error.message)
+	);
+	assert.equal(w.log.includes('run'), false);
+	assert.equal(w.guest.steps(), 0);
+
+	// the same isolate does not restore, so it does not compare
+	const same = world();
+	await same.slice({ identity });
+	assert.equal((await same.slice({ identity: { binary: 'other' } })).restored, false);
+});
+
+test('runSlice expectEpoch is checked when a new isolate restores', async () => {
+	const w = world();
+	await w.slice();
+	await w.slice();
+	w.move();
+	await assert.rejects(
+		w.slice({ expectEpoch: 1 }),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'epoch' &&
+			/epoch 2/.test(error.message)
+	);
+	assert.equal((await w.slice({ expectEpoch: 2 })).restored, true);
+	// an empty store has nothing to compare
+	assert.equal((await world().slice({ expectEpoch: 5 })).restored, false);
+});
+// #endregion

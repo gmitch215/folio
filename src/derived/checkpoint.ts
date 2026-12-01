@@ -1,11 +1,20 @@
 import {
 	CheckpointError,
+	hashPages,
 	type CheckpointManifest,
 	type CheckpointStore,
+	type CommitReport,
 	type SqlStorage
 } from '../memory/continuation.ts';
 import { pageBytes } from '../memory/pages.ts';
-import { createPageCodec, createPageDecoder, type PageCodec, type PageDecoder } from './codec.ts';
+import {
+	compileCodec,
+	createPageCodec,
+	createPageDecoder,
+	type EncodeObjective,
+	type PageCodec,
+	type PageDecoder
+} from './codec.ts';
 import { blockKind, decodeDerived, encodeDerived } from './image.ts';
 
 /** Counters a derived checkpoint store keeps since it was opened. */
@@ -48,6 +57,8 @@ export interface DerivedStoreOptions {
 	cacheBytes?: number;
 	/** zstd level for the whole-block candidate of each page, 1 to 12, default 6; 0 turns it off. */
 	zstdLevel?: number;
+	/** Which members the page frames may use, default `fast`; `bytes` codes the smallest frame. */
+	objective?: EncodeObjective;
 	/** SQL stores only: becomes the store's `flush`; pass `() => storage.sync()` in a Durable Object. */
 	sync?: () => Promise<void>;
 	/** SQL stores only: table name prefix, default `derived_`. */
@@ -56,10 +67,15 @@ export interface DerivedStoreOptions {
 	guard?: () => void;
 }
 
-/** A `CheckpointStore` that keeps pages as derived blocks and reports what it wrote. */
+/**
+ * A `CheckpointStore` that keeps pages as derived blocks and reports what it wrote. `copiesPages` is
+ * true unless `cacheBytes` is set, because the parent cache keeps the pages it is given.
+ */
 export interface DerivedCheckpointStore extends CheckpointStore {
 	/** The counters since the store was opened. */
 	stats(): DerivedStoreStats;
+	/** Deletes every row and manifest the store wrote, empties the parent cache and resets `latest()`. */
+	clear(): void;
 }
 
 interface Row {
@@ -78,9 +94,16 @@ interface RowStore {
 	dropAfter(epoch: number): void;
 	putManifest(manifest: CheckpointManifest): void;
 	dropManifestsBefore(epoch: number): void;
+	clear(): void;
 }
 
 type Parsed = Map<number, Uint8Array>;
+
+const zeroHash = hashPages(new Uint8Array(pageBytes));
+const zeroPage = new Uint8Array(pageBytes);
+
+const hashIsZero = (hashes: Uint32Array, page: number) =>
+	hashes[page * 2] === zeroHash[0] && hashes[page * 2 + 1] === zeroHash[1];
 
 function packRow(blocks: Map<number, Uint8Array>): Uint8Array {
 	let total = 2;
@@ -141,7 +164,11 @@ function memoryRows(): RowStore {
 		putManifest(manifest) {
 			latest = manifest;
 		},
-		dropManifestsBefore() {}
+		dropManifestsBefore() {},
+		clear() {
+			latest = undefined;
+			rows.clear();
+		}
 	};
 }
 
@@ -179,6 +206,12 @@ function sqlRows(sql: SqlStorage, prefix: string): RowStore {
 	run(
 		`CREATE TABLE IF NOT EXISTS ${manifests} (epoch INTEGER PRIMARY KEY, byte_length INTEGER NOT NULL, hashes BLOB NOT NULL, globals TEXT NOT NULL, state TEXT)`
 	);
+	// a table made before identity existed gets the column once
+	try {
+		run(`SELECT identity FROM ${manifests} LIMIT 0`);
+	} catch {
+		run(`ALTER TABLE ${manifests} ADD COLUMN identity TEXT`);
+	}
 	return {
 		latest() {
 			const row = run(`SELECT * FROM ${manifests} ORDER BY epoch DESC LIMIT 1`)[0];
@@ -188,8 +221,15 @@ function sqlRows(sql: SqlStorage, prefix: string): RowStore {
 				byteLength: Number(row.byte_length),
 				hashes: new Uint32Array(blob(row.hashes).slice().buffer),
 				globals: decodeGlobals(String(row.globals)),
-				state: row.state === null ? undefined : String(row.state)
+				state: row.state === null ? undefined : String(row.state),
+				...(row.identity === null || row.identity === undefined
+					? {}
+					: { identity: JSON.parse(String(row.identity)) as Record<string, string> })
 			};
+		},
+		clear() {
+			run(`DELETE FROM ${rowsTable}`);
+			run(`DELETE FROM ${manifests}`);
 		},
 		rows: (group, epoch) =>
 			run(
@@ -226,12 +266,13 @@ function sqlRows(sql: SqlStorage, prefix: string): RowStore {
 		},
 		putManifest(m) {
 			run(
-				`INSERT INTO ${manifests} (epoch, byte_length, hashes, globals, state) VALUES (?, ?, ?, ?, ?)`,
+				`INSERT INTO ${manifests} (epoch, byte_length, hashes, globals, state, identity) VALUES (?, ?, ?, ?, ?, ?)`,
 				m.epoch,
 				m.byteLength,
 				exact(new Uint8Array(m.hashes.slice().buffer)),
 				encodeGlobals(m.globals),
-				m.state ?? null
+				m.state ?? null,
+				m.identity ? JSON.stringify(m.identity) : null
 			);
 		},
 		dropManifestsBefore(epoch) {
@@ -286,7 +327,7 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 	};
 
 	// the content of one Wasm page: its newest block, applied over its older blocks while it is a delta
-	const content = (page: number, list: Row[], from: number): Uint8Array => {
+	const content = (page: number, list: Row[], from: number, into?: Uint8Array): Uint8Array => {
 		const slot = page % groupPages;
 		for (let i = from; i < list.length; i++) {
 			const block = parsed(list[i]!).get(slot);
@@ -296,7 +337,7 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 			const parent =
 				kind === 'delta' || kind === 'xor' ? content(page, list, i + 1) : undefined;
 			try {
-				return decodeDerived(decoder, block, { index: page, parent, module });
+				return decodeDerived(decoder, block, { index: page, parent, module }, into);
 			} catch (error) {
 				throw new CheckpointError('manifest', `page ${page}: ${(error as Error).message}`);
 			}
@@ -304,16 +345,41 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 		throw new CheckpointError('manifest', `page ${page} has no block in its group`);
 	};
 
-	// a page that no row holds yet is new memory, which has no parent
-	const known = (page: number, list: Row[]): Uint8Array | undefined => {
-		const slot = page % groupPages;
-		return list.some((r) => parsed(r).has(slot)) ? content(page, list, 0) : undefined;
-	};
+	// a page that no row holds yet is new memory, which has no parent, or a page the writer omitted
+	// because its manifest hash is the zero hash; reads return no copy and the loader decides
+	const holds = (page: number, list: Row[]): boolean =>
+		list.some((r) => parsed(r).has(page % groupPages));
+	const known = (page: number, list: Row[]): Uint8Array | undefined =>
+		holds(page, list) ? content(page, list, 0) : undefined;
 
+	const readBuffer = new Uint8Array(pageBytes);
 	return {
 		...(flush ? { flush } : {}),
+		copiesPages: cacheLimit < pageBytes,
 		stats: (): DerivedStoreStats => ({ ...stats }),
 		latest: () => rows.latest(),
+		clear() {
+			rows.clear();
+			cache.clear();
+			cacheBytes = 0;
+		},
+		readPages(
+			epoch: number,
+			indexes: number[],
+			visit: (index: number, bytes: Uint8Array) => void
+		): void {
+			let g = -1;
+			let list: Row[] = [];
+			for (const index of indexes) {
+				const at = Math.floor(index / groupPages);
+				if (at !== g) {
+					g = at;
+					list = rows.rows(g, epoch);
+				}
+				if (!holds(index, list)) continue;
+				visit(index, content(index, list, 0, readBuffer));
+			}
+		},
 		pages(epoch: number, indexes: number[]): Map<number, Uint8Array> {
 			const found = new Map<number, Uint8Array>();
 			const lists = new Map<number, Row[]>();
@@ -321,12 +387,12 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 				const g = Math.floor(index / groupPages);
 				let list = lists.get(g);
 				if (!list) lists.set(g, (list = rows.rows(g, epoch)));
-				if (list.length === 0) continue;
+				if (!holds(index, list)) continue;
 				found.set(index, content(index, list, 0));
 			}
 			return found;
 		},
-		commit(manifest: CheckpointManifest, pages: Map<number, Uint8Array>): void {
+		commit(manifest: CheckpointManifest, pages: Map<number, Uint8Array>): CommitReport {
 			const head = rows.latest();
 			const last = head ? head.epoch : 0;
 			if (manifest.epoch <= last)
@@ -346,6 +412,7 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 			}
 			const totalPages = manifest.byteLength / pageBytes;
 			const compacted: number[] = [];
+			let storedBytes = manifest.hashes.byteLength;
 			for (const g of [...byGroup.keys()].sort((a, b) => a - b)) {
 				const changed = byGroup.get(g)!;
 				const list = rows.rows(g, last);
@@ -360,13 +427,17 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 				if (rewrite) {
 					const first = g * groupPages;
 					for (let p = first; p < Math.min(first + groupPages, totalPages); p++) {
-						const bytes = changed.get(p) ?? content(p, list, 0);
+						// a page the caller left out has no block; it is zero when the manifest says so
+						const bytes =
+							changed.get(p) ??
+							(hashIsZero(manifest.hashes, p) ? zeroPage : content(p, list, 0));
 						blocks.set(
 							p % groupPages,
 							encodeDerived(encoder, bytes, {
 								index: p,
 								module,
-								zstdLevel: options.zstdLevel
+								zstdLevel: options.zstdLevel,
+								objective: options.objective
 							})
 						);
 					}
@@ -382,13 +453,16 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 								index: p,
 								parent,
 								module,
-								zstdLevel: options.zstdLevel
+								zstdLevel: options.zstdLevel,
+								objective: options.objective
 							})
 						);
 					}
 				}
 				for (const b of blocks.values()) stats.bytesWritten += b.length;
-				rows.put(g, { epoch: manifest.epoch, key: rewrite, bytes: packRow(blocks) });
+				const packed = packRow(blocks);
+				storedBytes += packed.length;
+				rows.put(g, { epoch: manifest.epoch, key: rewrite, bytes: packed });
 				stats.rowsWritten++;
 				options.guard?.();
 			}
@@ -401,6 +475,7 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 			for (const [p, bytes] of pages) remember(p, bytes);
 			stats.commits++;
 			stats.pagesReceived += pages.size;
+			return { storedBytes, rowsWritten: byGroup.size + 1 };
 		}
 	};
 }
@@ -427,4 +502,43 @@ export function sqlDerivedCheckpointStore(
 	options: DerivedStoreOptions = {}
 ): DerivedCheckpointStore {
 	return open(sqlRows(sql, options.prefix ?? 'derived_'), options, options.sync);
+}
+
+const codecs = new WeakMap<WebAssembly.Module, PageCodec>();
+
+/**
+ * The codec for a compiled module, made once per module and shared by every caller in the isolate.
+ * Without `module` it uses the embedded codec, which compiles on first use. A codec is one Wasm
+ * instance with its own memory, so one per isolate is the cost to aim for.
+ */
+export function derivedCodec(module?: WebAssembly.Module): PageCodec {
+	const key = module ?? compileCodec();
+	let codec = codecs.get(key);
+	if (!codec) codecs.set(key, (codec = createPageCodec(key)));
+	return codec;
+}
+
+/** Options of `derivedStore`: the store options plus the codec's compiled module. */
+export interface DerivedOpenOptions extends DerivedStoreOptions {
+	/**
+	 * The compiled codec module, such as the `@gmitch215/folio/derived/codec.wasm` import on Workers.
+	 * Its codec is made once per module. Ignored when `codec` is given. Not the same as `module`,
+	 * which is the guest's instantiate image.
+	 */
+	codecModule?: WebAssembly.Module;
+}
+
+/**
+ * Opens `sqlDerivedCheckpointStore` over `sql` with the shared codec of `codecModule`, so opening a
+ * store on every request makes no second codec. An explicit `codec` wins.
+ */
+export function derivedStore(
+	sql: SqlStorage,
+	options: DerivedOpenOptions = {}
+): DerivedCheckpointStore {
+	const { codecModule, ...rest } = options;
+	return sqlDerivedCheckpointStore(sql, {
+		...rest,
+		codec: rest.codec ?? derivedCodec(codecModule)
+	});
 }
