@@ -30,7 +30,7 @@ AOBJ := $(addprefix $(BUILD)/asan/,$(BASE:=.o))
 # the core tests link every lane's real objects (stubs.o is weak, so a real object wins)
 CORE_TOBJ := $(filter-out $(BUILD)/test/main.o,$(TOBJ))
 CORE_AOBJ := $(filter-out $(BUILD)/asan/main.o,$(AOBJ))
-CORE_TESTS := test_db test_ctl test_sched test_govern test_util test_safeio test_stages test_import
+CORE_TESTS := test_db test_ctl test_sched test_govern test_util test_safeio test_stages test_import test_codec2
 
 # vendored sources, built once into build/vendor
 SQLITE_DEFS := -DSQLITE_DEFAULT_FILE_PERMISSIONS=0664 -DSQLITE_THREADSAFE=1 -DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 -DSQLITE_OMIT_LOAD_EXTENSION

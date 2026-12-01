@@ -13,6 +13,7 @@
 #endif
 #define SCRATCH_SIZE (16u << 10)
 #define ENC_MAX 4608u
+#define DM_ARENA (64u << 10)
 
 static unsigned char parena[DERIVED_PERSIST] __attribute__((aligned(16)));
 static unsigned char sarena[SCRATCH_SIZE] __attribute__((aligned(16)));
@@ -59,6 +60,7 @@ size_t strlen(const char* s) {
 
 #define ZSTD_STATIC_LINKING_ONLY
 #include "codec.c"
+#include "codec2.h"
 
 int dm_buf_put(dm_buf* b, const void* p, size_t n) {
 	if (b->n + n > b->cap) return DM_ENOMEM;
@@ -87,6 +89,8 @@ static void zfree(void* o, void* p) {
 #define HAS(p) ((DERIVED_MASK >> (p)) & 1u)
 #define FLAG_PARENT 1u
 #define FLAG_MODULE 2u
+#define FLAG_FAST 4u // encoder: v1 members, and XR against the parent or module only
+#define FLAG_V1 8u   // encoder: the v1 catalog alone
 #ifndef DERIVED_MAX_LEVEL
 	#define DERIVED_MAX_LEVEL 12
 #endif
@@ -272,6 +276,80 @@ static void fill_ctx(dm_codec_ctx* c, uint32_t idx, uint32_t flags) {
 }
 
 #ifndef DERIVED_DECODE_ONLY
+static uint8_t v2_frame[ENC_MAX];
+
+// the DM anchor index lives here for the length of one pick and is freed when it ends
+static unsigned char darena[DM_ARENA] __attribute__((aligned(16)));
+static int dheld;
+
+void* dm2_alloc(size_t n) {
+	if (dheld || n > sizeof darena) return 0;
+	dheld = 1;
+	return darena;
+}
+
+void dm2_free(void* p) {
+	(void) p;
+	dheld = 0;
+}
+
+uint32_t derived_dm_skipped(void) {
+	return (uint32_t) dm2_stats_get()->skipped;
+}
+
+uint32_t derived_dm_scratch(void) {
+	return (uint32_t) dm2_stats_get()->scratch;
+}
+
+// writes a v2 candidate to io.enc only when it is smaller than *bound; the frame is self-checked
+static int try_v2(const dm2_cand* k, const dm2_ctx* x, int* bound) {
+	int cost = dm2_cost(k, io.page, x);
+	if (cost <= 0 || cost >= *bound) return 0;
+	int n = dm2_encode(k, io.page, x, v2_frame, sizeof v2_frame);
+	if (n <= 0 || n >= *bound) return 0;
+	memcpy(io.enc, v2_frame, (size_t) n);
+	*bound = n;
+	return 1;
+}
+
+// the v2 candidates after the v1 catalog. *bound is the best length so far and changes only when
+// a v2 frame is smaller, so a page that v2 does not beat keeps its v1 frame.
+static int encode_v2(const dm_codec_ctx* c, uint32_t flags, int* bound) {
+	dm2_ctx x = {c->module, c->parent, zcb, zdc};
+	dm2_cand k = {DM2_XR, DM2_REF_MODULE, 0, 0, 0, 0, 0};
+	int won = 0;
+	if (c->module) won |= try_v2(&k, &x, bound);
+	if (c->parent) {
+		k.ref = DM2_REF_PARENT;
+		won |= try_v2(&k, &x, bound);
+	}
+	if (!(flags & FLAG_FAST)) {
+		int cnt[256] = {0};
+		for (uint32_t i = 0; i < DM_PAGE; i++) cnt[io.page[i]]++;
+		int bv = 0;
+		for (int v = 1; v < 256; v++)
+			if (cnt[v] > cnt[bv]) bv = v;
+		k.ref = DM2_REF_CONST;
+		k.cv = (uint8_t) bv;
+		won |= try_v2(&k, &x, bound);
+		dm2_cand w;
+		if (dm2_pick_wr(io.page, &x, &w) == DM_OK) won |= try_v2(&w, &x, bound);
+		for (int width = 2; width <= 8; width *= 2)
+			for (int delta = 0; delta < 2; delta++) {
+				dm2_cand s = {DM2_SHUF, DM2_REF_NONE, 0, width, delta, 0, 0};
+				won |= try_v2(&s, &x, bound);
+			}
+		dm2_cand z = {DM2_ZREF, DM2_REF_PARENT, 0, 0, 0, 0, 0};
+		if (c->parent) won |= try_v2(&z, &x, bound);
+		z.ref = DM2_REF_MODULE;
+		if (c->module) won |= try_v2(&z, &x, bound);
+		dm2_plan dp;
+		dm2_cand d = {DM2_DM, 0, 0, 0, 0, 0, 0, &dp};
+		if (dm2_pick_dm(io.page, &x, &dp) == DM_OK) won |= try_v2(&d, &x, bound);
+	}
+	return won;
+}
+
 // bytes written to enc (4 to 4100), or a negative DM_E code
 int derived_encode(uint32_t idx, uint32_t flags) {
 	soff = 0;
@@ -300,6 +378,7 @@ int derived_encode(uint32_t idx, uint32_t flags) {
 	TRY(DM_P_W64, plan_word_f(DM_P_W64, &f, &c, &pl))
 	TRY(DM_P_ZSTD1, plan_zstd(page, 0, &pl))
 	#undef TRY
+	if (!(flags & FLAG_V1) && encode_v2(&c, flags, &bc)) return (int) bc;
 	dm_buf b = {io.enc, 0, ENC_MAX};
 	int r;
 	switch (best) {
@@ -338,11 +417,22 @@ int derived_cost(uint32_t idx, uint32_t flags, uint32_t member) {
 // 0, or a negative DM_E code; a member the build does not carry is DM_EINVAL
 int derived_decode(uint32_t n, uint32_t idx, uint32_t flags) {
 	soff = 0;
-	if (n < 4 || n > ENC_MAX) return DM_EINVAL;
+	if (n < 1 || n > ENC_MAX) return DM_EINVAL;
 	dm_codec_ctx c;
 	fill_ctx(&c, idx, flags);
 	const uint8_t* enc = io.enc;
 	uint8_t* out = io.out;
+	switch (enc[0]) {
+		case DM2_XR:
+		case DM2_WR:
+		case DM2_ZREF:
+		case DM2_DM:
+		case DM2_SHUF: {
+			dm2_ctx x = {c.module, c.parent, zcb, zdc};
+			return dm2_decode(enc, n, &x, out);
+		}
+	}
+	if (n < 4) return DM_EINVAL;
 	switch (enc[0]) {
 		case DM_P_RAW:
 			if (n != 4 + (size_t) DM_PAGE) return DM_EINVAL;

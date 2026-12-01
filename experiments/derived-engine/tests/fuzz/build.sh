@@ -16,7 +16,7 @@ cflags="-std=gnu17 -O1 -g -fno-omit-frame-pointer -D_GNU_SOURCE -Wall -Wextra -W
 	-Wno-unused-parameter -fno-sanitize-recover=all -iquote src -iquote src/core -iquote src/pipeline -iquote src/scheduling -iquote src/control -iquote src/discovery -iquote src/research -isystem vendor/zstd/lib \
 	-isystem vendor/cjson -isystem vendor/yaml $(pkg-config --cflags openssl 2> /dev/null || true)"
 
-for f in pipeline/wasm discovery/minhash core/util core/codec pipeline/coredump pipeline/alloc; do
+for f in pipeline/wasm discovery/minhash core/util core/codec core/codec2 pipeline/coredump pipeline/alloc; do
 	clang $cflags -fsanitize=fuzzer-no-link,$sanitize -c "src/$f.c" -o "$out/obj/$(basename "$f").o"
 done
 # resolve.c is built with DM_TEST so its offline seam (dm_test_offline) exists in the harness
@@ -31,7 +31,7 @@ done
 
 link fuzz_wasm "$out/obj/wasm.o" "$out/obj/minhash.o" "$out/obj/util.o"
 link fuzz_coredump "$out/obj/coredump.o" "$out/obj/util.o"
-link fuzz_codec "$out/obj/codec.o" "$out/obj/util.o"
+link fuzz_codec "$out/obj/codec.o" "$out/obj/codec2.o" "$out/obj/util.o"
 link fuzz_corpus "$out/obj/resolve.o" "$out/obj/util.o"
 link fuzz_resolve_json "$out/obj/resolve.o" "$out/obj/util.o"
 link fuzz_alloc "$out/obj/alloc.o" "$out/obj/wasm.o" "$out/obj/minhash.o" "$out/obj/coredump.o" \
