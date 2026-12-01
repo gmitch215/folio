@@ -6,14 +6,16 @@
 		"licence": "BSD-3-Clause for lib/"
 	},
 	"sources": {
-		"wrapper": "3ebe6068f33b18a04ea0000d3ebb860ef55490d2331aa86611589bd8826884fc",
+		"wrapper": "12235645ea4a17d78613ea70dfe26ee4081ceb2b9842de320fbce4a40a61d637",
 		"codec": "754ad8a828b7373e00a5850898ee96e13051a774bf36f96effc370f367d52019",
+		"codec2": "ecf38bd64123185340efe788e02178411fe9bdffb27433021c8ad312c5c815df",
+		"codec2Header": "9704e968128f4e08cacdb71c0b218f91b812ec0eb4a35f63f5585b408f90d885",
 		"engineHeader": "91ad09967bc054ebf6b484b8f43933f93d3fa7a78b2baeaec445e349d7ce5d30"
 	},
 	"wasmByCompiler": {
 		"Homebrew clang version 23.1.0": {
-			"decoder": "9e623f6519fa9d0b446c666ba176e94ba037f713ee58350e9aa56557dc051417",
-			"codec": "db173511bd7766db4b34bb14cd6cfb28791ffa6c9e67325b140ef9d46728a889"
+			"decoder": "55113df915b242bb314f4c5ef7a146cf9392a9370f4be2d39c9cb964e1f350bd",
+			"codec": "9f1468ee5a89cb0d5e7488b8b26e8dc37d037b4db9e60dfeef5de9bf508a2344"
 		}
 	}
 }

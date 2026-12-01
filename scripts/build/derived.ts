@@ -23,7 +23,13 @@ const exports = [
 	'derived_stack_paint',
 	'derived_stack_peak'
 ];
-const encoderExports = ['derived_encode', 'derived_cost', 'derived_block_encode'];
+const encoderExports = [
+	'derived_encode',
+	'derived_cost',
+	'derived_block_encode',
+	'derived_dm_skipped',
+	'derived_dm_scratch'
+];
 
 const decompress = [
 	'decompress/zstd_decompress.c',
@@ -108,6 +114,7 @@ function build(name: string, decodeOnly: boolean): Uint8Array {
 		`-I${path(new URL('compress/', zstd))}`,
 		'-Wno-everything',
 		path(new URL('wasm/derived_codec.c', engine)),
+		path(new URL('src/core/codec2.c', engine)),
 		...sources,
 		'-o',
 		path(new URL(`${name}.wasm`, out)),
@@ -154,6 +161,8 @@ if (import.meta.main) {
 	const sources = {
 		wrapper: sha(readFileSync(new URL('wasm/derived_codec.c', engine))),
 		codec: sha(readFileSync(new URL('src/core/codec.c', engine))),
+		codec2: sha(readFileSync(new URL('src/core/codec2.c', engine))),
+		codec2Header: sha(readFileSync(new URL('src/core/codec2.h', engine))),
 		engineHeader: sha(readFileSync(new URL('src/core/engine.h', engine)))
 	};
 	const summary = { sources, compiler, decoder: sha(decoder), codec: sha(codec) };
