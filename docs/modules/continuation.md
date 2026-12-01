@@ -13,7 +13,7 @@ The model has four parts.
 
 An unplanned loss is a reset the platform causes. The design limits its cost to the work since the last commit. A suspended JSPI stack does not survive an isolate change, so a guest resumes from a quiescent point and never from a suspended call.
 
-The entry exports `runSlice`, `cpuSignal`, `saveCheckpoint`, `loadCheckpoint`, the two checkpoint stores `sqlCheckpointStore` and `memoryCheckpointStore`, `hashPages`, `changedPages` and `CheckpointError`. For a guest whose logical memory is larger than its `WebAssembly.Memory` it also exports `runPagedSlice`, `savePagedCheckpoint`, `loadPagedCheckpoint`, `pagedCheckpoint` and the types `PagedGuest` and `PageSource`. `runSlice` takes a `checkpoint` option that replaces how a commit and a restore treat the memory. Use it for a job that needs more CPU than one event allows and whose state a guest keeps in linear memory. `runSlice` returns the outcome of each event. Four events of the guest in `tests/c/continuation.c`, each in a new instance over an in-memory SQLite stand-in for the storage, return:
+The entry exports `runSlice`, `cpuSignal`, `saveCheckpoint`, `loadCheckpoint`, `peekCheckpoint`, `checkManifest`, the two checkpoint stores `sqlCheckpointStore` and `memoryCheckpointStore`, `hashPages`, `changedPages`, `halvedBudget` and `CheckpointError`. For a guest whose logical memory is larger than its `WebAssembly.Memory` it also exports `runPagedSlice`, `savePagedCheckpoint`, `loadPagedCheckpoint`, `pagedCheckpoint` and the types `PagedGuest` and `PageSource`. `runSlice` takes a `checkpoint` option that replaces how a commit and a restore treat the memory. Use it for a job that needs more CPU than one event allows and whose state a guest keeps in linear memory. `runSlice` returns the outcome of each event. Four events of the guest in `tests/c/continuation.c`, each in a new instance over an in-memory SQLite stand-in for the storage, return:
 
 ```text
 { finished: false, restored: false, stop: 'budget', epoch: 1, budget: 4000 }
@@ -134,7 +134,7 @@ A guest that performs effects keeps its own log, because the module does not log
 
 ### Checkpoint Stores
 
-`saveCheckpoint(store, memory, options)` hashes every 64 KiB page, compares the hashes with the last manifest and writes only the pages that changed, with the globals and the host state. `loadCheckpoint(store, memory, { globals })` verifies every page against its hash before it writes any page into memory, grows the memory to the checkpoint's size and returns the epoch and the saved state. A failed check throws `CheckpointError` with code `hash`, `size`, `global` or `manifest`. `memoryCheckpointStore()` is the in-process store for tests and Node, and `sqlCheckpointStore(sql, { groupPages, prefix, sync })` keeps one row per group of pages in Durable Object SQLite, 16 pages or 1 MiB by default. Keep one `groupPages` per prefix, and run a commit in one synchronous span.
+`saveCheckpoint(store, memory, options)` hashes every 64 KiB page, compares the hashes with the last manifest and writes only the pages that changed, with the globals and the host state. `loadCheckpoint(store, memory, { globals })` verifies every page against its hash before it writes any page into memory, grows the memory to the checkpoint's size and returns the epoch and the saved state. A failed check throws `CheckpointError` with code `hash`, `size`, `global`, `manifest`, `identity` or `epoch`. `memoryCheckpointStore()` is the in-process store for tests and Node, and `sqlCheckpointStore(sql, { groupPages, prefix, sync })` keeps one row per group of pages in Durable Object SQLite, 16 pages or 1 MiB by default. Keep one `groupPages` per prefix, and run a commit in one synchronous span.
 
 ```ts
 import {
@@ -165,7 +165,83 @@ try {
 }
 ```
 
-`saveCheckpoint` returns `{ epoch, pagesWritten, bytesWritten }`. The second save writes fewer pages than the first, because only the changed pages go out. The hash pass costs a read of the whole memory at every checkpoint, since linear memory has no write barrier. `hashPages` is pure JavaScript, so it runs wherever the module does. A deployed object took 7.3 ms for a checkpoint with no change, 23.7 ms with 4 MiB changed and 78 ms with 16 MiB changed. See [Claims](../../TECHNICAL_REPORT.md#claims).
+`saveCheckpoint` returns `{ epoch, pagesWritten, bytesWritten, phases }`, plus `storedBytes` and `rowsWritten` when the store reports them. The second save writes fewer pages than the first, because only the changed pages go out. The hash pass costs a read of the whole memory at every checkpoint, since linear memory has no write barrier. `hashPages` is pure JavaScript, so it runs wherever the module does. A deployed object took 7.3 ms for a checkpoint with no change, 23.7 ms with 4 MiB changed and 78 ms with 16 MiB changed. See [Claims](../../TECHNICAL_REPORT.md#claims).
+
+### Bounded Peak
+
+A checkpoint of a large memory can hold a second copy of it while it saves or loads, and in a 128 MiB isolate the second copy is the difference between finishing and a reset. Two options bound it.
+
+`saveCheckpoint` hands the store each changed page. A store with `copiesPages: true` copies every page inside `commit` and keeps no reference to one, so `saveCheckpoint` passes views of the live memory and no page is copied twice. `sqlCheckpointStore` and the SQL and memory derived stores set it. `memoryCheckpointStore` keeps the bytes it receives, and a derived store with `cacheBytes` above 0 keeps them as parents, so neither sets it and `saveCheckpoint` copies each page for them. A store of your own that leaves the flag unset gets copies. Set it only when `commit` reads the pages before it returns, because the guest's next write to a viewed page would change what the store holds.
+
+`loadCheckpoint` reads every page and verifies it before it writes any, which holds the whole image beside the memory. `batchPages` reads, verifies and writes that many pages per read, so the load holds one batch. A store with `readPages(epoch, indexes, visit)` is read through it: the derived store decodes each page into one 64 KiB buffer it reuses, and the SQL store passes a view of the row it just read. The bytes handed to `visit` are valid during the call only. A store without `readPages` is read with `pages` one batch at a time.
+
+```ts no-check
+const restored = loadCheckpoint(store, memory, { batchPages: 16 });
+```
+
+The default is unchanged: nothing is written until every page matches its hash. In batch mode a page that fails its hash throws `CheckpointError` with code `hash` that names the first failing page and says how many pages before it were written. The memory is then partly overwritten, so drop it and boot a fresh one before running the guest. The globals are set before the first batch. The size and global checks still run before any write.
+
+`scripts/research/checkpoint-peak.ts` measures the peak resident memory of a save and a load of a 1,161-page memory (72.6 MiB, a quarter of it zero pages) above a post-gc baseline, in a fresh Node 26 process per run on a Mac, with the SQL stores over a file database. Medians of three runs, peak above baseline:
+
+| operation | store   | before  | after, with the options above | after, collecting after each write or batch |
+| --------- | ------- | ------- | ----------------------------- | ------------------------------------------- |
+| save      | plain   | 155 MiB | 86 MiB                        | 23 MiB                                      |
+| save      | derived | 142 MiB | 67 MiB                        | 24 MiB                                      |
+| load      | plain   | 144 MiB | 61 MiB                        | 2 MiB                                       |
+| load      | derived | 95 MiB  | 27 MiB                        | 1 MiB                                       |
+
+The last column separates live buffers from garbage: the rest of the bounded peak is row buffers, one 1 MiB group row per 16 pages, that the collector has not freed yet. In a deployed isolate the peak depends on when V8 collects. The measurement is local, and a Durable Object's memory charge is not part of it.
+
+### Identity and Epoch Guards
+
+A checkpoint written by one build of a guest cannot restore into another. `saveCheckpoint(store, memory, { identity })` stores named parts in the manifest, such as the interpreter hash and the driver digest. `loadCheckpoint(store, memory, { identity })` compares them and throws `CheckpointError` with code `identity` at the first part that differs, naming the key and both values. A part present on one side only counts as a difference. A checkpoint saved with no identity loads when the caller passes none and is refused when the caller passes one. `expectEpoch` throws code `epoch` when the newest checkpoint is not the one a job record names. Both options are optional, and checkpoints written before they existed still load.
+
+```ts no-check
+saveCheckpoint(store, memory, { identity: { binary: sha, driver: digest } });
+loadCheckpoint(store, memory, {
+  identity: { binary: sha, driver: digest },
+  expectEpoch: job.epoch
+});
+```
+
+`runSlice` takes both. Its `identity` option is saved with every commit and compared when a new isolate restores, before `restore` and the guest run, so a mismatch throws `CheckpointError` with code `identity` and the guest never starts on a checkpoint from another build. `expectEpoch` is the epoch the job record names, and `runSlice` checks it at the same point. A slice that continues in the same isolate does not restore and compares nothing, and an empty store is not a mismatch. The paged checkpoint honours both options as well. A custom `checkpoint` receives them in its `save` and `load` options and decides what to do with them; `checkManifest(manifest, { identity, expectEpoch })` runs the same two comparisons for it.
+
+```ts no-check
+await runSlice({
+  storage: this.ctx.storage,
+  memory,
+  run,
+  steps,
+  identity: { binary: sha, driver: digest },
+  expectEpoch: job.epoch
+});
+```
+
+### Reading a Checkpoint Without Restoring It
+
+`peekCheckpoint(store)` returns `{ epoch, pages, state, identity, json() }` from the newest manifest, or undefined when the store is empty. It reads no page and touches no memory. A restore needs the page count and the saved host state before it boots, so it peeks first, boots a memory of `pages` pages and then loads.
+
+### Reports
+
+`saveCheckpoint` returns `phases: { encodeMs, commitMs }`, the time spent hashing and collecting pages and the time in `store.commit`. The clock is `performance.now()`. On Workers it does not advance inside a synchronous span, so pass `now` with a clock that does, or read both as zero. The SQL stores also report `storedBytes`, the blob bytes bound to the rows of that commit, and `rowsWritten`, the rows inserted including the manifest row. A store that cannot report them leaves both out. `store.clear()` on the SQL stores and the derived stores deletes every row and manifest the store wrote and resets `latest()`. It leaves the attempt row that `runSlice` keeps.
+
+### Transactions and the Job Cursor
+
+`saveCheckpoint` opens no transaction. A caller that holds one, such as a stepper that must commit its cursor row with the checkpoint, calls `saveCheckpoint` inside it, and the checkpoint commits or rolls back with the rest. A store written for a transaction runs its inserts in one synchronous span, as `sqlCheckpointStore` does.
+
+`runSlice` wraps its own commit in `storage.transactionSync`. Its `within()` option runs inside that transaction after the checkpoint is written, so a row it writes commits with the checkpoint. A throw from `within` rolls the commit back and propagates, and a commit cut by the CPU signal never reaches it.
+
+```ts no-check
+await runSlice({
+  storage: this.ctx.storage,
+  memory,
+  run,
+  steps,
+  within: () => this.ctx.storage.sql.exec('UPDATE job SET cursor = ? WHERE id = ?', cursor(), id)
+});
+```
+
+A host that cuts slices by another means, such as a park or an interrupt, and wants the budget policy of `runSlice` uses `halvedBudget(budget, floor)`. It is the budget a retry takes after an attempt at `budget` was killed: half of it, never below `floor`.
 
 ### Paged Guests
 

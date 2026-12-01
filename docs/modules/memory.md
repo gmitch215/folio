@@ -285,6 +285,8 @@ export class Machine extends DurableObject {
 
 A claim fits when the collector has not taken the kept memory, its shared flag matches the descriptor, its maximum matches when the pool knows it, and it is not larger than the descriptor's initial size unless `acceptLarger` allows that, which it does by default. A kept memory smaller than the initial size grows to it. A memory that does not fit stays kept, and the claim allocates a new one. A reused memory is zeroed, because a module assumes zeros where it has no data segment. Pass `zero: false` when the successor restores an image over every byte, and pass `acceptLarger: false` for a guest that treats everything past its start size as free space, since a larger memory would change what it sees.
 
+`take(key, descriptor, options)` applies the same fit rules and returns undefined when nothing fits, where `claim` would allocate. A restore that wants to know before it commits to a boot path calls `take` first. It passes `acceptLarger: false` and `zero: false` when it overwrites every page of a memory no larger than the start size.
+
 `claim.reused` says which case happened, and `pool.bytes(key)` and `pool.residency()` report what is kept and how large it is, for a `/stats` route or a log line. Four rules come with the pool.
 
 - **Nothing may run in a kept memory.** Once a successor claims it, a predecessor that still runs would write into the successor's state. Keep a memory only after its guest is dropped.

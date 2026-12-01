@@ -1,5 +1,65 @@
 # Changelog
 
+## 1.3.1
+
+### Added
+
+- `@gmitch215/folio/boot` chunked images:
+  - `chunkImage`, which splits an image into chunk files and an index with per-page hashes.
+  - `parseImageIndex`, which returns the index or the reason it is not one.
+  - `applyImageChunks`, which fetches chunks with a bounded width and writes each file only after it matches its hashes.
+  - `ImageIndex`, the index type.
+  - `ImageChunk`, a chunk entry in the index.
+  - `ImageChunkError`, the refusal, with a `code` and `bytesWritten`.
+  - `imageContext`, which builds a context key from named parts.
+  - `imageVerdict`, which says whether an index applies and why not.
+  - `pageHash`, the 32-bit page hash the index uses.
+- `@gmitch215/folio/boot` host state, generic over the emscripten FS and a handle table:
+  - `captureStreams` and `replayStreams`, the open descriptors above stdio.
+  - `captureHandles` and `replayHandles`, the handle table recorded by name.
+  - `fdTableProblems`, which lists every descriptor mismatch at once.
+  - `StreamFS`, `StreamRecord`, `HandleIndex` and `HandleRecord`, the interface and record types.
+- `@gmitch215/folio/boot` defrost:
+  - `pageHashes`, the page hashes of a live memory.
+  - `restoreChanged`, which copies only the pages whose hash differs from an image.
+- `@gmitch215/folio/derived` allocator layout:
+  - `LAYOUT_FIELDS`, the fields a layout export reports, in call order.
+  - `readLayout`, which reads that export.
+  - `findSbrkWord`, which finds the word that holds the break.
+  - `planExtentFromBinary` and `verifyExtentFromBinary`, which plan and check a restore from the export.
+- Page members in `@gmitch215/folio/derived`, picked when a frame is smaller than the v1 frame:
+  - `xr`, an exact reference (module, parent, or a constant) plus the bytes that differ.
+  - `wr`, word residuals against a lagged predictor, with an optional base.
+  - `zref`, zstd with the parent or module page as a prefix.
+  - `shuffle`, byte planes regrouped within each word, then zstd.
+- `dm`, a fifth page member that copies runs from other offsets of the parent or module page; only the `bytes` objective picks it. `CodecStats` gains `dmSkipped` and `dmScratch`.
+- `EncodeOptions.objective`: `fast` (default), `bytes` and `v1`. Block, checkpoint-store and holder options take the same `objective`.
+- An `xr` frame holds at most 512 exceptions. The decoder still accepts any valid frame up to a whole page.
+- `@gmitch215/folio/continuation` bounded peak:
+  - `CheckpointStore.copiesPages`, which lets `saveCheckpoint` pass views of the live memory instead of a copy of each changed page. The SQL stores and the derived stores without `cacheBytes` set it.
+  - `loadCheckpoint` option `batchPages`, which reads, verifies and writes a few pages at a time. A hash failure then leaves the memory partly written and names the first bad page.
+  - `CheckpointStore.readPages`, a visitor read. The derived store decodes into one reused buffer.
+- `@gmitch215/folio/continuation` guards: `SaveOptions.identity`, and `loadCheckpoint` options `identity` and `expectEpoch`, with `CheckpointError` codes `identity` and `epoch`.
+- `@gmitch215/folio/continuation` reports: `saveCheckpoint` returns `phases` and, for the SQL stores, `storedBytes` and `rowsWritten`; `SaveOptions.now` sets the clock. `CommitReport`, `SaveResult` and `LoadOptions` are the types.
+- `clear()` on `sqlCheckpointStore` and the derived stores, and on `memoryCheckpointStore`.
+- `peekCheckpoint`, which reads the newest manifest without touching memory.
+- `runSlice` option `within`, which runs inside the commit transaction so a consumer's own rows commit with the checkpoint.
+- `runSlice` options `identity` and `expectEpoch`, saved with each commit and checked when a new isolate restores. The paged checkpoint honours them, and `checkManifest` runs the same comparisons for a custom `checkpoint`.
+- `derivedStore` and `derivedCodec` in `@gmitch215/folio/derived`: a SQL derived store over a codec made once per compiled module, taking the module as `codecModule`.
+- `halvedBudget`, the budget `runSlice` retries with after a killed attempt.
+- `MemoryPool.take`, which returns undefined where `claim` would allocate.
+- `@gmitch215/folio/derived/codec.wasm`, the encoder module as a package export, for `createPageCodec(module)` on Workers. `bun run build` writes it from the embedded bytes.
+
+### Changed
+
+- The research translation pass accepts `dirty` in the call shape. It adds a `folio_xl_w` helper that stores use, and imports `folio.slow_w` beside `folio.slow` and `folio.stack_miss`. Inline output and call output without `dirty` are byte for byte unchanged.
+- The SQL checkpoint manifest tables gain an `identity` column, added on first open of a table made before it. Older checkpoints still load.
+- `saveCheckpoint` returns `phases` and may return `storedBytes` and `rowsWritten`, so a result compared with `deepEqual` to the three original fields no longer matches.
+
+### Fixed
+
+- The derived checkpoint stores treat a page the writer left out as zero when its manifest hash is the zero hash and refuse it otherwise, so `savePagedCheckpoint` over `sqlDerivedCheckpointStore` no longer throws `page N has no block in its group`.
+
 ## 1.3.0
 
 ### Added

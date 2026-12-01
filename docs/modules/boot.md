@@ -158,6 +158,53 @@ On a deployed Durable Object Drupal host, the after-render image shipped as stat
 
 For small initializers an image is a modest gain. Across the 21 corpus initializers, restoring an image after instantiation is 1.08x to 1.40x faster than conventional initialization. Generating the Drupal image costs 10.4 s elapsed and 11.4 s of CPU, and by a model that ignores shipping and retention it pays for itself after 27 boots in elapsed time and 19 in CPU.
 
+### Delivering an Image in Chunks
+
+An image can be split into files and served from any store that can return a file by name, such as static assets, KV, R2 or a local directory. `chunkImage(image, { context })` returns an `ImageIndex` and a record of chunk files. Each file holds `pagesPerChunk` pages (default 32), and the index lists each file's page numbers and the 32-bit hash of each page. The index also carries the `context`, an optional `module` digest, an optional `extent`, and two opaque arrays, `streams` and `handles`, for host state the host replays itself.
+
+```ts
+import {
+  applyImageChunks,
+  chunkImage,
+  parseImageIndex,
+  type MemoryImage
+} from '@gmitch215/folio/boot';
+
+declare const image: MemoryImage;
+declare const storedIndexText: string;
+declare function fetchBytes(file: string): Promise<Uint8Array>;
+
+const { index, files } = chunkImage(image, { context: 'generation=7|driver=2' });
+// store each files[name] under its name, and store JSON.stringify(index) beside them
+
+const parsed = parseImageIndex(JSON.parse(storedIndexText));
+if (typeof parsed === 'string') throw new Error(parsed);
+const memory = new WebAssembly.Memory({ initial: parsed.byteLength / 65536 });
+await applyImageChunks(memory, parsed, (file) => fetchBytes(file), {
+  expect: { context: 'generation=7|driver=2' }
+});
+```
+
+`parseImageIndex` returns the index or the reason it is not one. It checks every field and bound: the page size, the byte length (at most 65,536 pages), the context (1 to 4,096 UTF-8 bytes), each chunk file name, ascending page numbers, 32-bit hashes, and no page in two chunks. A page held by two chunks could land in either order, so the index is refused.
+
+`applyImageChunks` checks the index and the `expect` object before it touches memory. `expect.context` and `expect.module` must equal the index's own values, and an expectation the index does not carry is a refusal. A `WebAssembly.Memory` smaller than the image grows to fit it. At most `inFlight` files (default 4) are fetched at once. Each file is checked against its page hashes before its bytes are written. A refusal on one file leaves the files before it written, and the error's `bytesWritten` says so. The caller then drops the memory.
+
+The format carries memory only. An image with changed globals or table slots cannot be chunked, because the chunks do not hold them. `imageContext({ generation, driver })` builds a context key from named parts, sorted by name. `imageVerdict(index, expect)` returns whether an index applies and the reason when it does not.
+
+The index layout matches the one a PHP host publishes, so an index it wrote parses and applies unchanged.
+
+### Defrosting Changed Pages
+
+A defrost restores only the pages of a live memory that differ from an image. `pageHashes(memory)` hashes each 64 KiB page. Store those hashes with the image, then call `restoreChanged(memory, source, hashes)` to hash each live page, compare it with the stored hash, and copy `source(page)` into the pages that differ. The function returns the pages scanned, the pages copied and the bytes copied. A source page that does not match its hash is refused. A throw leaves the pages copied before it in place, so the caller should drop the memory.
+
+The scan reads every covered page once. The copy cost follows the number of pages that changed. `pageBytes` sets the page size, a positive multiple of 4, for both functions.
+
+The copy decision is the hash alone. The hash is 32 bits, so a change that leaves a page's hash unchanged is not copied. The function does not compare the bytes of pages whose hashes match. This matters for an adversarial change to memory, and for a change that happens to keep the hash.
+
+### Reading an Allocator Layout
+
+`planExtentFromBinary(binary, heap)` and `verifyExtentFromBinary(binary, heap, pages)` come from `@gmitch215/folio/derived`, next to `planExtent`. They read the allocator's layout from an export of the build. The export is named `_layout` by default, and another name can be passed as the last argument. It takes an index `n` and returns field `LAYOUT_FIELDS[n]` as an unsigned 32-bit value. The fields, in call order, are `heap_base`, `brk`, `stack_lo`, `stack_hi`, `stack_pointer`, `mstate`, `malloc_alignment`, `data_end`, `off_top`, `off_topsize`, `off_least_addr`, `off_seg`, `sizeof_mstate`, `min_chunk_size`, `chunk_overhead` and `chunk_offset`. `brk` must be read from the sbrk word, so the export is only trusted when a probe write to that word moves what it reports. A binary with no export is refused, and the plan names the reason.
+
 ## Limits
 
 - An image is tied to the module's sha256 and to the context string. A rebuilt interpreter needs a new image. The PHP 8.5.12 rebuild has its own module digest (`3fb16024...b80ce`, 14,011,467 bytes) and its own images, which rendered equal to a booted context in 80 of 80 renders. Two boots of the same module are not byte-identical: 701 bytes of the boot delta and about 4.3 MB of the after-render delta differed between two boots.

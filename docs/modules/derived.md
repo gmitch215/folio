@@ -72,19 +72,39 @@ console.log(new Uint8Array(restored.buffer)[100], store.stats().commits);
 
 `createPageCodec()` returns an encoder and decoder for 4 KiB pages. `encode(page, context)` returns the smallest frame among the members the context allows. The first byte of a frame names its member.
 
-| member       | what it stores                                                    | needs            |
-| ------------ | ----------------------------------------------------------------- | ---------------- |
-| `zero`       | nothing                                                           | none             |
-| `const`      | one byte                                                          | none             |
-| `module`     | the bytes that differ from the module image's page                | `context.module` |
-| `temporal`   | the bytes that differ from the same page in the previous version  | `context.parent` |
-| `w32`, `w64` | Rice-coded differences between neighboring 32-bit or 64-bit words | none             |
-| `zstd`       | the page compressed with zstd level 1                             | none             |
-| `raw`        | the page, with a 4-byte header                                    | none             |
+| member       | what it stores                                                                                           | needs                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `zero`       | nothing                                                                                                  | none                                                        |
+| `const`      | one byte                                                                                                 | none                                                        |
+| `module`     | the bytes that differ from the module image's page                                                       | `context.module`                                            |
+| `temporal`   | the bytes that differ from the same page in the previous version                                         | `context.parent`                                            |
+| `w32`, `w64` | Rice-coded differences between neighboring 32-bit or 64-bit words                                        | none                                                        |
+| `zstd`       | the page compressed with zstd level 1                                                                    | none                                                        |
+| `raw`        | the page, with a 4-byte header                                                                           | none                                                        |
+| `xr`         | the bytes that differ from a reference, coded by position and value                                      | `module`, `parent`, or none (a constant)                    |
+| `wr`         | word residuals against a lagged predictor, with an optional base                                         | none, `module`, or `parent`                                 |
+| `zref`       | the page compressed with zstd, using the parent or module page as a prefix                               | `parent` or `module`                                        |
+| `dm`         | up to 32 copies of runs from other offsets of the parent or module page, plus the bytes the copies leave | `parent` or `module`, as its copies and leftovers name them |
+| `shuffle`    | the page's bytes regrouped by position within each word, then zstd                                       | none                                                        |
+
+`encode(page, context, { objective })` chooses among these. The default, `fast`, takes the v1 members and `xr` against the parent or module. `bytes` takes the smallest frame among every member, at about 30 times the encode time, and a store or holder opts into it with its own `objective` option. `v1` takes the v1 catalog alone. An `xr` frame holds at most 512 exceptions, because decoding a larger one passes 20 µs at p99. The decoder accepts any valid frame up to a whole page. Only `bytes` emits `dm`. Its copies are exact, so one changed byte inside a moved run splits the copy in two; it wins on clean moves and rotations, and `zref` wins once a page has more than about 16 of them. The encoder builds a small index over the parent and module pages for each page and frees it before returning, so it holds no memory between calls.
 
 `module` and `temporal` compete only when the caller supplies the page they refer to, and a frame that used one cannot decode without it: `decode` throws `DerivedError` with code `context`. Every other refusal is a `DerivedError` too, with `frame`, `size`, `codec`, `module` or `extent` as its code, so a damaged frame is distinguishable from a wrong call.
 
 `createPageDecoder()` is the decode-only form. Its module is 71,423 bytes of Wasm built with Homebrew clang 23.1; the encoder module is 392,281 bytes, because it carries zstd's compressors for levels 1 to 12. A reader pays for the decoder and a writer for both. `compileDecoder()` and `compileCodec()` return the compiled `WebAssembly.Module`s, and `createPageCodec(module)` takes one you imported with a bundler. Compile at module scope on Workers.
+
+Workerd refuses `new WebAssembly.Module(bytes)` at run time, which is what the embedded bytes need, so the Workers path imports the module instead. The package exports the encoder module as `@gmitch215/folio/derived/codec.wasm`, the same bytes the entry embeds. Wrangler turns a `.wasm` import into a compiled `WebAssembly.Module`, and `createPageCodec(module)` instantiates it with no compile step.
+
+```ts no-check
+import { derivedStore } from '@gmitch215/folio/derived';
+import codecModule from '@gmitch215/folio/derived/codec.wasm';
+
+export const openStore = (sql: SqlStorage) => derivedStore(sql, { codecModule });
+```
+
+`derivedStore(sql, { codecModule, ...options })` opens `sqlDerivedCheckpointStore` over a codec that `derivedCodec(codecModule)` makes once per compiled module and shares afterwards, so a store opened on every request instantiates no second codec. The option is named `codecModule` because `module` already means the guest's instantiate image. Without `codecModule` it uses the embedded codec, which compiles on first use, and an explicit `codec` option wins. `createPageCodec(module)` stays available for a codec you want to own.
+
+`bun run build` writes the file to `dist/derived/codec.wasm` from the embedded base64, so it needs no compiler.
 
 ### Blocks
 
@@ -95,6 +115,8 @@ console.log(new Uint8Array(restored.buffer)[100], store.stats().commits);
 `sqlDerivedCheckpointStore(sql, options)` and `memoryDerivedCheckpointStore(options)` satisfy the `CheckpointStore` contract, so `saveCheckpoint`, `loadCheckpoint` and `runSlice` take them unchanged.
 
 Rows are per group of `groupPages` Wasm pages, 16 by default, in the table `${prefix}rows`. A commit writes one row for each group that changed. A row that follows an earlier one holds only the changed pages as delta blocks. When a group already holds `maxChain` delta rows, which is 8 by default, the next commit rewrites the whole group as a keyframe row and deletes the older rows. That bounds the rows a restore reads for one page to `maxChain + 1`, and it bounds the bytes a store keeps beyond the latest state.
+
+A commit may leave pages out. `savePagedCheckpoint` does for zero pages, recording only their zero hash in the manifest. The store writes such a page as a zero block when it rewrites the group as a keyframe, and only when the manifest hash for the page is the zero hash; a page with no block and any other hash makes the commit throw `CheckpointError` with code `manifest`. Reads (`pages`, `readPages`) return no copy for a page with no block, and the loader decides: `loadPagedCheckpoint` reads it as zero by its hash, and `loadCheckpoint` refuses it as it does for any store that lacks a page.
 
 The commit order is the one `sqlCheckpointStore` uses: group rows, then the manifest, then pruning. A commit killed at any point leaves the previous manifest whole, and the next commit removes rows newer than it.
 
@@ -138,7 +160,7 @@ The restored memory must be legal for the module. A module that imports its memo
 - The catalog has no match member. The engine's catalog included a predictor that finds a page's bytes at another offset in the parent; the library omits it until the study of imported chains shows it is worth its cost.
 - A transparent heap tier is out. The study measured per-access translation and a direct-read design, and neither met its registered rule.
 - Extent restore is specific to dlmalloc 2.8 as built into the Emscripten module the study used, and it needs the build's layout facts and a module whose declared minimum allows the smaller memory.
-- The codec compiles Wasm from bytes, so on Workers the first `createPageCodec()` or `createPageDecoder()` call must run at module scope.
+- Called with no argument, the codec compiles Wasm from bytes, so on Workers the first `createPageCodec()` or `createPageDecoder()` call must run at module scope. `createPageCodec(module)` with the imported `derived/codec.wasm` avoids the compile.
 - A store keeps keyframe rows and delta rows, so the bytes it holds exceed the latest state by the delta rows since the last keyframe.
 - Request-time cost and the platform's memory charge are measured in the [study](../studies/derived-memory.md), not in this page.
 
