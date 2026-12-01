@@ -40,6 +40,10 @@ miniz tests need this file.
 (`LLVM` points at a toolchain directory), and runs `experiments/derived-engine/vendor/fetch.sh` when the
 pinned zstd sources are absent.
 
+`copy-wasm.ts` writes the embedded codec bytes to `dist/derived/codec.wasm` (or the directory
+given as its argument), which the `./derived/codec.wasm` package export points at. `bun run build`
+runs it after `tsc`, so it needs no compiler.
+
 `api-surface.ts` checks the public surface against `dist/`. `record <out.json>` writes, for each
 `package.json` export key, the runtime export names and the declaration names with the source
 module each one is declared in. `diff <baseline.json>` prints the names added or removed per key

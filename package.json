@@ -51,6 +51,7 @@
 			"types": "./dist/derived.d.ts",
 			"import": "./dist/derived.js"
 		},
+		"./derived/codec.wasm": "./dist/derived/codec.wasm",
 		"./package.json": "./package.json"
 	},
 	"files": [
@@ -62,7 +63,7 @@
 		"node": ">=26"
 	},
 	"scripts": {
-		"build": "tsc -p tsconfig.build.json",
+		"build": "tsc -p tsconfig.build.json && node scripts/build/copy-wasm.ts",
 		"build:c": "bun scripts/build/fixtures.ts",
 		"build:prepared": "bun scripts/build/prepare.ts",
 		"build:experiments": "node experiments/managed/prepare.ts && node experiments/browser/prepare.ts && node experiments/browser/extraction/prepare.ts && node experiments/consumer/prepare.ts kernel-control && node experiments/ranges/prepare.ts && node experiments/elastic-ladder/prepare.ts",
