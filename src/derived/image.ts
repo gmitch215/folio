@@ -1,6 +1,7 @@
 import {
 	codecPageBytes,
 	DerivedError,
+	type EncodeObjective,
 	isZeroPage,
 	type PageCodec,
 	type PageDecoder
@@ -36,6 +37,8 @@ export interface BlockContext {
 	 * of a page; default 6. 0 turns the candidate off. Higher levels compress more and cost more CPU.
 	 */
 	zstdLevel?: number;
+	/** Which codec members each page frame may use, default `fast`. See `EncodeObjective`. */
+	objective?: EncodeObjective;
 }
 
 /** The kind a block's first byte names. */
@@ -74,7 +77,8 @@ function encodeKey(
 	codec: PageCodec,
 	page: Uint8Array,
 	index: number,
-	module: Uint8Array | undefined
+	module: Uint8Array | undefined,
+	objective: EncodeObjective
 ): Uint8Array {
 	const lengths: number[] = [];
 	const frames: Uint8Array[] = [];
@@ -84,10 +88,14 @@ function encodeKey(
 			lengths.push(0);
 			continue;
 		}
-		const frame = codec.encode(sub, {
-			index: index * blockPages + s,
-			module: modulePageAt(module, index * blockPages + s)
-		});
+		const frame = codec.encode(
+			sub,
+			{
+				index: index * blockPages + s,
+				module: modulePageAt(module, index * blockPages + s)
+			},
+			{ objective }
+		);
 		lengths.push(frame.length);
 		frames.push(frame);
 	}
@@ -99,7 +107,8 @@ function encodeDelta(
 	page: Uint8Array,
 	parent: Uint8Array,
 	index: number,
-	module: Uint8Array | undefined
+	module: Uint8Array | undefined,
+	objective: EncodeObjective
 ): Uint8Array {
 	const lengths: number[] = [];
 	const frames: Uint8Array[] = [];
@@ -110,11 +119,15 @@ function encodeDelta(
 			lengths.push(0);
 			continue;
 		}
-		const frame = codec.encode(sub, {
-			index: index * blockPages + s,
-			parent: par,
-			module: modulePageAt(module, index * blockPages + s)
-		});
+		const frame = codec.encode(
+			sub,
+			{
+				index: index * blockPages + s,
+				parent: par,
+				module: modulePageAt(module, index * blockPages + s)
+			},
+			{ objective }
+		);
 		lengths.push(frame.length);
 		frames.push(frame);
 	}
@@ -137,9 +150,11 @@ export function encodeDerived(
 	if (isZeroPage(page)) return Uint8Array.of(2);
 	const index = context.index ?? 0;
 	let best: Uint8Array | undefined;
-	if (context.parent) best = encodeDelta(codec, page, context.parent, index, context.module);
+	const objective = context.objective ?? 'fast';
+	if (context.parent)
+		best = encodeDelta(codec, page, context.parent, index, context.module, objective);
 	if (!best || best.length > blockBytes / 16) {
-		const key = encodeKey(codec, page, index, context.module);
+		const key = encodeKey(codec, page, index, context.module, objective);
 		if (!best || key.length < best.length) best = key;
 	}
 	const level = context.zstdLevel ?? 6;

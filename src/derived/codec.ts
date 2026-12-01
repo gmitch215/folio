@@ -11,7 +11,20 @@ const encAt = codecPageBytes * 3;
 const outAt = encAt + frameLimit;
 
 /** The members a frame can name; the first byte of a frame is the member id. */
-export type PageMember = 'zero' | 'const' | 'module' | 'temporal' | 'w32' | 'w64' | 'zstd' | 'raw';
+export type PageMember =
+	| 'zero'
+	| 'const'
+	| 'module'
+	| 'temporal'
+	| 'w32'
+	| 'w64'
+	| 'zstd'
+	| 'raw'
+	| 'xr'
+	| 'wr'
+	| 'zref'
+	| 'dm'
+	| 'shuffle';
 
 const memberIds: Record<number, PageMember> = {
 	0: 'zero',
@@ -21,7 +34,12 @@ const memberIds: Record<number, PageMember> = {
 	11: 'w32',
 	12: 'w64',
 	13: 'zstd',
-	14: 'raw'
+	14: 'raw',
+	34: 'xr',
+	35: 'wr',
+	36: 'zref',
+	37: 'dm',
+	40: 'shuffle'
 };
 
 /** What a refused call got wrong: a frame, its context, the codec, a size, a module or an allocator state. */
@@ -61,6 +79,10 @@ export interface CodecStats {
 	scratchPeak: number;
 	/** Size of the module's linear memory. */
 	memory: number;
+	/** Pages the displaced-match encoder skipped because its index had no room; 0 on a decoder. */
+	dmSkipped: number;
+	/** Bytes of the largest displaced-match index built, freed after each page; 0 on a decoder. */
+	dmScratch: number;
 }
 
 /** Decodes frames. */
@@ -75,10 +97,25 @@ export interface PageDecoder {
 	stats(): CodecStats;
 }
 
+/**
+ * What the encoder optimizes. `fast` (the default) takes the v1 members and the exact reference
+ * (XR) against the parent or module only. `bytes` takes the smallest frame among every member,
+ * including displaced match (DM), which copies runs of bytes from other offsets of the parent or
+ * module page; it costs about 30 times the encode time of `fast`. `v1` takes the v1 catalog alone,
+ * the frames the codec produced before the v2 members.
+ */
+export type EncodeObjective = 'bytes' | 'fast' | 'v1';
+
+/** Options for `PageCodec.encode`. */
+export interface EncodeOptions {
+	/** Which members the encoder may use, default `fast`. */
+	objective?: EncodeObjective;
+}
+
 /** Encodes and decodes frames. The frame is a copy the caller may keep. */
 export interface PageCodec extends PageDecoder {
-	/** Returns the smallest frame among the catalog's members, 4 to 4,100 bytes. */
-	encode(page: Uint8Array, context?: PageContext): Uint8Array;
+	/** Returns the smallest frame among the allowed members, 4 to 4,100 bytes. */
+	encode(page: Uint8Array, context?: PageContext, options?: EncodeOptions): Uint8Array;
 	/** Compresses a whole 64 KiB page with zstd at `level`, 1 to {@link maxBlockLevel}. */
 	encodeBlock(page: Uint8Array, level: number): Uint8Array;
 }
@@ -93,6 +130,57 @@ export function frameMember(frame: Uint8Array): PageMember | undefined {
 	return frame.length > 0 ? memberIds[frame[0]!] : undefined;
 }
 
+// the pages a dm frame's copies read, and the reference its leftover bytes are coded against; a
+// frame that ends early reports what it named so far and the codec refuses it
+function dmNeeds(frame: Uint8Array): { module: boolean; parent: boolean } {
+	const need = { module: false, parent: false };
+	let at = 1;
+	const next = (): number => {
+		let value = 0;
+		for (let t = 0; t < 5 && at < frame.length; t++) {
+			const b = frame[at++]!;
+			value += (b & 0x7f) * 2 ** (7 * t);
+			if ((b & 0x80) === 0) return value;
+		}
+		return -1;
+	};
+	const ops = next();
+	for (let t = 0; t < ops && t < 32; t++) {
+		if (next() < 0 || next() < 0) return need;
+		const source = next();
+		if (source < 0) return need;
+		if (source % 2 === 0) need.parent = true;
+		else need.module = true;
+	}
+	if (frame[at] === 0) need.module = true;
+	else if (frame[at] === 1) need.parent = true;
+	return need;
+}
+
+// the module and parent pages a frame reads, from its member and the reference bits in its header
+function pagesNeeded(frame: Uint8Array, member: PageMember): { module: boolean; parent: boolean } {
+	switch (member) {
+		case 'module':
+			return { module: true, parent: false };
+		case 'temporal':
+			return { module: false, parent: true };
+		case 'xr': {
+			const kind = frame[1];
+			return { module: kind === 0, parent: kind === 1 };
+		}
+		case 'wr': {
+			const base = (frame[1]! >> 3) & 3;
+			return { module: base === 1, parent: base === 2 };
+		}
+		case 'zref':
+			return { module: frame[1] === 2, parent: frame[1] === 1 };
+		case 'dm':
+			return dmNeeds(frame);
+		default:
+			return { module: false, parent: false };
+	}
+}
+
 interface Exports {
 	memory: WebAssembly.Memory;
 	derived_io(): number;
@@ -104,6 +192,8 @@ interface Exports {
 	derived_block_encode?(level: number): number;
 	derived_persist_used(): number;
 	derived_scratch_peak(): number;
+	derived_dm_skipped?(): number;
+	derived_dm_scratch?(): number;
 }
 
 function bytesOf(text: string): Uint8Array<ArrayBuffer> {
@@ -155,6 +245,10 @@ function stage(
 	return 1;
 }
 
+// bits of the encoder's flag word, after the parent (1) and module (2) bits
+const fastFlag = 4;
+const v1Flag = 8;
+
 function build(module: WebAssembly.Module, encode: boolean): PageCodec {
 	const { x, heap, io } = open(module);
 	const blockIo = x.derived_block_io();
@@ -164,7 +258,7 @@ function build(module: WebAssembly.Module, encode: boolean): PageCodec {
 		(stage(heap, io, moduleAt, context?.module, 'module') << 1);
 	return {
 		pageBytes: codecPageBytes,
-		encode(page, context) {
+		encode(page, context, options) {
 			if (!x.derived_encode) throw new DerivedError('module', 'this codec only decodes');
 			if (page.length !== codecPageBytes)
 				throw new DerivedError(
@@ -172,7 +266,10 @@ function build(module: WebAssembly.Module, encode: boolean): PageCodec {
 					`page must be ${codecPageBytes} bytes, got ${page.length}`
 				);
 			heap.set(page, io);
-			const flags = flagsFor(context);
+			const objective = options?.objective ?? 'fast';
+			const flags =
+				flagsFor(context) |
+				(objective === 'fast' ? fastFlag : objective === 'v1' ? v1Flag : 0);
 			const n = x.derived_encode(context?.index ?? 0, flags);
 			if (n < 0) throw new DerivedError('codec', `encode returned ${n}`);
 			return heap.slice(io + encAt, io + encAt + n);
@@ -221,9 +318,10 @@ function build(module: WebAssembly.Module, encode: boolean): PageCodec {
 				);
 			const member = memberIds[frame[0]!];
 			if (member === undefined) throw new DerivedError('frame', `unknown member ${frame[0]}`);
-			if (member === 'module' && !context?.module)
+			const needs = pagesNeeded(frame, member);
+			if (needs.module && !context?.module)
 				throw new DerivedError('context', 'the frame needs the module page');
-			if (member === 'temporal' && !context?.parent)
+			if (needs.parent && !context?.parent)
 				throw new DerivedError('context', 'the frame needs the parent page');
 			heap.set(frame, io + encAt);
 			const flags = flagsFor(context);
@@ -235,7 +333,9 @@ function build(module: WebAssembly.Module, encode: boolean): PageCodec {
 			return {
 				persistUsed: x.derived_persist_used(),
 				scratchPeak: x.derived_scratch_peak(),
-				memory: x.memory.buffer.byteLength
+				memory: x.memory.buffer.byteLength,
+				dmSkipped: x.derived_dm_skipped?.() ?? 0,
+				dmScratch: x.derived_dm_scratch?.() ?? 0
 			};
 		}
 	};

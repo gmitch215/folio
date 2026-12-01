@@ -1,5 +1,11 @@
 import type { SyncHolder } from '../memory/elastic.ts';
-import { isZeroPage, type PageContext, type PageDecoder } from './codec.ts';
+import {
+	type EncodeObjective,
+	type EncodeOptions,
+	isZeroPage,
+	type PageContext,
+	type PageDecoder
+} from './codec.ts';
 import { blockBytes, blockKind, decodeDerived, encodeDerived } from './image.ts';
 import { modulePageAt } from './module-image.ts';
 
@@ -8,7 +14,7 @@ export interface HolderCodec {
 	/** Bytes in one page. */
 	readonly pageBytes: number;
 	/** Codes one page as a frame. */
-	encode(page: Uint8Array, context?: PageContext): Uint8Array;
+	encode(page: Uint8Array, context?: PageContext, options?: EncodeOptions): Uint8Array;
 	/** Writes the page a frame holds into `into`. */
 	decode(frame: Uint8Array, into: Uint8Array, context?: PageContext): void;
 	/** Whole 64 KiB compression; a codec with both block methods can hold chunks as blocks. */
@@ -59,6 +65,8 @@ export interface DerivedHolderOptions {
 	mode?: HolderMode;
 	/** zstd level of the `zstd` and `derived` modes, 1 to 12, default 1. */
 	zstdLevel?: number;
+	/** Which members the page frames of the `derived` and `pages` modes may use, default `fast`. */
+	objective?: EncodeObjective;
 }
 
 interface Entry {
@@ -94,6 +102,7 @@ export function derivedHolder(
 	if (mode !== 'pages' && !blockCodec)
 		throw new TypeError(`mode ${mode} needs a codec with encodeBlock and decodeBlock`);
 	const level = options.zstdLevel ?? 1;
+	const objective = options.objective ?? 'fast';
 	const asBlocks = (bytes: Uint8Array): boolean =>
 		mode !== 'pages' &&
 		pageBytes === 4096 &&
@@ -134,7 +143,12 @@ export function derivedHolder(
 
 	const encodeBlockOf = (sub: Uint8Array, at: number): Uint8Array => {
 		if (mode === 'derived')
-			return encodeDerived(codec as never, sub, { index: at, module, zstdLevel: level });
+			return encodeDerived(codec as never, sub, {
+				index: at,
+				module,
+				zstdLevel: level,
+				objective
+			});
 		if (isZeroPage(sub)) return Uint8Array.of(2);
 		const z = codec.encodeBlock!(sub, level);
 		if (z.length + 1 >= blockBytes + 1) {
@@ -258,7 +272,7 @@ export function derivedHolder(
 					total += 2;
 					continue;
 				}
-				const encoded = codec.encode(page, context(index, p, n));
+				const encoded = codec.encode(page, context(index, p, n), { objective });
 				if (encoded.length < 1 || encoded.length > maxFrame)
 					throw new RangeError(
 						`codec returned ${encoded.length} bytes for a page; 1 to ${maxFrame} fit`

@@ -34,13 +34,13 @@ test('an unchanged image costs two bytes a page against its parent', () => {
 	assert.equal(price.incrementalMembers.same, 16);
 });
 
-test('an edited page is priced with the temporal member against its parent', () => {
+test('an edited page is priced with the one-byte frame against its parent', () => {
 	const a = image(16, 3);
 	const b = a.slice();
 	b[5 * P + 100] = b[5 * P + 100]! ^ 0xff;
 	const price = priceImage(b, a);
 	assert.equal(price.unchangedPages, 15);
-	assert.equal(price.incrementalMembers.temporal, 1);
+	assert.equal((price.incrementalMembers.temporal ?? 0) + (price.incrementalMembers.xr ?? 0), 1);
 	assert.ok(price.incrementalBytes < 15 * 2 + 2 + 60);
 });
 

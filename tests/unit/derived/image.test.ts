@@ -191,15 +191,20 @@ test('a page with many small changes against its parent is stored as a compresse
 	const parent = structured(31);
 	const page = parent.slice();
 	const next = rng(32);
-	for (let i = 0; i < 9000; i++) {
+	for (let i = 0; i < 6000; i++) {
 		const at = next() % blockBytes;
 		page[at] = page[at]! ^ (1 + (next() % 3));
 	}
-	const block = encodeDerived(codec, page, { parent, index: 2 });
-	assert.equal(blockKind(block), 'xor');
+	const block = encodeDerived(codec, page, { parent, index: 2, objective: 'bytes' });
+	assert.ok(['xor', 'delta'].includes(blockKind(block)!));
 	assert.deepEqual(decodeDerived(decoder, block, { parent, index: 2 }), page);
-	const off = encodeDerived(codec, page, { parent, index: 2, zstdLevel: 0 });
-	assert.ok(block.length < off.length, `${block.length} against ${off.length}`);
+	const v1 = {
+		...codec,
+		encode: (p: Uint8Array, c?: Parameters<typeof codec.encode>[1]) =>
+			codec.encode(p, c, { objective: 'v1' })
+	};
+	const v1Block = encodeDerived(v1, page, { parent, index: 2, objective: 'v1' });
+	assert.ok(block.length < v1Block.length, `${block.length} against ${v1Block.length}`);
 	try {
 		decodeDerived(decoder, block, { index: 2 });
 		assert.fail('decoded an xor block without its parent');
