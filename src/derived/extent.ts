@@ -264,3 +264,154 @@ export function lowerMemoryMinimum(wasm: Uint8Array, pages: number): Uint8Array 
 	}
 	throw new DerivedError('module', 'the module declares no memory');
 }
+
+/**
+ * The fields the layout export answers, in call order: `binary[exportName](index)` returns field
+ * `LAYOUT_FIELDS[index]` as an unsigned 32-bit value. The default export name is `_layout`.
+ */
+export const LAYOUT_FIELDS = [
+	'heap_base',
+	'brk',
+	'stack_lo',
+	'stack_hi',
+	'stack_pointer',
+	'mstate',
+	'malloc_alignment',
+	'data_end',
+	'off_top',
+	'off_topsize',
+	'off_least_addr',
+	'off_seg',
+	'sizeof_mstate',
+	'min_chunk_size',
+	'chunk_overhead',
+	'chunk_offset'
+] as const;
+
+/** The allocator layout a build reports, by field name. */
+export type ExtentLayout = Record<(typeof LAYOUT_FIELDS)[number], number>;
+
+/** A plan the restore can apply, with the facts it was made from, or the reason there is none. */
+export type ExtentOutcome = { plan: ExtentPlan; facts: DlmallocFacts } | { refused: string };
+
+function layoutFunction(
+	binary: object,
+	exportName: string
+): ((which: number) => number) | undefined {
+	const read = (binary as Record<string, unknown>)[exportName];
+	if (typeof read !== 'function') return undefined;
+	return (which) => (read.call(binary, which) as number) >>> 0;
+}
+
+/** The layout a binary reports through its export, or undefined when it exports none. */
+export function readLayout(binary: object, exportName = '_layout'): ExtentLayout | undefined {
+	const read = layoutFunction(binary, exportName);
+	if (!read) return undefined;
+	const out = {} as Record<string, number>;
+	LAYOUT_FIELDS.forEach((name, which) => {
+		out[name] = read(which);
+	});
+	return out as ExtentLayout;
+}
+
+function factsOf(layout: ExtentLayout, sbrkAddress?: number): DlmallocFacts {
+	return {
+		mstate: layout.mstate,
+		offTop: layout.off_top,
+		offTopsize: layout.off_topsize,
+		offSeg: layout.off_seg,
+		// footprint, max_footprint, footprint_limit and mflags sit before the segment record
+		offFootprint: layout.off_seg - 16,
+		sizeofMstate: layout.sizeof_mstate,
+		heapBase: layout.heap_base,
+		brk: layout.brk,
+		dataEnd: layout.data_end,
+		stackHigh: layout.stack_hi,
+		sbrkAddress
+	};
+}
+
+/**
+ * The address of the word `sbrk` keeps its break in, or how many candidates there were. Every
+ * aligned word below the heap base that equals the break is a candidate. One is confirmed when a
+ * write of a different break there changes what the export reports. The probe write is undone.
+ */
+export function findSbrkWord(
+	binary: object,
+	heap: Uint8Array,
+	layout: ExtentLayout,
+	exportName = '_layout'
+): { address?: number; candidates: number; confirmed: number } {
+	const read = layoutFunction(binary, exportName);
+	const view = new DataView(heap.buffer, heap.byteOffset, heap.byteLength);
+	const confirmed: number[] = [];
+	let candidates = 0;
+	for (let at = 0; read && at + 4 <= layout.heap_base; at += 4) {
+		if (view.getUint32(at, true) !== layout.brk) continue;
+		candidates++;
+		view.setUint32(at, layout.brk + wasmPage, true);
+		try {
+			if (read(1) === layout.brk + wasmPage) confirmed.push(at);
+		} finally {
+			view.setUint32(at, layout.brk, true);
+		}
+	}
+	return {
+		address: confirmed.length === 1 ? confirmed[0] : undefined,
+		candidates,
+		confirmed: confirmed.length
+	};
+}
+
+/**
+ * Plans the smallest legal memory for the live heap from the binary's layout export, or says why
+ * there is none. A binary with no export is refused rather than guessed at. `heap` is the whole
+ * live memory.
+ */
+export function planExtentFromBinary(
+	binary: object,
+	heap: Uint8Array,
+	exportName = '_layout'
+): ExtentOutcome {
+	const layout = readLayout(binary, exportName);
+	if (!layout) return { refused: 'no layout export' };
+	const sbrk = findSbrkWord(binary, heap, layout, exportName);
+	if (sbrk.address === undefined)
+		return {
+			refused: `sbrk word not unique (${sbrk.confirmed} confirmed of ${sbrk.candidates})`
+		};
+	const facts = factsOf(layout, sbrk.address);
+	try {
+		return { plan: planExtent(heap, facts), facts };
+	} catch (e) {
+		return { refused: `checks failed: ${failedChecks(e)}` };
+	}
+}
+
+/**
+ * Checks a restored heap against the binary's layout: the break sits at `targetPages` and the
+ * allocator checks hold. Returns the reason it does not, or undefined.
+ */
+export function verifyExtentFromBinary(
+	binary: object,
+	heap: Uint8Array,
+	targetPages: number,
+	exportName = '_layout'
+): string | undefined {
+	const layout = readLayout(binary, exportName);
+	if (!layout) return 'no layout export';
+	if (layout.brk !== targetPages * wasmPage)
+		return `break is ${layout.brk}, the image is ${targetPages * wasmPage}`;
+	try {
+		planExtent(heap, factsOf(layout));
+	} catch (e) {
+		return `checks failed: ${failedChecks(e)}`;
+	}
+	return undefined;
+}
+
+function failedChecks(e: unknown): string {
+	const text = e instanceof Error ? e.message : String(e);
+	const at = text.indexOf('described: ');
+	return at < 0 ? text : text.slice(at + 'described: '.length);
+}

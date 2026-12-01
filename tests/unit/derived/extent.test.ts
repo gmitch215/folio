@@ -3,8 +3,13 @@ import { expect, test } from 'vitest';
 import { DerivedError } from '../../../src/derived/codec.ts';
 import {
 	applyExtent,
+	findSbrkWord,
+	LAYOUT_FIELDS,
 	lowerMemoryMinimum,
 	planExtent,
+	planExtentFromBinary,
+	readLayout,
+	verifyExtentFromBinary,
 	type DlmallocFacts
 } from '../../../src/derived/extent.ts';
 import { moduleImage } from '../../../src/derived/module-image.ts';
@@ -168,4 +173,117 @@ test('memory trimmed to the break is refused, because the plan needs the whole l
 		assert.equal((e as DerivedError).code, 'extent');
 	}
 	expect(() => planExtent(new Uint8Array(0), facts)).toThrow(DerivedError);
+});
+
+// the heap() layout with the segment record at 448, so the export's off_seg - 16 is the footprint
+const linked: DlmallocFacts = { ...facts, offSeg: 448, offFootprint: 432 };
+const SBRK = 0x100;
+
+// a heap whose break is kept at SBRK, as the sbrk word of a build that exports its layout
+function linkedHeap(top: number, pages = 4): Uint8Array {
+	const memory = new Uint8Array(pages * PAGE);
+	const v = new DataView(memory.buffer);
+	const brk = pages * PAGE;
+	const topsize = brk - 40 - top;
+	v.setUint32(linked.mstate + linked.offTop, top, true);
+	v.setUint32(linked.mstate + linked.offTopsize, topsize, true);
+	v.setUint32(linked.mstate + linked.offSeg, linked.heapBase, true);
+	v.setUint32(linked.mstate + linked.offSeg + 4, brk - linked.heapBase, true);
+	v.setUint32(linked.mstate + 432, brk - linked.heapBase, true);
+	v.setUint32(top + 4, topsize | 1, true);
+	v.setUint32(brk - 36, 40, true);
+	v.setUint32(SBRK, brk, true);
+	return memory;
+}
+
+const fields: Record<(typeof LAYOUT_FIELDS)[number], number> = {
+	heap_base: linked.heapBase,
+	brk: 0,
+	stack_lo: 0x400,
+	stack_hi: linked.stackHigh,
+	stack_pointer: 0x800,
+	mstate: linked.mstate,
+	malloc_alignment: 8,
+	data_end: linked.dataEnd,
+	off_top: linked.offTop,
+	off_topsize: linked.offTopsize,
+	off_least_addr: 20,
+	off_seg: linked.offSeg,
+	sizeof_mstate: linked.sizeofMstate,
+	min_chunk_size: 16,
+	chunk_overhead: 8,
+	chunk_offset: 8
+};
+
+// an export that reads the break from the sbrk word of the memory it is given
+function exportOver(memory: Uint8Array, name = '_layout') {
+	const view = new DataView(memory.buffer, memory.byteOffset, memory.byteLength);
+	return {
+		[name]: (which: number) =>
+			LAYOUT_FIELDS[which] === 'brk'
+				? view.getUint32(SBRK, true)
+				: fields[LAYOUT_FIELDS[which]!]
+	};
+}
+
+test('readLayout reads every field in call order, from the named export or none', () => {
+	const memory = linkedHeap(0x5000);
+	const layout = readLayout(exportOver(memory));
+	assert.ok(layout);
+	assert.deepEqual(Object.keys(layout), [...LAYOUT_FIELDS]);
+	assert.equal(layout.brk, 4 * PAGE);
+	assert.equal(layout.off_seg, 448);
+	assert.equal(readLayout(exportOver(memory, '_cfw_layout')), undefined);
+	assert.ok(readLayout(exportOver(memory, '_cfw_layout'), '_cfw_layout'));
+	assert.equal(readLayout({}), undefined);
+});
+
+test('findSbrkWord finds the one word that moves the break and undoes its probe', () => {
+	const memory = linkedHeap(0x5000);
+	const copy = memory.slice();
+	const binary = exportOver(memory);
+	const found = findSbrkWord(binary, memory, readLayout(binary)!);
+	assert.deepEqual(found, { address: SBRK, candidates: 1, confirmed: 1 });
+	assert.deepEqual(memory, copy);
+});
+
+test('findSbrkWord ignores a word that holds the break but does not move it', () => {
+	const memory = linkedHeap(0x5000);
+	new DataView(memory.buffer).setUint32(0x200, 4 * PAGE, true);
+	const binary = exportOver(memory);
+	const found = findSbrkWord(binary, memory, readLayout(binary)!);
+	assert.deepEqual(found, { address: SBRK, candidates: 2, confirmed: 1 });
+});
+
+test('planExtentFromBinary plans the one-page restore and verifyExtentFromBinary accepts it', () => {
+	const memory = linkedHeap(0x5000);
+	const outcome = planExtentFromBinary(exportOver(memory), memory);
+	assert.ok('plan' in outcome);
+	assert.equal(outcome.facts.sbrkAddress, SBRK);
+	assert.equal(outcome.plan.targetPages, 1);
+	assert.ok(outcome.plan.patches.some((p) => p.field === 'sbrk' && p.address === SBRK));
+	const restored = applyExtent(memory, outcome.plan);
+	assert.equal(verifyExtentFromBinary(exportOver(restored), restored, 1), undefined);
+	assert.match(verifyExtentFromBinary(exportOver(restored), restored, 2) ?? '', /break is/);
+});
+
+test('planExtentFromBinary refuses a binary with no export, and a break no word holds', () => {
+	const memory = linkedHeap(0x5000);
+	assert.deepEqual(planExtentFromBinary({}, memory), { refused: 'no layout export' });
+	// the break is a constant the probe cannot move, so the one candidate word is not confirmed
+	const fixed = {
+		_layout: (which: number) =>
+			LAYOUT_FIELDS[which] === 'brk' ? 4 * PAGE : fields[LAYOUT_FIELDS[which]!]
+	};
+	assert.deepEqual(planExtentFromBinary(fixed, memory), {
+		refused: 'sbrk word not unique (0 confirmed of 1)'
+	});
+});
+
+test('planExtentFromBinary names the allocator checks that fail', () => {
+	const memory = linkedHeap(0x5000);
+	new DataView(memory.buffer).setUint32(linked.mstate + linked.offTopsize, 5, true);
+	const outcome = planExtentFromBinary(exportOver(memory), memory);
+	assert.ok('refused' in outcome);
+	assert.match(outcome.refused, /^checks failed: .*topEnd/);
 });
