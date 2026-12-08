@@ -75,7 +75,7 @@ The 13,566 ms run coincides with a load spike on the machine. The output was the
 
 - The call shape with the dirty table is not faster than the call shape with CRC checks. The medians are 9,215 and 9,080 ms and the three runs overlap. The dirty arms wrote back 8,183 pages against 2,662 and held a store peak of 256.94 MiB against 131.13 MiB. The pager's `verify` option, which writes back only changed pages, was not exposed by the runner and was not tested, and why the call shape shows no gain is not established ([elastic-call-dirty](https://github.com/gmitch215/folio/blob/master/results/memory/elastic-call-dirty/README.md)).
 - The inline shape runs faster than the call shape, 5,124 against 6,583 ms all-resident in the pager matrix and 7,135 against 9,080 ms in the write table study, and its module is 44.6 MB against 18.6 MB. The two shapes trade time for module size, and the studies do not pick one.
-- The multipliers come from a synthetic program on one Mac under Node, not workerd, so there is no platform meter figure. A third of its strings are incompressible and the derived store compresses the heap 6.8 times here, against 3.2 to 4.5 times for a real Drupal heap in the engine's measurements.
+- The multipliers come from a synthetic program on one Mac under Node, not workerd, so there is no platform meter figure. A third of its strings are incompressible and the derived store compresses the heap 6.8 times here. That ratio is not a figure for a real Drupal heap.
 - The compiled module counts against the isolate. The pager study leaves it out of the memory figures.
 
 ## When It Is Worth It
@@ -90,9 +90,10 @@ The records show the interpreter completing an oversized heap with exact output 
 
 ## Where the Data Is
 
-| Record                                                                                                                        | What it holds                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [results/memory/derived-pager](https://github.com/gmitch215/folio/tree/master/results/memory/derived-pager)                   | the 45 runs of the matrix, its summary and the module sizes            |
-| [results/memory/elastic-call-dirty](https://github.com/gmitch215/folio/tree/master/results/memory/elastic-call-dirty)         | the nine runs of the call-shape write table study and its runner       |
-| [results/execution/translation-tau-rig](https://github.com/gmitch215/folio/tree/master/results/execution/translation-tau-rig) | tau by route and arm on the PHP renders                                |
-| [Technical Report](../../TECHNICAL_REPORT.md#derived-memory)                                                                  | the consumer record of net resident saving, with no rows in `results/` |
+| Record                                                                                                                        | What it holds                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [results/memory/derived-pager](https://github.com/gmitch215/folio/tree/master/results/memory/derived-pager)                   | the 45 runs of the matrix, its summary and the module sizes                     |
+| [results/memory/elastic-call-dirty](https://github.com/gmitch215/folio/tree/master/results/memory/elastic-call-dirty)         | the nine runs of the call-shape write table study and its runner                |
+| [results/memory/swap-trace](https://github.com/gmitch215/folio/tree/master/results/memory/swap-trace)                         | replay against the real pager on synthetic guests, and the trace arm's slowdown |
+| [results/execution/translation-tau-rig](https://github.com/gmitch215/folio/tree/master/results/execution/translation-tau-rig) | tau by route and arm on the PHP renders                                         |
+| [Technical Report](../../TECHNICAL_REPORT.md#derived-memory)                                                                  | the consumer record of net resident saving, with no rows in `results/`          |
