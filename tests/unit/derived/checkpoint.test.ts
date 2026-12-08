@@ -442,6 +442,45 @@ test('derivedStore opens a SQL derived store over the shared codec', () => {
 	assert.deepEqual(restore(custom), new Uint8Array(memory.buffer));
 });
 
+test('a save at maxStoredBytes succeeds, and one over it throws budget before any row is written', () => {
+	const small = memoryWith(new Uint8Array(PAGE).fill(7));
+	const big = memoryWith(image(20));
+	const smallBytes = saveCheckpoint(memoryDerivedCheckpointStore(), small).storedBytes!;
+	assert.ok(smallBytes > 16);
+	const after = memoryDerivedCheckpointStore();
+	saveCheckpoint(after, small);
+	const bigBytes = saveCheckpoint(after, big).storedBytes!;
+	assert.ok(bigBytes > smallBytes);
+	const store = memoryDerivedCheckpointStore({ maxStoredBytes: smallBytes });
+	assert.equal(saveCheckpoint(store, small).storedBytes, smallBytes);
+	assert.throws(
+		() => saveCheckpoint(store, big),
+		(error: unknown) =>
+			error instanceof CheckpointError &&
+			error.code === 'budget' &&
+			error.message.includes(`${bigBytes} bytes`) &&
+			error.message.includes(`${smallBytes} byte limit`)
+	);
+	assert.equal(store.latest()?.epoch, 1);
+	assert.deepEqual(restore(store), new Uint8Array(small.buffer));
+});
+
+test('a SQL derived save over the budget writes no row and leaves the previous checkpoint whole', () => {
+	const db = new DatabaseSync(':memory:');
+	const small = memoryWith(image(1));
+	const big = memoryWith(image(20));
+	const smallBytes = saveCheckpoint(memoryDerivedCheckpointStore(), small).storedBytes!;
+	const store = sqlDerivedCheckpointStore(sqlOver(db), { maxStoredBytes: smallBytes });
+	saveCheckpoint(store, small);
+	const count = () =>
+		(db.prepare('SELECT COUNT(*) AS n FROM derived_rows').get() as { n: number }).n;
+	const before = count();
+	assert.throws(() => saveCheckpoint(store, big), CheckpointError);
+	assert.equal(count(), before);
+	assert.equal(store.latest()?.epoch, 1);
+	assert.deepEqual(restore(store), new Uint8Array(small.buffer));
+});
+
 test('a derived manifest table from before identity gains the column and still loads', () => {
 	const db = new DatabaseSync(':memory:');
 	const memory = memoryWith(image(3));

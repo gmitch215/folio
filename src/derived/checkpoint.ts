@@ -65,6 +65,11 @@ export interface DerivedStoreOptions {
 	prefix?: string;
 	/** Called after each group row is written; throw to abandon the commit with the previous checkpoint whole. */
 	guard?: () => void;
+	/**
+	 * Most bytes one commit may store, the manifest's hashes included. A commit over it throws
+	 * `CheckpointError('budget')` before it writes a row, so the previous checkpoint stays whole.
+	 */
+	maxStoredBytes?: number;
 }
 
 /**
@@ -402,7 +407,6 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 					throw new RangeError('page bytes must be 65,536 long');
 			encoder ??= createPageCodec();
 			decoder ??= encoder;
-			rows.dropAfter(last);
 			const byGroup = new Map<number, Map<number, Uint8Array>>();
 			for (const [index, bytes] of pages) {
 				const g = Math.floor(index / groupPages);
@@ -412,6 +416,7 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 			}
 			const totalPages = manifest.byteLength / pageBytes;
 			const compacted: number[] = [];
+			const writes: { g: number; row: Row; blocks: Map<number, Uint8Array> }[] = [];
 			let storedBytes = manifest.hashes.byteLength;
 			for (const g of [...byGroup.keys()].sort((a, b) => a - b)) {
 				const changed = byGroup.get(g)!;
@@ -459,10 +464,23 @@ function open(rows: RowStore, options: DerivedStoreOptions, flush?: () => Promis
 						);
 					}
 				}
-				for (const b of blocks.values()) stats.bytesWritten += b.length;
 				const packed = packRow(blocks);
 				storedBytes += packed.length;
-				rows.put(g, { epoch: manifest.epoch, key: rewrite, bytes: packed });
+				writes.push({
+					g,
+					row: { epoch: manifest.epoch, key: rewrite, bytes: packed },
+					blocks
+				});
+			}
+			if (options.maxStoredBytes !== undefined && storedBytes > options.maxStoredBytes)
+				throw new CheckpointError(
+					'budget',
+					`the save stores ${storedBytes} bytes, over the ${options.maxStoredBytes} byte limit`
+				);
+			rows.dropAfter(last);
+			for (const { g, row, blocks } of writes) {
+				for (const b of blocks.values()) stats.bytesWritten += b.length;
+				rows.put(g, row);
 				stats.rowsWritten++;
 				options.guard?.();
 			}

@@ -179,13 +179,14 @@ export interface CheckpointStore {
 
 /**
  * A checkpoint that cannot be loaded: a `hash`, `size`, `global` or `manifest` mismatch, an
- * `identity` that differs from the caller's, or an `epoch` other than the one expected.
+ * `identity` that differs from the caller's, or an `epoch` other than the one expected. A `budget`
+ * code is a save refused before it writes, because it would store more than the store's byte limit.
  */
 export class CheckpointError extends Error {
-	readonly code: 'hash' | 'size' | 'global' | 'manifest' | 'identity' | 'epoch';
+	readonly code: 'hash' | 'size' | 'global' | 'manifest' | 'identity' | 'epoch' | 'budget';
 
 	constructor(
-		code: 'hash' | 'size' | 'global' | 'manifest' | 'identity' | 'epoch',
+		code: 'hash' | 'size' | 'global' | 'manifest' | 'identity' | 'epoch' | 'budget',
 		detail: string
 	) {
 		super(`checkpoint refused (${code}): ${detail}`);
