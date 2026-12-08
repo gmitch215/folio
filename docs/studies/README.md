@@ -10,6 +10,9 @@ The studies explain what the experiments in `experiments/` and the records in `r
 | [Boot Images](boot-images.md)                               | Baked boot images: the saving, delivery on the edge, stale state, secrets and the replay contract                            |
 | [Memory Accounting](memory-accounting.md)                   | What the platform memory meter counts, the memory ladder, storage spill and the growth governor                              |
 | [Derived Memory](derived-memory.md)                         | What the engine run measured offline, how the library stores checkpoints and cold regions, and which registered gates closed |
+| [Derived Memory Limits](derived-memory-limits.md)           | What the derived engine did not deliver: the displaced-match bound, codec v2, the gmux arm and live capacity                 |
+| [Paged Interpreter Costs](paged-interpreter-costs.md)       | The check on every access, faults and store time, resident memory with the store counted and the call-shape write table      |
+| [Elastic Functions](elastic-functions.md)                   | Running a named function in another object's memory: the lane pool runs, the gate and why it is not met                      |
 | [Parallel Execution](parallel-execution.md)                 | Scaling, the explicit pools, certified folds, ownership certificates and the router gates that were not met                  |
 
 Each page links to its module page and to the report section that holds the full record. For combinations of these features in code, see [Advanced Usage](../../ADVANCED_USAGE.md).

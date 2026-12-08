@@ -35,6 +35,9 @@
 		"docs/studies/boot-images.md",
 		"docs/studies/memory-accounting.md",
 		"docs/studies/derived-memory.md",
+		"docs/studies/derived-memory-limits.md",
+		"docs/studies/paged-interpreter-costs.md",
+		"docs/studies/elastic-functions.md",
 		"docs/studies/parallel-execution.md",
 		"TECHNICAL_REPORT.md"
 	],

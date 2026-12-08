@@ -49,6 +49,7 @@
 - `halvedBudget`, the budget `runSlice` retries with after a killed attempt.
 - `MemoryPool.take`, which returns undefined where `claim` would allocate.
 - `@gmitch215/folio/derived/codec.wasm`, the encoder module as a package export, for `createPageCodec(module)` on Workers. `bun run build` writes it from the embedded bytes.
+- Study pages for results that did not meet their gate: Elastic Functions, Derived Memory Limits and Paged Interpreter Costs.
 
 ### Changed
 
@@ -59,6 +60,7 @@
 ### Fixed
 
 - The derived checkpoint stores treat a page the writer left out as zero when its manifest hash is the zero hash and refuse it otherwise, so `savePagedCheckpoint` over `sqlDerivedCheckpointStore` no longer throws `page N has no block in its group`.
+- The derived-memory study and technical report gave 37.8 MiB of physical memory as the saving of a Thunder flush at 512 frames. That figure leaves out the 22.4 MiB derived store; with the store counted, the net saving was 4, 17 and 25 MiB at 768, 512 and 384 frames.
 
 ## 1.3.0
 

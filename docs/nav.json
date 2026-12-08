@@ -151,6 +151,21 @@
 					"description": "The engine run, the derived checkpoint and holder measurements and the registered gates."
 				},
 				{
+					"title": "Derived Memory Limits",
+					"path": "docs/studies/derived-memory-limits.md",
+					"description": "What the derived engine did not deliver on real chains, holders and traces."
+				},
+				{
+					"title": "Paged Interpreter Costs",
+					"path": "docs/studies/paged-interpreter-costs.md",
+					"description": "The check on every access, faults, the store and the call-shape write table."
+				},
+				{
+					"title": "Elastic Functions",
+					"path": "docs/studies/elastic-functions.md",
+					"description": "Running a function in another object's memory: investigated, not built."
+				},
+				{
 					"title": "Parallel Execution",
 					"path": "docs/studies/parallel-execution.md",
 					"description": "Scaling, pools, certification and the router gates."
