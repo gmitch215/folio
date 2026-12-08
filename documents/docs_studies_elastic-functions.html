@@ -1,0 +1,203 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Elastic Functions | @gmitch215/folio - v1.3.1</title><link rel="icon" href="../assets/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="128x128" href="../assets/favicon_128.png"/><link rel="apple-touch-icon" href="../assets/favicon.png"/><meta name="description" content="Documentation for @gmitch215/folio"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script defer src="../assets/custom.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body class="docs-guide"><script>try{document.documentElement.dataset.theme=localStorage.getItem("tsd-theme")||"os"}catch(e){document.documentElement.dataset.theme="os"}</script><a class="docs-skip" href="#docs-main">Skip to content</a>
+<header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><button type="button" class="docs-menu" popovertarget="docs-sidebar">Menu</button><a href="../index.html" class="title">@gmitch215/folio <span class="docs-version">v1.3.1</span></a>
+<button id="tsd-search-trigger" class="tsd-widget docs-search" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg><span>Search the docs</span><kbd aria-hidden="true">/</kbd></button><a class="docs-github" href="https://github.com/gmitch215/folio">GitHub</a><button type="button" class="docs-theme" id="docs-theme" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span class="docs-sr">Theme</span></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog></div></header>
+<div class="container container-main">
+<div class="docs-sidebar" id="docs-sidebar" popover><div class="docs-sidebar-head"><span>Documentation</span><button type="button" class="docs-close" popovertarget="docs-sidebar" popovertargetaction="hide">Close</button></div><nav class="docs-nav" aria-label="Documentation"><details class="docs-group" data-group="Start"><summary>Start</summary><ul><li><a href="../index.html">Overview</a></li><li><a href="../documents/docs_getting-started.html">Getting Started</a></li><li><a href="https://github.com/gmitch215/folio/tree/master/examples" class="docs-ext" rel="noopener">Examples</a></li></ul></details><details class="docs-group" data-group="Modules"><summary>Modules</summary><ul><li><a href="../documents/docs_modules_README.html">All Modules</a></li></ul><p class="docs-section" id="docs-section-1-0">Parallelism</p><ul aria-labelledby="docs-section-1-0"><li><a href="../documents/docs_modules_core.html">Core</a></li><li><a href="../documents/docs_modules_pools.html">Pools</a></li><li><a href="../documents/docs_modules_folds-and-certificates.html">Folds and Certificates</a></li></ul><p class="docs-section" id="docs-section-1-1">Platforms</p><ul aria-labelledby="docs-section-1-1"><li><a href="../documents/docs_modules_workers.html">Workers</a></li><li><a href="../documents/docs_modules_browser.html">Browser</a></li></ul><p class="docs-section" id="docs-section-1-2">Memory and State</p><ul aria-labelledby="docs-section-1-2"><li><a href="../documents/docs_modules_memory.html">Memory</a></li><li><a href="../documents/docs_modules_boot.html">Boot</a></li><li><a href="../documents/docs_modules_continuation.html">Continuation</a></li><li><a href="../documents/docs_modules_derived.html">Derived</a></li><li><a href="../documents/docs_modules_swap.html">Swap</a></li></ul></details><details class="docs-group" data-group="Guides"><summary>Guides</summary><ul><li><a href="../documents/docs_configuration.html">Configuration</a></li><li><a href="../documents/docs_limits.html">Limits</a></li><li><a href="../documents/ADVANCED_USAGE.html">Advanced Usage</a></li></ul></details><details class="docs-group" data-group="Studies" open><summary>Studies</summary><ul><li><a href="../documents/docs_studies_README.html">All Studies</a></li><li><a href="../documents/docs_studies_storage-resets.html">Storage Resets</a></li><li><a href="../documents/docs_studies_continuation-across-events.html">Continuation Across Events</a></li><li><a href="../documents/docs_studies_elastic-memory.html">Elastic Memory</a></li><li><a href="../documents/docs_studies_boot-images.html">Boot Images</a></li><li><a href="../documents/docs_studies_memory-accounting.html">Memory Accounting</a></li><li><a href="../documents/docs_studies_derived-memory.html">Derived Memory</a></li><li><a href="../documents/docs_studies_derived-memory-limits.html">Derived Memory Limits</a></li><li><a href="../documents/docs_studies_paged-interpreter-costs.html">Paged Interpreter Costs</a></li><li><a href="../documents/docs_studies_elastic-functions.html" aria-current="page">Elastic Functions</a></li><li><a href="../documents/docs_studies_parallel-execution.html">Parallel Execution</a></li></ul></details><details class="docs-group" data-group="Reference"><summary>Reference</summary><ul><li><a href="../documents/TECHNICAL_REPORT.html">Technical Report</a></li><li><a href="../modules.html">API Reference</a></li></ul></details></nav><a class="docs-side-gh" href="https://github.com/gmitch215/folio">GitHub</a></div>
+<main class="col-content" id="docs-main" tabindex="-1">
+<p class="docs-eyebrow">Studies</p>
+<div class="tsd-panel tsd-typography"><h1 id="elastic-functions" class="tsd-anchor-link">Elastic Functions<a href="#elastic-functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>Can a caller tell another Durable Object to run a named function over arguments in that object's own memory, and get the result back, for a function that fails or runs too slowly in the caller?</p>
+<p>An elastic function is that call. The callee holds the function's memory and no pages are shared with the caller. This differs from <a href="docs_studies_elastic-memory.html">Elastic Memory</a>, which pages one guest's own memory. Elastic functions were investigated and not built. This page records what the existing measurements say, the gate that was set, and why it is not met.</p>
+<h2 id="what-was-tried" class="tsd-anchor-link">What Was Tried<a href="#what-was-tried" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The library already has the nearest piece. <code>LanePool</code> and <code>serveLane</code> run a task, which is a function name and an argument, on a lane object. The task table and its lease live in the coordinator's SQLite, the first result wins and the body runs at least once. The <a href="docs_modules_workers.html">Workers module page</a> describes it. The investigation asked whether the measurements of lanes, pages and pools support building an elastic call on top of it, and it ran no new deployed work.</p>
+<p>Four sets of records bear on the question:</p>
+<ul>
+<li>Two deployed runs of the lane pool at four Durable Object lanes, <a href="https://github.com/gmitch215/folio/blob/master/results/managed/lane-pool-check1/README.md">lane-pool-check1</a> and <a href="https://github.com/gmitch215/folio/blob/master/results/managed/lane-pool-check2/README.md">lane-pool-check2</a>.</li>
+<li>A deployed overlap study of four lanes at once, <a href="https://github.com/gmitch215/folio/blob/master/results/managed/lane-concurrency/README.md">lane-concurrency</a>.</li>
+<li>The platform costs of a hop and of a page write, <a href="https://github.com/gmitch215/folio/blob/master/results/execution/platform-ladder/README.md">platform-ladder</a> and <a href="https://github.com/gmitch215/folio/blob/master/results/execution/elastic-memory/managed-envelope/README.md">managed-envelope</a>.</li>
+<li>A fit of the pool's overhead to the five valid pairs of the first run, <code>experiments/lane-pool/model.ts</code>.</li>
+</ul>
+<h2 id="what-the-instrument-read" class="tsd-anchor-link">What the Instrument Read<a href="#what-the-instrument-read" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="the-lane-pool" class="tsd-anchor-link">The Lane Pool<a href="#the-lane-pool" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Both runs used client wall time of one request against one deployed Worker on a Workers Paid account, one run each, on one day. The line was registered before the first run: a median gain of at least 1.2x over 10 pairs, outputs equal to serial, and every injected reset replayed exactly once.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lane-pool-check1, 10 timed pairs</td>
+<td>rejected; the serial arm returned HTTP 500 after 7.5 to 8.2 s in 5 of 10 pairs, so the 4.27 gain in the rule's output is not valid</td>
+</tr>
+<tr>
+<td>lane-pool-check1, the five pairs where both arms returned 200</td>
+<td>serial over pool 1.21 as a median, range 1.08 to 1.86; a descriptive figure over a subset chosen by the serial arm's success, not an estimate of the gain</td>
+</tr>
+<tr>
+<td>lane-pool-check1, sleep runs (one lane sleeps 1.6 leases)</td>
+<td>the lane reset and the task was replayed exactly once in 3 of 3 runs</td>
+</tr>
+<tr>
+<td>lane-pool-check1, burn runs (one task burns past the CPU limit)</td>
+<td>no lane reset in 0 of 3 runs, because the burn was sized from a slow draw and never reached the limit</td>
+</tr>
+<tr>
+<td>lane-pool-check2, calibration</td>
+<td>stopped; the same 16-unit call on a fresh object took 1,461 ms once and returned HTTP 500 after about 7.4 s twice; 0 timed pairs and 0 fault runs ran</td>
+</tr>
+</tbody>
+</table>
+<p>The cost of one unit on a fresh object was bimodal in the first run: 9 of 15 calibration calls ran at 0.03 to 0.31 ms a pass and 6 ran at 1.0 to 1.8 ms. The four reused lane objects were never slow in 11 pairs. The cause of the two speeds is not identified. The 500 pages carry code 1101, an uncaught exception in the Worker, and the records do not name the exception. The 5 s CPU limit fits the walls and is not confirmed.</p>
+<h3 id="the-pool-overhead-model" class="tsd-anchor-link">The Pool Overhead Model<a href="#the-pool-overhead-model" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>No timed pair of the deployed pool exists, so its speed is a calculation. <code>experiments/lane-pool/model.ts</code> fits a fixed overhead to the five valid pairs of the first run under three assumed hop costs.</p>
+<table>
+<thead>
+<tr>
+<th>Assumed hop</th>
+<th>Unit cost fitted</th>
+<th>Fixed overhead for 16 tasks</th>
+<th>Serial over pool at 54, 100, 190 and 234 ms units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>198 ms</td>
+<td>56.6 ms</td>
+<td>461 ms</td>
+<td>1.21, 1.70, 2.28, 2.47</td>
+</tr>
+<tr>
+<td>244 ms</td>
+<td>53.7 ms</td>
+<td>427 ms</td>
+<td>1.25, 1.72, 2.30, 2.48</td>
+</tr>
+<tr>
+<td>272 ms</td>
+<td>52.0 ms</td>
+<td>406 ms</td>
+<td>1.27, 1.74, 2.30, 2.49</td>
+</tr>
+</tbody>
+</table>
+<p>The break-even is near 50 ms a unit. The model assumes the overhead does not grow with the unit cost, and the five pairs it fits ranged from 1.08 to 1.86. It is a projection and carries no measured gain.</p>
+<h3 id="overlap-between-lanes" class="tsd-anchor-link">Overlap Between Lanes<a href="#overlap-between-lanes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Deployed, one account, one coordinator location, 12 repetitions after one warmup. The overlap index is 1.0 for full overlap and 4.0 for four calls that run one after another.</p>
+<table>
+<thead>
+<tr>
+<th>Lane type</th>
+<th>Index at about 100 ms and 380 ms of CPU</th>
+<th>Lane CPU over wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>four service-bound Workers</td>
+<td>4.07 and 3.87</td>
+<td>0.27</td>
+</tr>
+<tr>
+<td>four Durable Object instances, default placement</td>
+<td>1.42 and 1.42</td>
+<td>0.94 and 0.98</td>
+</tr>
+<tr>
+<td>four Durable Object instances, location hints</td>
+<td>1.86 and 1.81</td>
+<td>0.57 and 0.83</td>
+</tr>
+</tbody>
+</table>
+<p>Durable Object lanes are the type that overlap. This is the placement the pool uses.</p>
+<h3 id="moving-pages-between-objects" class="tsd-anchor-link">Moving Pages Between Objects<a href="#moving-pages-between-objects" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hop between objects</td>
+<td>7 to 10 ms</td>
+<td>platform-ladder, one account, one colo</td>
+</tr>
+<tr>
+<td>Colocated 64 KiB read-modify-write cycle</td>
+<td>0.07 to 0.40 ms</td>
+<td>platform-ladder</td>
+</tr>
+<tr>
+<td>192 MiB fixture with every page held by one of four page-owner objects</td>
+<td>25.5 ms per page operation, 15,360 operations</td>
+<td>managed-envelope, one run</td>
+</tr>
+</tbody>
+</table>
+<p>These come from different fixtures on different days. The repository holds no paired measurement of pages held by a peer against pages in the object's own SQLite, so the page above makes no ratio between them.</p>
+<h3 id="corpus-kernels-on-managed-lanes" class="tsd-anchor-link">Corpus Kernels on Managed Lanes<a href="#corpus-kernels-on-managed-lanes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The Technical Report records that corpus kernels that win on the iteration route lose on managed lanes, because the lane cost is per tracked address (<a href="TECHNICAL_REPORT.html#managed-corpus-transfer">Managed Corpus Transfer</a>). That study ran in-process lanes on a laptop and was directional. No deployed corpus kernel measurement exists. These kernels are speed cases.</p>
+<h2 id="why-it-stopped" class="tsd-anchor-link">Why It Stopped<a href="#why-it-stopped" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The gate that was set: elastic functions earn code when a named function fails or is too slow in the caller today and is measured on a deployed lane. This is a recorded decision, set when the investigation closed, and no registered study carries it.</p>
+<p>It is not met, for two reasons:</p>
+<ul>
+<li>No such function was named. The candidates written down (image derivatives over large sources, archive parsing, large hashing, search shards) are hypotheses, and none was measured.</li>
+<li>The deployed lane speed is unmeasured. The pool stopped at calibration with an HTTP 500 before a timed pair existed, and the five-pair fit is a projection.</li>
+</ul>
+<p>Nothing was built for the call itself. The library has no elastic function API.</p>
+<h2 id="what-would-reopen-it" class="tsd-anchor-link">What Would Reopen It<a href="#what-would-reopen-it" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ol>
+<li>A named function with a failing or too slow caller-side run, recorded with its peak memory.</li>
+<li>A deployed lane run of that function, with a timed pair against the caller, after the HTTP 500 of lane-pool-check2 is diagnosed. A pair counts when both arms return 200.</li>
+</ol>
+<p>A speed gain on the corpus kernels does not qualify. They are speed cases and not capacity cases.</p>
+<h2 id="where-the-data-is" class="tsd-anchor-link">Where the Data Is<a href="#where-the-data-is" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/managed/lane-pool-check1">results/managed/lane-pool-check1</a></td>
+<td>10 pairs, 6 fault runs, calibration, every request</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/managed/lane-pool-check2">results/managed/lane-pool-check2</a></td>
+<td>the 9 requests of the stopped run, with the full 500 bodies</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/managed/lane-concurrency">results/managed/lane-concurrency</a></td>
+<td>the overlap cells and scrubbed tail events</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/execution/platform-ladder">results/execution/platform-ladder</a></td>
+<td>hops, writes and the memory meter</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/execution/elastic-memory">results/execution/elastic-memory</a></td>
+<td>the managed envelope with four page-owner objects</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/experiments/lane-pool">experiments/lane-pool</a></td>
+<td>the registered lines, the harness and <code>model.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p>See also <a href="docs_studies_parallel-execution.html">Parallel Execution</a> for the router and the lane studies that sit around this one.</p>
+</div><nav class="docs-pager" aria-label="Previous and next pages"><a rel="prev" class="docs-pager-prev" href="../documents/docs_studies_paged-interpreter-costs.html"><span class="docs-pager-label">Previous</span><span class="docs-pager-title">Paged Interpreter Costs</span><span class="docs-pager-desc">The check on every access, faults, the store and the call-shape write table.</span></a><a rel="next" class="docs-pager-next" href="../documents/docs_studies_parallel-execution.html"><span class="docs-pager-label">Next</span><span class="docs-pager-title">Parallel Execution</span><span class="docs-pager-desc">Scaling, pools, certification and the router gates.</span></a></nav></main>
+<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#what-was-tried">What Was Tried</a></li><li class="docs-toc-h2"><a href="#what-the-instrument-read">What the Instrument Read</a></li><li class="docs-toc-h3"><a href="#the-lane-pool">The Lane Pool</a></li><li class="docs-toc-h3"><a href="#the-pool-overhead-model">The Pool Overhead Model</a></li><li class="docs-toc-h3"><a href="#overlap-between-lanes">Overlap Between Lanes</a></li><li class="docs-toc-h3"><a href="#moving-pages-between-objects">Moving Pages Between Objects</a></li><li class="docs-toc-h3"><a href="#corpus-kernels-on-managed-lanes">Corpus Kernels on Managed Lanes</a></li><li class="docs-toc-h2"><a href="#why-it-stopped">Why It Stopped</a></li><li class="docs-toc-h2"><a href="#what-would-reopen-it">What Would Reopen It</a></li><li class="docs-toc-h2"><a href="#where-the-data-is">Where the Data Is</a></li></ul></nav></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

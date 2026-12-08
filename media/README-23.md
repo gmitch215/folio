@@ -1,101 +1,153 @@
-# Iteration Admission
+# Iteration Route
 
-Question: when the iteration route has a loop it could dispatch, does the admission decision pick the cases
-where dispatch wins and refuse the ones where it loses?
+Question: can default admission speed up a program Folio did not shape, with no hint in the program, no
+default lowered and no feature turned off?
 
-The route is `Folio.run` on the unmodified BLAKE3 consumer (see [blake3-consumer](../blake3-consumer/README.md)).
-The decision uses time that the run itself measures, with no calibrated model of tracking cost:
+The program is the BLAKE3 consumer of the [blake3-consumer](../blake3-consumer/README.md) study: the C
+implementation of BLAKE3 1.8.7, unmodified, with a `hash_all(table, n, out)` entry that hashes `n` inputs
+in a loop. In that study `Folio.run` found no plan and ran serially (1.00x). This study runs the same module
+through the iteration route.
 
-1. The owner runs iteration 0 as the serial program's own first iteration and times it (`plainIterationMs`).
-2. Before any dispatch, `admitIteration` (`src/iteration-admission.ts`) compares the remaining serial time,
-   `(trip - 1) * plainIterationMs`, with a floor of `fixedMs * margin` (2 ms times 1.25). A loop under the floor
-   runs serially and reports `no-admission` with the numbers.
-3. After every batch of up to 32 iterations the executor compares the batch wall (dispatch, validation,
-   rollback and replay) with the serial time of its iterations at the speed of iteration 0. A batch is slow
-   when its wall times 1.25 exceeds that serial time, and dispatch ends after two slow batches in a row or
-   after one batch whose wall is more than 1.5 times the serial time. A first batch also pays for waking the
-   workers, so one mildly slow batch is not a verdict.
-4. Structural stops end dispatch at once: an exhausted undo log (`log-exhausted`), a frame conflict
-   (`frame-carried dependence`) and a batch that replays more than half of its iterations (`dependency`).
+## What the route does
 
-The rest of the loop then runs serially, and `iteration.stopped` names the reason.
+`Folio.open(bytes, { memory, workers })` followed by `run('hash_all')` finds the loop in `hash_all`: one
+countdown loop whose body calls into a function set that may use one stack-pointer global and recursion,
+with a frame in the owner's stack. The owner module is rewritten so the loop is one host call, and the host
+runs it in four steps.
+
+1. **Time the first iteration.** Iteration 0 runs on the owner as the serial program's own first iteration,
+   and its time decides whether the rest is worth dispatching (see [iteration-admission](../iteration-admission/README.md)).
+2. **Dispatch the rest on private stack slots.** Iterations 1 and up run on the workers in batches of up to 32,
+   each on its own 32 KiB stack slot, with inline read marks (64-byte granules), write marks (32-byte granules)
+   and a copy-on-first-write undo record.
+3. **Validate in order.** The owner checks read-after-write, write-after-read and write-after-write between
+   the iterations of a batch. It also checks the owner frame byte by byte: an iteration that reads a frame
+   byte before writing it, where an earlier iteration of the batch wrote that byte, is a conflict.
+4. **Roll back and replay.** The first iteration that fails, and every later one in its batch, is rolled back
+   from the undo logs and replayed serially at the owner. The serial result is the output.
+
+An exhausted undo log, a frame conflict, a batch that replays more than half of its iterations or a batch
+that loses to the serial time ends dispatch, and the rest of the loop runs serially with the reason in
+`iteration.stopped`.
+
+The route needs a shared host `memory`. A host that hands in an unshared memory through `imports` gets
+`mode: 'serial'` with `reason: 'no-arena'`, which is the `default` arm below.
 
 ## Method
 
-`scripts/research/iteration-admission.ts` sweeps input size (4, 16, 64, 256, 1024 and 4096 KiB) by iteration
-count (8, 32 and 128). Each cell pairs three arms in the same round, alternating the order: a serial native
-run, `automatic` (what the library decides) and `forced` (a pool that dispatches regardless, through the
-module-private `admissionSeam`, with the batch rule off). Timings cover the call and leave the input copy
-outside, as for a program whose memory already holds its data. Inputs cycle through 8 distinct pseudo-random
-buffers.
+Three independent sessions on the Ryzen machine (Node 26.10.0, cores 4 to 11, `nice -n 19`, `powersave`
+governor, load 0.0 to 1.3), one pool alive at a time, the serial run paired in each round and alternating
+which goes first, 9 rounds after 2 warmups, width 8. The pool is opened once per arm, so the rounds are
+warm calls; first use is measured separately below. Every sample asserts that every digest equals the
+serial result. Workloads: `large` is 32 inputs of 4 MiB (128 MiB) and `small` is 128 inputs of 256 KiB
+(32 MiB). Arms:
 
-Ryzen 9 9900X, Node 26.10.0, cores 4 to 11, `nice -n 19`, `powersave` governor, one pool alive at a time,
-3 sessions of 5 rounds after 2 warmups, so 15 samples per arm and cell. Width 8 is `w8-sweep-N.jsonl` and
-width 4 is `w4-sweep-N.jsonl`. `fixedMs` and `margin` were fixed before this sweep from an earlier Mac sweep
-and were not changed after it.
+- `default`: `Folio.open` with an unshared host memory passed through `imports`.
+- `automatic`: `Folio.open(bytes, { memory, workers: 8 })` with a shared host memory, then `run('hash_all')`,
+  under default admission.
+- `explicit`: one task per input on `TaskPool`, as in the blake3-consumer study.
+
+The same arms ran three sessions on an Apple M2 Pro (Node 26.8.2, on AC power with the desktop in use, load
+average 4 to 5), which is a replication of direction only.
 
 ## Results
 
-Speedup over the serial run, medians over the 15 samples. The count in brackets is how many of the 15
-`automatic` samples dispatched. Native is the serial wall in milliseconds.
+Paired median speedup over the serial run, with the range over rounds. The `automatic` arm reported
+`extraction: 'iteration'`, no replay and no stop in every sample.
 
-| Cell | Native ms (width 8) | Width 8 forced | Width 8 automatic | Width 4 forced | Width 4 automatic |
-| --- | ---: | ---: | --- | ---: | --- |
-| 4 KiB x 8 | 0.0 | 0.13x | 0.51x (0/15) | 0.16x | 0.57x (0/15) |
-| 4 KiB x 32 | 0.1 | 0.25x | 0.86x (0/15) | 0.23x | 0.83x (0/15) |
-| 4 KiB x 128 | 0.4 | 0.26x | 0.87x (0/15) | 0.27x | 0.91x (0/15) |
-| 16 KiB x 8 | 0.1 | 0.45x | 0.91x (0/15) | 0.52x | 0.91x (0/15) |
-| 16 KiB x 32 | 0.4 | 0.79x | 0.96x (0/15) | 0.69x | 0.97x (0/15) |
-| 16 KiB x 128 | 1.7 | 0.73x | 0.98x (0/15) | 0.71x | 0.98x (0/15) |
-| 64 KiB x 8 | 0.4 | 1.00x | 0.97x (0/15) | 1.26x | 0.97x (0/15) |
-| 64 KiB x 32 | 1.7 | 1.46x | 0.98x (0/15) | 1.13x | 0.98x (0/15) |
-| 64 KiB x 128 | 6.9 | 1.57x | 1.66x (15/15) | 1.31x | 1.09x (15/15) |
-| 256 KiB x 8 | 1.7 | 1.49x | 0.99x (0/15) | 1.49x | 0.97x (0/15) |
-| 256 KiB x 32 | 6.9 | 2.78x | 2.37x (15/15) | 1.73x | 1.72x (15/15) |
-| 256 KiB x 128 | 27.7 | 2.41x | 2.45x (15/15) | 1.69x | 1.70x (15/15) |
-| 1 MiB x 8 | 6.9 | 1.60x | 1.73x (15/15) | 1.61x | 1.63x (15/15) |
-| 1 MiB x 32 | 27.4 | 3.01x | 2.95x (15/15) | 2.01x | 2.01x (15/15) |
-| 1 MiB x 128 | 110.5 | 2.86x | 3.03x (15/15) | 2.00x | 2.00x (15/15) |
-| 4 MiB x 8 | 27.4 | 2.06x | 2.07x (15/15) | 1.74x | 1.73x (15/15) |
-| 4 MiB x 32 | 111.5 | 3.26x | 3.25x (15/15) | 2.10x | 2.12x (15/15) |
-| 4 MiB x 128 | 442.5 | 3.32x | 3.29x (15/15) | 2.12x | 2.10x (15/15) |
+Ryzen 9 9900X:
 
-- **No cell dispatched and lost.** Every cell where `automatic` dispatched ran at 1.09x or more of the serial
-  wall, and every cell where forced dispatch lost was refused. The refusals cost 1% to 14% of a serial wall
-  of 0.1 to 1.7 ms (0.5x on the 0.03 ms loop of 4 KiB x 8); the overhead of the lowered owner was not
-  attributed further.
-- **Four refusals gave up a speedup.** The summary flags two wrong decisions at each width: 64 KiB x 32
-  (forced 1.46x) and 256 KiB x 8 (1.49x) at width 8, and 64 KiB x 8 (1.26x) and 256 KiB x 8 (1.49x) at
-  width 4. The serial wall of these loops is 0.4 to 6.9 ms.
-- **One cell stopped part way.** At width 4, 64 KiB x 128 dispatched in every sample and the batch rule
-  ended dispatch in 5 of 15, which leaves the cell at 1.09x against 1.31x forced.
-- **The floor splits the sweep cleanly.** Cells with a serial wall of 1.7 ms or less are refused and cells
-  with 6.9 ms or more dispatch. No cell fell between the two.
+| Workload | Arm | Session 1 | Session 2 | Session 3 | Process CPU ratio |
+| --- | --- | --- | --- | --- | --- |
+| large | default | 1.00x (0.99 to 1.01) | 1.00x (1.00 to 1.00) | 1.00x (1.00 to 1.00) | 1.00 |
+| large | automatic | 3.13x (2.79 to 3.21) | 2.43x (2.13 to 2.62) | 2.47x (2.17 to 3.11) | 1.70 to 1.74 |
+| large | explicit | 3.26x (2.89 to 3.93) | 3.17x (2.15 to 3.54) | 3.03x (2.86 to 3.54) | 1.68 to 1.71 |
+| small | default | 0.98x (0.97 to 1.03) | 0.99x (0.97 to 1.00) | 0.97x (0.97 to 1.04) | 1.01 to 1.02 |
+| small | automatic | 2.06x (1.85 to 2.36) | 1.98x (1.34 to 2.40) | 2.01x (1.96 to 2.26) | 2.12 to 2.24 |
+| small | explicit | 3.06x (1.82 to 3.97) | 3.32x (2.45 to 4.06) | 3.17x (2.13 to 3.98) | 1.66 to 1.79 |
 
-Limits: one program, one machine, widths 4 and 8, equal-size iterations, 5 rounds per session. Width 2 is not
-swept. `fixedMs` 2 and `margin` 1.25 are not fitted to the rig. The estimate
-of a batch's serial time is `iterations * plainIterationMs`, so a loop whose first iteration is much cheaper
-or much dearer than the rest can be misjudged; mixed-size loops were not swept. A stop lasts for one call of the
-owner; the next call starts again at iteration 0. The time of iteration 0 on the first call of a process was
-not separated from later calls.
+Apple M2 Pro:
+
+| Workload | Arm | Session 1 | Session 2 | Session 3 | Process CPU ratio |
+| --- | --- | --- | --- | --- | --- |
+| large | default | 0.97x (0.75 to 1.56) | 1.01x (0.99 to 1.27) | 0.99x (0.98 to 1.14) | 0.99 to 1.01 |
+| large | automatic | 3.23x (2.97 to 3.55) | 3.52x (3.09 to 5.00) | 3.53x (3.39 to 3.92) | 1.62 to 1.68 |
+| large | explicit | 5.19x (2.03 to 6.31) | 4.89x (1.65 to 6.31) | 5.16x (3.37 to 6.41) | 1.29 to 1.33 |
+| small | default | 1.00x (0.97 to 1.02) | 1.00x (0.98 to 1.01) | 0.99x (0.99 to 1.01) | 0.99 to 1.01 |
+| small | automatic | 2.90x (2.51 to 2.97) | 2.87x (2.69 to 2.95) | 2.81x (2.73 to 3.05) | 1.92 to 1.95 |
+| small | explicit | 4.17x (3.29 to 5.07) | 4.82x (4.16 to 5.58) | 4.94x (4.26 to 5.08) | 1.51 to 1.75 |
+
+- **The automatic arm reaches 2x or more on both workloads on both machines.** On the Ryzen machine the three
+  session medians are 2.43x to 3.13x on `large` and 1.98x to 2.06x on `small`, so `small` sits at the line
+  rather than clear of it. The same call was 1.00x and 0.97x to 0.99x in the blake3-consumer study.
+- **The explicit route is faster,** by 0.1x to 0.7x on `large` and 1.0x to 1.3x on `small` on the Ryzen
+  machine. The iteration route pays for inline marks (about 1.4x on one thread), a frame shadow,
+  per-batch validation and a time-and-decide step. It needs no task boundary in the program.
+- **First use.** Three cold runs on the Ryzen machine (`first-use-N.json`, `scripts/research/iteration-diff.ts
+  blake3 32 4194304 8`, 32 inputs of 4 MiB). `Folio.open` takes 100 to 104 ms, the first `run` 111 to 115 ms
+  against a serial run of 146 to 147 ms (it starts eight workers and compiles the lowered module in each),
+  and the second `run` 57 to 62 ms. Counting `Folio.open`, one cold call takes 215 ms against 146 ms serial,
+  and two calls take 272 to 277 ms against 292 to 294 ms. The route pays for itself from the second call on a
+  `Folio` that stays open. The warm medians above exclude pool start and `Folio.open`.
+- **Equality.** The digest check in every sample is an output equivalence. It does not mean the linear
+  memory is byte-identical to the serial run: a dispatched run leaves stack-slot residue in the stack zone
+  `[0, 65536)` and in the arena that follows the program memory. In `first-use-N.json`, `memoryEqual` holds
+  for the whole memory outside those two regions, which includes the table, the outputs and the inputs, and
+  the owner frame after the loop equals the serial frame in the gate tests. The gate tests, a generated
+  family of 1,600 programs at widths 2, 4 and 8 (disjoint, read-after-write, write-after-read,
+  write-after-write, framed, frame-carried, trapping and mixed shapes) and the existing differential family
+  equal the serial result, and `prepare()` output for the plans of the existing corpus and fixtures is
+  byte-identical to the tree before the route.
+- **What a dispatched call does.** On `large`, `regions` is 31 (iteration 0 ran serially) in one batch,
+  and the cold run of `first-use-N.json` held 2,728 undo entries. On `small` the call dispatches 127
+  iterations in four batches. `replayed` is 0 throughout.
+
+## Limits
+
+- **The route accepts one loop shape.** A function with one countdown loop whose iterations are calls into
+  a function set that may use one stack-pointer global and recursion. Pointer and counter updates may sit at any
+  top-level position of the loop body, with a constant step or a step held in a local that the loop does not
+  write. A local that the code after the loop reads is accepted when its step is constant and refused when it
+  is a run-time step or an accumulator.
+- **What the frame check covers.** A read of an owner frame byte that an earlier iteration of the same batch
+  wrote is caught, so a dependence through the frame that appears only on a later iteration is caught too.
+  Excluded: a read of stack below the owner frame (callee frames), and an imported host function that touches
+  memory, which the marks do not see.
+- **Loops that write much per iteration stop.** The undo log holds 2,048 write granules (64 KiB) per
+  iteration. An iteration that writes more exhausts it, the batch rolls back and the loop runs serially. The
+  [LZ4 study](../lz4-consumer/README.md) is such a loop and measures 0.96x to 0.99x.
+- **A frame-heavy iteration dispatches without a gain.** In the plain SHA-256 loop the digest context lives in
+  the owner frame, every byte of it is tracked, and the route reaches 1.0x to 1.2x at 5.8 times the CPU
+  (see the [SHA-256 study](../sha256-consumer/README.md)). Admission does not predict this.
+- **Refusals with a named reason:** a module that executes `memory.size` or `memory.grow`, a defined (not
+  imported) memory, an unshared host memory, a host memory that cannot grow by the arena, 64-bit memory, a
+  trip count of 0 (2^32 iterations), and `workers: 1`.
+- **The arena** adds about 0.19 times the memory plus 3.6 MiB (bitmaps cover the whole memory), placed after
+  the program's memory.
+- **Two programs gain.** BLAKE3 (on two machines) and the helper form of SHA-256 (on the Ryzen machine). Inputs are of equal
+  size. The 100-input set with two 64 MiB inputs was not run on this route, and a first iteration that
+  differs much from the rest can mislead admission.
+- **Node only.** The managed Workers backend cannot run this route: it needs one shared allocation,
+  `Atomics` and threads, and Workers have none of them across isolates.
+- The warm medians exclude pool start. The 2x claim is for a long-lived `Folio` that runs the loop more
+  than once.
 
 ## Reproduction
 
 ```sh
 node scripts/research/blake3-build.ts
-node scripts/research/iteration-admission.ts run out.jsonl 5 8
-node scripts/research/iteration-admission.ts summary out.jsonl --json summary.json
+node scripts/research/blake3-bench.ts out.jsonl 9 32 4 run
+node scripts/research/analyze.ts out.jsonl summary.json
+node scripts/research/iteration-diff.ts blake3 32 4194304 8
+node scripts/research/differential.ts iteration OUTPUT_DIRECTORY 200
 ```
-
-`scripts/research/iteration-admission.sh SESSIONS ROUNDS [OUTPUT_DIRECTORY]` runs the sessions under the timing
-lock with `nice -n 19` and cores 4 to 11; `FOLIO_WIDTH=4` selects width 4. The summary columns `trk fac`,
-`plain/trk` and `imbal` are computed from each report and feed no constant.
 
 ## Artifacts
 
-- `w8-sweep-N.jsonl`, `w4-sweep-N.jsonl` (N from 1 to 3): raw records with the constants in the environment row.
-- `w8-summary.json`, `w4-summary.json`: the sweep's own `summary` mode over the three sessions of each width.
-- `w8-summary.txt`, `w4-summary.txt`: the printed tables.
-- `w8-before.log`, `w4-before.log`: memory, load and governor at the start of each width.
-- `source.tar.gz`: `src/`, `scripts/research/` and `package.json` as run.
+- `rig-large-N.jsonl`, `rig-small-N.jsonl`, `mac-large-N.jsonl`, `mac-small-N.jsonl` (N from 1 to 3): raw
+  records, with `*.summary.json` paired summaries from `analyze.ts`.
+- `first-use-N.json`: the cold runs of `iteration-diff.ts blake3`.
+- `rig-before.log`, `mac-before.log`, `mac-after.log`: load, memory and governor.
+- `blake3-hash-all.wasm`: the module the sessions ran.
+- `source.tar.gz`: `src/`, `scripts/research/` and `package.json` as run on the rig.
 - `manifest.json`: byte lengths and SHA256 digests.

@@ -1,0 +1,307 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Derived Memory Limits | @gmitch215/folio - v1.3.1</title><link rel="icon" href="../assets/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="128x128" href="../assets/favicon_128.png"/><link rel="apple-touch-icon" href="../assets/favicon.png"/><meta name="description" content="Documentation for @gmitch215/folio"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script defer src="../assets/custom.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body class="docs-guide"><script>try{document.documentElement.dataset.theme=localStorage.getItem("tsd-theme")||"os"}catch(e){document.documentElement.dataset.theme="os"}</script><a class="docs-skip" href="#docs-main">Skip to content</a>
+<header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><button type="button" class="docs-menu" popovertarget="docs-sidebar">Menu</button><a href="../index.html" class="title">@gmitch215/folio <span class="docs-version">v1.3.1</span></a>
+<button id="tsd-search-trigger" class="tsd-widget docs-search" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg><span>Search the docs</span><kbd aria-hidden="true">/</kbd></button><a class="docs-github" href="https://github.com/gmitch215/folio">GitHub</a><button type="button" class="docs-theme" id="docs-theme" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span class="docs-sr">Theme</span></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog></div></header>
+<div class="container container-main">
+<div class="docs-sidebar" id="docs-sidebar" popover><div class="docs-sidebar-head"><span>Documentation</span><button type="button" class="docs-close" popovertarget="docs-sidebar" popovertargetaction="hide">Close</button></div><nav class="docs-nav" aria-label="Documentation"><details class="docs-group" data-group="Start"><summary>Start</summary><ul><li><a href="../index.html">Overview</a></li><li><a href="../documents/docs_getting-started.html">Getting Started</a></li><li><a href="https://github.com/gmitch215/folio/tree/master/examples" class="docs-ext" rel="noopener">Examples</a></li></ul></details><details class="docs-group" data-group="Modules"><summary>Modules</summary><ul><li><a href="../documents/docs_modules_README.html">All Modules</a></li></ul><p class="docs-section" id="docs-section-1-0">Parallelism</p><ul aria-labelledby="docs-section-1-0"><li><a href="../documents/docs_modules_core.html">Core</a></li><li><a href="../documents/docs_modules_pools.html">Pools</a></li><li><a href="../documents/docs_modules_folds-and-certificates.html">Folds and Certificates</a></li></ul><p class="docs-section" id="docs-section-1-1">Platforms</p><ul aria-labelledby="docs-section-1-1"><li><a href="../documents/docs_modules_workers.html">Workers</a></li><li><a href="../documents/docs_modules_browser.html">Browser</a></li></ul><p class="docs-section" id="docs-section-1-2">Memory and State</p><ul aria-labelledby="docs-section-1-2"><li><a href="../documents/docs_modules_memory.html">Memory</a></li><li><a href="../documents/docs_modules_boot.html">Boot</a></li><li><a href="../documents/docs_modules_continuation.html">Continuation</a></li><li><a href="../documents/docs_modules_derived.html">Derived</a></li><li><a href="../documents/docs_modules_swap.html">Swap</a></li></ul></details><details class="docs-group" data-group="Guides"><summary>Guides</summary><ul><li><a href="../documents/docs_configuration.html">Configuration</a></li><li><a href="../documents/docs_limits.html">Limits</a></li><li><a href="../documents/ADVANCED_USAGE.html">Advanced Usage</a></li></ul></details><details class="docs-group" data-group="Studies" open><summary>Studies</summary><ul><li><a href="../documents/docs_studies_README.html">All Studies</a></li><li><a href="../documents/docs_studies_storage-resets.html">Storage Resets</a></li><li><a href="../documents/docs_studies_continuation-across-events.html">Continuation Across Events</a></li><li><a href="../documents/docs_studies_elastic-memory.html">Elastic Memory</a></li><li><a href="../documents/docs_studies_boot-images.html">Boot Images</a></li><li><a href="../documents/docs_studies_memory-accounting.html">Memory Accounting</a></li><li><a href="../documents/docs_studies_derived-memory.html">Derived Memory</a></li><li><a href="../documents/docs_studies_derived-memory-limits.html" aria-current="page">Derived Memory Limits</a></li><li><a href="../documents/docs_studies_paged-interpreter-costs.html">Paged Interpreter Costs</a></li><li><a href="../documents/docs_studies_elastic-functions.html">Elastic Functions</a></li><li><a href="../documents/docs_studies_parallel-execution.html">Parallel Execution</a></li></ul></details><details class="docs-group" data-group="Reference"><summary>Reference</summary><ul><li><a href="../documents/TECHNICAL_REPORT.html">Technical Report</a></li><li><a href="../modules.html">API Reference</a></li></ul></details></nav><a class="docs-side-gh" href="https://github.com/gmitch215/folio">GitHub</a></div>
+<main class="col-content" id="docs-main" tabindex="-1">
+<p class="docs-eyebrow">Studies</p>
+<div class="tsd-panel tsd-typography"><h1 id="derived-memory-limits" class="tsd-anchor-link">Derived Memory Limits<a href="#derived-memory-limits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>What did the derived-memory engine fail to deliver on real memory images and real request traces, after the offline run priced them?</p>
+<p><a href="docs_studies_derived-memory.html">Derived Memory</a> covers the engine run, the library and the gates that closed. This page keeps the results that came out smaller than the projection, slower than the baseline or unchanged from it. Every figure is local unless a row says deployed, and every row names the number of runs where the record has one.</p>
+<h2 id="what-was-tried" class="tsd-anchor-link">What Was Tried<a href="#what-was-tried" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The engine priced pages offline, then the library implemented the parts that survived and measured them on the same kinds of chains. Four follow-ups tested what the offline figures promised:</p>
+<ul>
+<li>A bound on how many bytes a displaced-match frame could save, against what codec v1 stores.</li>
+<li>Codec v2, which adds objectives and a displaced-match member, on Drupal and Thunder chains.</li>
+<li>The derived checkpoint store on a booted gmux machine, in Node and on a deployed Durable Object.</li>
+<li>A holder and a paged interpreter that keep cold memory as derived blocks while a program runs.</li>
+</ul>
+<h2 id="what-the-instrument-read" class="tsd-anchor-link">What the Instrument Read<a href="#what-the-instrument-read" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="offline-projections-against-measured-chains" class="tsd-anchor-link">Offline Projections Against Measured Chains<a href="#offline-projections-against-measured-chains" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The offline engine reported ratios of raw bytes over coded bytes on its corpus. The library's store ratios are against the plain page store on a different set of chains, so the two rows are not a like-for-like pair.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Population</th>
+<th>Page-hash checkpoints</th>
+<th>Derived checkpoints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/blob/master/experiments/derived-engine/RESULTS.md">Engine run</a>, offline</td>
+<td>19,335 snapshots in 3,269 chains</td>
+<td>29.8x (chain median 18.1x)</td>
+<td>419.5x (chain median 882.8x)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-checkpoints/README.md">derived-checkpoints</a>, library, local</td>
+<td>32 chains, 49 segments, Drupal, Thunder, varbase and gmux</td>
+<td>plain page store, the baseline</td>
+<td>stored 4.76x fewer bytes, written 6.87x fewer, byte-weighted</td>
+</tr>
+</tbody>
+</table>
+<p>The displaced-match bound asks how far a smarter frame could go. It sums the bytes a block copied from a parent, module or earlier child page would save against a naive exception frame, and it is a frame-level estimate. The matcher ran once per family under a 16-byte window, a 32-byte minimum match and 64 hits a window.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Pairs</th>
+<th>Changed pages</th>
+<th>Bound gain over the naive frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drupal</td>
+<td>54</td>
+<td>169,440</td>
+<td>44.11%</td>
+</tr>
+<tr>
+<td>Thunder</td>
+<td>23</td>
+<td>149,794</td>
+<td>50.85%</td>
+</tr>
+<tr>
+<td>gmux</td>
+<td>28</td>
+<td>14,888</td>
+<td>65.53%</td>
+</tr>
+</tbody>
+</table>
+<p>Codec v1 already stores 34 to 38 percent of the naive baseline. On the same pairs the bound leaves more bytes than v1 stores:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Naive baseline bytes</th>
+<th>Bytes left after the bound's gain</th>
+<th>Codec v1 block bytes</th>
+<th>v1 over naive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drupal (31 pairs)</td>
+<td>317,053,628</td>
+<td>171,574,386</td>
+<td>120,784,994</td>
+<td>38.10%</td>
+</tr>
+<tr>
+<td>Thunder (23 pairs)</td>
+<td>362,866,408</td>
+<td>178,338,083</td>
+<td>125,283,431</td>
+<td>34.53%</td>
+</tr>
+</tbody>
+</table>
+<p>The bound is against the naive frame and not against v1, so it is not a saving over what the library stores. A saving over v1 needs a v1 encode of the far-copy frames, which was not run. Far copies, four or more blocks back, supply 27.5 percent of the Drupal baseline, 31.1 percent of the Thunder baseline and 64.4 percent of the gmux baseline, and they are the part v1's whole-block candidate cannot reach. The 64-hit cap binds on 2.4 to 7.8 percent of windows (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-displaced-bound/README.md">derived-displaced-bound</a>, one run per family).</p>
+<h3 id="codec-v2-on-drupal-and-thunder-chains" class="tsd-anchor-link">Codec v2 on Drupal and Thunder Chains<a href="#codec-v2-on-drupal-and-thunder-chains" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Local, a Linux box under an 8 GiB address-space limit, each objective once per chain (59 Drupal images over 5 chains, 25 Thunder images over 2 chains). Commit time is the median of per-chain medians.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Objective</th>
+<th>Written MiB</th>
+<th>Stored MiB</th>
+<th>Commit median ms</th>
+<th>Restores exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drupal</td>
+<td>v1</td>
+<td>225.80</td>
+<td>72.39</td>
+<td>303.6</td>
+<td>21 of 21</td>
+</tr>
+<tr>
+<td>Drupal</td>
+<td>fast</td>
+<td>221.41</td>
+<td>71.16</td>
+<td>298.0</td>
+<td>21 of 21</td>
+</tr>
+<tr>
+<td>Drupal</td>
+<td>bytes</td>
+<td>212.87</td>
+<td>71.74</td>
+<td>2,760.1</td>
+<td>21 of 21</td>
+</tr>
+<tr>
+<td>Thunder</td>
+<td>v1</td>
+<td>187.95</td>
+<td>40.87</td>
+<td>734.7</td>
+<td>8 of 8</td>
+</tr>
+<tr>
+<td>Thunder</td>
+<td>fast</td>
+<td>185.51</td>
+<td>40.58</td>
+<td>748.0</td>
+<td>8 of 8</td>
+</tr>
+<tr>
+<td>Thunder</td>
+<td>bytes</td>
+<td>178.82</td>
+<td>40.31</td>
+<td>8,144.6</td>
+<td>8 of 8</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>bytes</code> objective writes 5 to 6 percent less than v1 and stores about 1 percent less, at 9 to 11 times the commit time. The <code>dm</code> member, the displaced match, is 0.48 percent of Drupal frame bytes and 0.31 percent of Thunder frame bytes under <code>bytes</code>, and it moves written and stored totals by less than 0.01 percent. All 174 restores of the first set and all 116 of the second matched the checkpointed image by size and SHA-256. The gmux family is not in these results, because one codec instance reserves about 6.3 GB of address space and two 256 MiB gmux memories did not fit the limit (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-codec-v2/README.md">derived-codec-v2</a>).</p>
+<h3 id="the-gmux-arm" class="tsd-anchor-link">The gmux Arm<a href="#the-gmux-arm" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>One booted 127.4 MiB machine and five checkpoints in Node, 9 repetitions, interleaved. Medians in ms. The deployed arm used a smaller 50 MiB machine, so its bytes are not comparable to the Node bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Measure, local</th>
+<th>Shipping page store</th>
+<th>Derived, <code>fast</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stored bytes after checkpoint 5</td>
+<td>29,777,480</td>
+<td>1,411,827</td>
+</tr>
+<tr>
+<td>Rows at the end</td>
+<td>19</td>
+<td>191</td>
+</tr>
+<tr>
+<td>Commit, checkpoint 1 and 5</td>
+<td>60 and 48</td>
+<td>221 and 120</td>
+</tr>
+<tr>
+<td>Restore, checkpoint 5</td>
+<td>21</td>
+<td>122 through <code>loadCheckpoint</code>, 25 through the chunked path</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>bytes</code> objective stores 1,237,504 bytes at the end and commits the first checkpoint in 1,593 ms. On the edge, five fresh Durable Objects restored exactly and took 730 ms of CPU for the keyframe commit and 237 ms for the delta, medians of 5 events. Those figures include the machine's own unwind and state encoding, so they are an upper bound on the store. No edge timing was measured for the shipping store, and no edge timing difference is claimed (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-gmux-arm/README.md">derived-gmux-arm</a>).</p>
+<h3 id="live-capacity" class="tsd-anchor-link">Live Capacity<a href="#live-capacity" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>A holder keeps cold chunks derived and only the touched chunks resident. The <code>dfs</code> trace is a 133 MiB PHP heap over 14 requests at 64 KiB chunks, replayed on a Linux box. A plain request averages about 363 ms there, from runs whose output differs from the golden transcript at two body hashes, so that mean is indicative. Medians of added codec time per request:</p>
+<table>
+<thead>
+<tr>
+<th>Holder</th>
+<th>Stored</th>
+<th>At 12.5% frames</th>
+<th>At 25%</th>
+<th>At 50%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>raw, 127 MiB held</td>
+<td>126.9 MiB</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>zstd block per chunk</td>
+<td>29.2 MiB</td>
+<td>3,013 ms</td>
+<td>756 ms</td>
+<td>11 ms</td>
+</tr>
+<tr>
+<td>per-page derived frames</td>
+<td>36.0 MiB</td>
+<td>8,923 ms</td>
+<td>2,398 ms</td>
+<td>45 ms</td>
+</tr>
+<tr>
+<td><code>derived-best</code></td>
+<td>28.6 MiB</td>
+<td>9,454 ms</td>
+<td>2,715 ms</td>
+<td>50 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Faults, evictions and write-backs are the same in every holder at each budget, so the holders differ only in how they encode. At 12.5 percent of the heap resident the holders add 8 to 26 times a plain request's time at the median. A holder lowers the bytes held and raises the time of each request, and the working set still has to fit the frames. At 50 percent frames the zstd block holder adds 3 percent at the median and 144 percent at the 90th percentile, and <code>derived-zstd</code> adds 4 and 197 percent (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-owner/README.md">derived-owner</a>, one run per cell).</p>
+<p>The paged interpreter shows the same shape on a synthetic program. A 237.7 MiB heap ran in 21.8 MiB of physical memory over 256 frames, with 32.9 MiB in an in-memory derived store, and returned the all-resident checksum in all 42 matrix runs. The store is isolate memory, so the saving is smaller than the frames alone suggest. <a href="docs_studies_paged-interpreter-costs.html">Paged Interpreter Costs</a> has the rows (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-pager/README.md">derived-pager</a>, Node on a Mac, n=3).</p>
+<h2 id="what-does-not-carry-over" class="tsd-anchor-link">What Does Not Carry Over<a href="#what-does-not-carry-over" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>The offline ratios are an upper bound from an oracle. The library's store reaches 4.76 times fewer bytes held than the plain page store, and the engine's own checkpoint figure was measured on another population.</li>
+<li>The displaced-match bound is against a naive frame. Against v1 it leaves more bytes than v1 stores, and the <code>dm</code> member changed the stored totals by 0.005 percent.</li>
+<li>The <code>bytes</code> objective saves 1 to 6 percent of bytes for 9 to 11 times the commit time. Whether it earns a place as a default is a decision these rows do not make.</li>
+<li>The gmux arm saves a large share of stored bytes and costs rows, commit time and <code>loadCheckpoint</code> time, which is about 6 times the shipping restore.</li>
+<li>A holder gives capacity at a time cost and leaves the working set unchanged. It does not reduce what a program needs resident to run at its normal speed.</li>
+</ul>
+<h2 id="what-stays" class="tsd-anchor-link">What Stays<a href="#what-stays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The checkpoint store held. Over 32 imported chains of Drupal, Thunder, varbase and gmux memory, the final configuration writes 6.87 times fewer bytes than the plain page store byte-weighted and 8.03 times at the chain median, and holds 4.76 and 4.57 times fewer at the end of a chain. The weakest chain is 2.18 times. By family, stored and written ratios are 4.7 and 8.1 on Drupal and Thunder, 3.3 and 4.6 on varbase and 79.5 and 46.0 on gmux. All 2,232 restores of the last run are exact, restore takes at most 205 ms, and commit has a median of 488 ms because it encodes every changed page (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/derived-checkpoints/README.md">derived-checkpoints</a>, local, one chain per process).</p>
+<p>The gmux arm repeats the result on a booted machine: 1.41 MB stored against 29.8 MB in Node after five checkpoints, and 1.4 to 1.5 MB against about 52 MB for the recorded full image on the edge. Every restore was exact in both. The smaller restore into a reduced memory is covered in <a href="docs_studies_derived-memory.html">Derived Memory</a>.</p>
+<h2 id="where-the-data-is" class="tsd-anchor-link">Where the Data Is<a href="#where-the-data-is" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/experiments/derived-engine">experiments/derived-engine</a></td>
+<td>the offline engine run and its <code>RESULTS.md</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-displaced-bound">results/memory/derived-displaced-bound</a></td>
+<td>bound rows by family, source kind and distance, and v1 stored pairs</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-codec-v2">results/memory/derived-codec-v2</a></td>
+<td>chain rows for <code>v1</code>, <code>fast</code>, <code>bytes</code> and <code>dm</code>, and codec timings</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-gmux-arm">results/memory/derived-gmux-arm</a></td>
+<td>local and deployed rows and the edge tail events</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-checkpoints">results/memory/derived-checkpoints</a></td>
+<td>the 32-chain store comparison</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-owner">results/memory/derived-owner</a></td>
+<td>holder replays over the PHP request traces</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/derived-pager">results/memory/derived-pager</a></td>
+<td>the paged interpreter matrix</td>
+</tr>
+</tbody>
+</table>
+</div><nav class="docs-pager" aria-label="Previous and next pages"><a rel="prev" class="docs-pager-prev" href="../documents/docs_studies_derived-memory.html"><span class="docs-pager-label">Previous</span><span class="docs-pager-title">Derived Memory</span><span class="docs-pager-desc">The engine run, the derived checkpoint and holder measurements and the registered gates.</span></a><a rel="next" class="docs-pager-next" href="../documents/docs_studies_paged-interpreter-costs.html"><span class="docs-pager-label">Next</span><span class="docs-pager-title">Paged Interpreter Costs</span><span class="docs-pager-desc">The check on every access, faults, the store and the call-shape write table.</span></a></nav></main>
+<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#what-was-tried">What Was Tried</a></li><li class="docs-toc-h2"><a href="#what-the-instrument-read">What the Instrument Read</a></li><li class="docs-toc-h3"><a href="#offline-projections-against-measured-chains">Offline Projections Against Measured Chains</a></li><li class="docs-toc-h3"><a href="#codec-v2-on-drupal-and-thunder-chains">Codec v2 on Drupal and Thunder Chains</a></li><li class="docs-toc-h3"><a href="#the-gmux-arm">The gmux Arm</a></li><li class="docs-toc-h3"><a href="#live-capacity">Live Capacity</a></li><li class="docs-toc-h2"><a href="#what-does-not-carry-over">What Does Not Carry Over</a></li><li class="docs-toc-h2"><a href="#what-stays">What Stays</a></li><li class="docs-toc-h2"><a href="#where-the-data-is">Where the Data Is</a></li></ul></nav></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

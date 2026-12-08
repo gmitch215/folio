@@ -1,27 +1,22 @@
-# Durable Chain
+# Signal
 
-Does a Wasm guest that stops on the signal, checkpoints its memory into Durable Object SQLite, and resumes in the next alarm event finish with the same result as an uninterrupted run? What does a checkpoint cost?
+Does a Durable Object alarm event receive the CPU warning from the platform, and does a Wasm guest that stops on it avoid a CPU reset?
 
 ## Instrument
 
-`experiments/continuation/durable` deploys a Durable Object with a 120,000-step chain (the guest from `guests/durable-guest.wat`, hashed page by page with `hash.wat`). Four arms:
+A deployed Durable Object (`experiments/continuation/signal`) runs a 64-bit LCG kernel, `burn.wat`, that polls the signal word at 1024. Calibration calls burn a fixed number of blocks per request. The signal calls burn 102,680 blocks in up to three events per object and report the word before and after each event. The sync chain (`/chain?mode=sync`) carries state in storage across alarm slices.
 
-- `d1`: ten objects, burn events with the signal, every event's stop reason recorded.
-- `d2`: forced read after a burn, to see the state word after the kill.
-- `d3`: three full chains. Reported in text only.
-- `d5`: checkpoint cost at 0, 4 and 16 MiB of changed memory.
-
-`d0` is a local `wrangler dev` chain with three forced restores, reported in text only.
+Platform: a Durable Object in one account, one isolate per object until the platform moves it. Figures are CPU and wall times from `wrangler tail` joined to the Durable Object's own responses.
 
 ## Rows
 
-`raw.jsonl` holds one row per Durable Object event (`init`, `burn`, `d2-call`), one row per dirty-size object (`checkpoint-cost`), and two `prose` rows.
+`raw.jsonl` holds one row per call (`calibration`, `signal`), one row per chain (`sync-chain`) and one row per slice (`sync-slice`). Object ids are replaced by ordinals. The `prose` row records a probe that was reported in text only.
 
 ## Reproduce
 
 ```sh
 node experiments/continuation/build.ts
-node experiments/continuation/durable/run.ts d1    # deployed arms need account variables
+node experiments/continuation/signal/run.ts a1     # deployed arms need account variables, see experiments/continuation/README.md
 node experiments/continuation/export.ts
 node scripts/analyze/continuation.ts
 node scripts/research/evidence.ts
@@ -29,8 +24,6 @@ node scripts/research/evidence.ts
 
 ## Scope
 
-Checkpoint costs are the row count and CPU time measured per object; the rows count includes index writes. The `d3` arm lost its driver output; its numbers come from the tail records as stated in the text.
+One account, one deployment, runs in November 2026. A reset in the first event of an object came from a pending write held across a long synchronous stretch; the probe does not separate that cause from the signal. The signal's timing is platform policy and may change.
 
-## Polled returns
-
-`pollReturnCpuMs` gives the cpu of each `ok` burn by event index. Event 2 returns at 32,475 or 32,476 ms, event 3 at 31,975 or 31,976 ms, and event 4 at 29,998 to 30,000 ms. The raw holds no kill line, so `leadMs` is not measured. Event 4 returns at the 30 s line, so it cannot show a lead either.
+`finalMatch` is false for all 3 sync chains. This probe carried only a block count across events, not the guest's state (worker.mjs), so its final value is not expected to match after a reset. The study tests signal stops and completion, not state continuity; the durable-chain and boundary-commit studies test continuity. The value is in `syncChains.finalMatchNote` in `summary.json`.

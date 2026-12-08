@@ -1,51 +1,49 @@
-# Adaptive Routing
+# Backing Ablation
 
-Question: when the same conflicting call shape repeats, does running it natively after two bad runs
-recover the lost time?
+Question: with the call boundary held equal, does a shared base memory run faster than a copied one?
 
-Two fixture entries conflict by construction: `aliased_program` updates one word in every
-iteration and `dependent_program` reads the previous element. Each arm calls one entry 40 times in
-a row over 9 rounds (360 calls per arm), with the memory reset before each call and every result
-compared with native. Arms are native, the default route at width 8, and the same route with
-`adaptiveRouting: true`. Adaptive routing keys a call shape by entry, width, memory size and numeric
-arguments. After two runs that mostly replayed or fell back, it runs the shape natively for 16
-calls and then probes again. It is off by default.
+The [crossover sweep](../crossover/README.md) compared a shared-memory arm with a copied-snapshot arm
+through different entry points, so the comparison changed the boundary as well as the backing. Here
+both backings run the same `runAll` call list with forced speculation. The two modules have the same
+instructions and memory size; only the import's shared flag differs. Cells use 64 `mix` calls at
+1,024 and 65,536 rounds, with none and a quarter of the calls updating one shared word. Arms are
+native and both backings at widths 2, 4 and 8, in 9 paired rounds after 2 warmups. Every sample
+compares complete memory with the native result.
 
 ## Results
 
-Paired median speedup over native at width 8, with process CPU as a ratio of native CPU:
+Paired median speedup over native, shared against copied:
 
-| Entry | Machine | Native | Default | Adaptive |
-| --- | --- | ---: | ---: | ---: |
-| `aliased_program` | Ryzen | 0.31 ms | 0.62x, CPU 2.7 | 0.99x, CPU 1.0 |
-| `aliased_program` | M2 Pro | 0.49 ms | 0.61x, CPU 3.1 | 0.99x, CPU 1.0 |
-| `dependent_program` | Ryzen | 1 µs | 0.003x, CPU 291 | 0.20x, CPU 3.0 |
-| `dependent_program` | M2 Pro | 1 µs | 0.003x, CPU 349 | 0.25x, CPU 3.0 |
+| Cell | Width | Ryzen | M2 Pro |
+| --- | ---: | --- | --- |
+| 65,536 rounds, no conflicts | 4 | 1.22x, 1.21x | 2.74x, 2.67x |
+| 65,536 rounds, no conflicts | 8 | 2.24x, 2.12x | 3.40x, 3.04x |
+| 65,536 rounds, a quarter conflicting | 4 | 1.56x, 1.75x | 1.71x, 1.65x |
+| 65,536 rounds, a quarter conflicting | 8 | 1.48x, 1.67x | 1.87x, 1.86x |
 
-Adaptive routing served 337 of 360 calls natively (`previous-conflicts`) and spent 23 on probes or
-the first two runs. It removes most of the penalty and does not remove all of it: the probes and the
-route decision still cost time on a 1 µs entry.
+At 1,024 rounds every cell is 0.22x or lower with either backing. Across the 24 cells of each machine
+the two backings differ by up to about 20% in either direction, and neither is consistently faster.
+With the boundary equal, backing is not the limiting cost of speculation. The overlays, dispatch and
+validation are the same work in both.
 
-The result covers one repeated shape on two synthetic entries. A workload whose arguments change on
-every call never repeats a shape, so it gets no benefit. The option stays off by default. Enabling
-it by default needs a consumer whose call shapes repeat.
+The Ryzen speedups here are lower than in [graded conflicts](../graded-conflicts/README.md) for the
+same cell (2.24x against 3.50x at width 8 with no conflicts). This run keeps six pools and 28 worker
+threads open and rotates seven arms, which the graded run does not. Compare the two backings inside
+this run and not against the graded figures.
 
 ## Reproduction
 
 ```sh
-node scripts/research/graded.ts build/research/graded 9
-node scripts/research/analyze.ts build/research/graded/raw.jsonl summary.json
+node scripts/research/backing.ts build/research/backing 9
+node scripts/research/analyze.ts build/research/backing/raw.jsonl summary.json
 ```
 
-The Ryzen record ran through `scripts/research/matched.sh` with `nice -n 19`, cores 4 to 11 and a
-shared timing lock. The M2 Pro record ran unpinned on macOS. The raw files here hold the routing
-rows only; the graded cells of the same run are in [graded conflicts](../graded-conflicts/README.md).
+`scripts/research/backing.sh` runs it on the Linux rig under a timing lock with `nice -n 19` and cores 4
+to 11. The M2 Pro record ran unpinned on macOS.
 
 ## Artifacts
 
-- `ryzen.jsonl`, `m2.jsonl`: raw records, 2,160 samples each (2 entries, 3 arms, 360 calls).
-- `ryzen.summary.json`, `m2.summary.json`: paired summaries with routing reason counts.
+- `ryzen.jsonl`, `m2.jsonl`: raw records, 252 samples each (4 cells, 7 arms, 9 rounds).
+- `ryzen.summary.json`, `m2.summary.json`: paired summaries.
+- `source.tar.gz`: the source the Ryzen run used.
 - `manifest.json`: byte lengths and SHA256 digests.
-
-Sources are identified by SHA256 in each environment row. The Ryzen source archive is in
-[reset-policies](../../corpus/reset-policies/source.tar.gz).

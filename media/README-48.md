@@ -1,24 +1,26 @@
-# PHP Park
+# Deferred Chain
 
-Does an interrupt park inside a PHP interpreter build (a PHP build with the interrupt-park patch) keep the stack, memory and output exact across budget and signal stops, commits and restores?
+Does a checkpoint written only on the same isolate, with the signal stopping each event, keep a chain exact? What does the first isolate move lose?
 
 ## Instrument
 
-`experiments/continuation-php` runs a PHP workload (`workload.php`) under a local event protocol. `P1` runs in Node 26 with an in-memory store. `P2` runs in a local Durable Object under `wrangler dev`. Each event records its stop reason, the refusals counted before the park, the stack checks and the commit. The workload has two refused regions: an `array_map` with a closure and a generator loop.
+`experiments/continuation/deferred` runs a 120,000-step chain in five arms:
 
-`P0` is the uninterrupted reference.
+- `f0`: local, 3,000 steps, drops at slices 7, 15 and 22.
+- `f1`: three deployed objects, signal stops, deferred checkpoints.
+- `f2`: forced aborts after slices 2 and 4.
+- `f3`: mid-event checkpoints with a budget.
+- `f4`: placement, 500-step checkpoints until 4,000 steps, then signal stops.
 
 ## Rows
 
-`raw.jsonl` holds one `event` row per event for `P1` and `P2`, and one `run` row per arm, with `P0` as the reference. The markers of each event are counted, not stored.
-
-`raw-output.jsonl` holds one `output` row per arm: the SHA-256 of the output and, for `P0`, its byte length. `P0`'s hash is computed from its output file. `P1` and `P2` carry their hash in their run records (`P1` names it `finalSha256`, `P2` names it `outputSha256`). Neither record holds a byte length, so those rows have `bytes` null. `summary.json` reports `outputEqual` for `P1` and `P2` against `P0`'s hash.
+`raw.jsonl` holds one `chain` row per object, one `slice` row per slice (restore, steps lost, signal steps, outcome, checkpoint rows) and one `move` row per isolate move in `f4`. Isolate ids are replaced by ordinals.
 
 ## Reproduce
 
 ```sh
-FOLIO_PHP_WASM_DIR=<directory with the interpreter module> node experiments/continuation-php/run.mjs P0
-FOLIO_PHP_WASM_DIR=<directory with the interpreter module> node experiments/continuation-php/run.mjs P1
+node experiments/continuation/build.ts
+node experiments/continuation/deferred/run.ts f1   # deployed arms need account variables
 node experiments/continuation/export.ts
 node scripts/analyze/continuation.ts
 node scripts/research/evidence.ts
@@ -26,6 +28,12 @@ node scripts/research/evidence.ts
 
 ## Scope
 
-Local only. The refused regions delay parks until the next admissible poll, so a region longer than one event never completes. The strict generator-region check is not met in the recorded runs; the rows show each park's reason and refusal count, and the check's reading is left to the study record.
+In the forced-abort arm the post-signal write did not land at either forced abort (slices 2 and 4; `signalWrites` in `summary.json` shows `landed` false for both). The driver's abort is a `ctx.abort()` call. The loss recorded by the job row is smaller than the steps that ran during the signal, and the summary reports both numbers. The `f4` placement cutoff causes its moves to lose the signal steps beyond 4,000; this is the design as run, not a fix.
 
-The "not met" reading used the wrong refused region. That check counted the whole generator loop as refused, which the specification got wrong. In the generator loop the first admissible poll is the consumer's `foreach` iteration, inside the loop. The park landed there, at event 42 (reason BUDGET, 26 refusals before it, in both `P1` and `P2`). The `summary.json` counts are unchanged.
+## Moves after signal stops
+
+Every isolate move in `f1` to `f4` followed a slice that ended on the signal, except the `f4` object that the platform reset (`reset: true`). The seven signal-ended moves each lost the whole slice, 33,831 to 36,456 steps. The `f2` move is the seventh signal-ended move. It follows slice 1, which ran to the signal at 34,668 steps, and it loses those 34,668 steps. It does not follow a forced abort: the forced aborts follow slices 2 and 4, and the object stayed on the same isolate across both. The earlier note listed the first, third and fourth runs and left this one out. `summary.json` lists each move with `lostStepsComputed` (previous signal steps minus the restored start) beside the raw `lost` field. The two agree on every move with a signal.
+
+## Move rate
+
+`moveRate` sums the cpu of each object's slices from its first isolate change. A slice is left out and counted in `skippedSlices` when it has no cpu, or when it ran at least 5,000 steps at a rate outside 500 to 2,000 steps per cpu-second. Three slices are left out: two in `f3`, one in `f1` object 2. The `isolate-life` and `boundary-commit` raw rows carry no per-slice cpu, so this study is the only input. No object had a later isolate change. The exposure is 782.6 CPU-s, which gives an upper bound of 3.83e-3 moves per CPU-s and a mean CPU between moves of at least 261 s.

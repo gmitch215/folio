@@ -1,20 +1,20 @@
-# Isolate Life
+# JSPI Chain
 
-How long does a Durable Object stay in one isolate under a continuous CPU chain, and what does a move cost?
+Does a JSPI suspended stack survive an alarm event boundary, and does it survive a change of isolate?
 
 ## Instrument
 
-`experiments/continuation/life` runs five objects per arm for 60 seconds of CPU each, with slices of 0.1 s (`s01`), 1 s (`s1`), 5 s (`s5`) and 1 s with a 10 s idle pause after 3 s of isolate CPU (`g`). Each slice writes a row to Durable Object storage before it burns, so a slice that completes is visible in storage.
+The same signal probe (`experiments/continuation/signal`) runs the `jspi.wat` guest, which yields through an imported function and keeps its LCG in a local. Each object chains alarm slices until the job finishes or the object changes isolate. Two variants: signal stops only, and a yield every 100 blocks.
 
 ## Rows
 
-`raw.jsonl` holds one `object` row per object and one `slice` row per slice. Isolate ids are replaced by an ordinal within each object. `startMs` is measured from the object's first slice.
+`raw.jsonl` holds one `chain` row per object and one `slice` row per slice. The `prose` row records a local `wrangler dev` run that was reported in text only, with no stored output.
 
 ## Reproduce
 
 ```sh
 node experiments/continuation/build.ts
-node experiments/continuation/life/run.ts s01    # deployed arms need account variables
+node experiments/continuation/signal/run.ts a5    # deployed arm, needs account variables
 node experiments/continuation/export.ts
 node scripts/analyze/continuation.ts
 node scripts/research/evidence.ts
@@ -22,4 +22,4 @@ node scripts/research/evidence.ts
 
 ## Scope
 
-The rows come from storage, so a slice that burned and was reset before its row update would not appear as complete; no such slice was observed. Tail records were sampled, so per-slice CPU is not reported here. The cause of the gap between a move and the next slice is not established.
+The suspended stack did not survive any isolate change in the runs recorded here. The short-slice chain moved isolate after about one second of CPU. Slice counts are small (three signal-only chains and one short-slice chain).

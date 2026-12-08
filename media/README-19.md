@@ -1,52 +1,51 @@
-# Differential Guards
+# Adaptive Routing
 
-Question: do generated programs and guard-refusal fixtures stay equal to native execution on a
-second seed, and does a guard ever refuse?
+Question: when the same conflicting call shape repeats, does running it natively after two bad runs
+recover the lost time?
 
-This extends the [differential campaign](../differential/README.md). It runs two seeds with the
-same generator and adds a family of counted loops whose 4-byte stores use a stride of 1, 2 and 4
-bytes. Strides 1 and 2 overlap at region boundaries, so the disjointness guard refuses them.
-Stride 4 does not overlap. Each loop also runs one out-of-range input that traps natively.
+Two fixture entries conflict by construction: `aliased_program` updates one word in every
+iteration and `dependent_program` reads the previous element. Each arm calls one entry 40 times in
+a row over 9 rounds (360 calls per arm), with the memory reset before each call and every result
+compared with native. Arms are native, the default route at width 8, and the same route with
+`adaptiveRouting: true`. Adaptive routing keys a call shape by entry, width, memory size and numeric
+arguments. After two runs that mostly replayed or fell back, it runs the shape natively for 16
+calls and then probes again. It is off by default.
 
 ## Results
 
-| | Seed 12648430 | Seed 464367618 |
-| --- | ---: | ---: |
-| Programs | 128 | 128 |
-| Comparisons | 6,228 | 6,228 |
-| Trapping comparisons | 2,976 | 3,008 |
-| Host exceptions | 1,024 | 1,024 |
-| Replayed regions | 3,668 | 3,701 |
-| Dispatched comparisons | 1,923 | 1,893 |
-| Native shared route | 12 | 12 |
-| Guard refusals (`guard-failed`) | 12 | 12 |
+Paired median speedup over native at width 8, with process CPU as a ratio of native CPU:
 
-All 12,456 comparisons match native in complete memory, return value, ordered host effects and
-trap or host exception identity, at widths 1, 2, 4 and 8. The earlier campaign reported zero guard
-refusals; the overlap family produces 12 per seed and each falls back to speculation with the
-native result.
+| Entry | Machine | Native | Default | Adaptive |
+| --- | --- | ---: | ---: | ---: |
+| `aliased_program` | Ryzen | 0.31 ms | 0.62x, CPU 2.7 | 0.99x, CPU 1.0 |
+| `aliased_program` | M2 Pro | 0.49 ms | 0.61x, CPU 3.1 | 0.99x, CPU 1.0 |
+| `dependent_program` | Ryzen | 1 µs | 0.003x, CPU 291 | 0.20x, CPU 3.0 |
+| `dependent_program` | M2 Pro | 1 µs | 0.003x, CPU 349 | 0.25x, CPU 3.0 |
 
-Each seed draws each of the seven grammar shapes between 13 and 30 times. The shapes cover scalar 32-bit load,
-rotate, xor and store; 64-bit load, add and store; `memory.copy`; 32-bit and 64-bit float
-load and store; saturating float-to-integer conversion; and 16-bit store with a sign-extended byte
-load and `clz`. Four input modes cross each shape: a shared destination, an aliased source, a
-destination at the page boundary and a trap. The grammar does not generate `memory.fill`,
-`memory.init`, atomic operations or SIMD, so those transformations have no generated coverage.
+Adaptive routing served 337 of 360 calls natively (`previous-conflicts`) and spent 23 on probes or
+the first two runs. It removes most of the penalty and does not remove all of it: the probes and the
+route decision still cost time on a 1 µs entry.
 
-The campaign is finite evidence of equality on these shapes. It is not a proof of correctness for
-the transformation.
+The result covers one repeated shape on two synthetic entries. A workload whose arguments change on
+every call never repeats a shape, so it gets no benefit. The option stays off by default. Enabling
+it by default needs a consumer whose call shapes repeat.
 
 ## Reproduction
 
 ```sh
-node scripts/research/differential.ts build/research/seed-12648430 128 12648430
-node scripts/research/differential.ts build/research/seed-464367618 128 464367618
+node scripts/research/graded.ts build/research/graded 9
+node scripts/research/analyze.ts build/research/graded/raw.jsonl summary.json
 ```
 
-The records ran on an Apple M2 Pro with Node 26.8.2.
+The Ryzen record ran through `scripts/research/matched.sh` with `nice -n 19`, cores 4 to 11 and a
+shared timing lock. The M2 Pro record ran unpinned on macOS. The raw files here hold the routing
+rows only; the graded cells of the same run are in [graded conflicts](../graded-conflicts/README.md).
 
 ## Artifacts
 
-- `seed-12648430.jsonl`, `seed-464367618.jsonl`: raw records.
-- `seed-12648430.summary.json`, `seed-464367618.summary.json`: totals as the campaign wrote them.
+- `ryzen.jsonl`, `m2.jsonl`: raw records, 2,160 samples each (2 entries, 3 arms, 360 calls).
+- `ryzen.summary.json`, `m2.summary.json`: paired summaries with routing reason counts.
 - `manifest.json`: byte lengths and SHA256 digests.
+
+Sources are identified by SHA256 in each environment row. The Ryzen source archive is in
+[reset-policies](../../corpus/reset-policies/source.tar.gz).

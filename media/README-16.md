@@ -1,60 +1,84 @@
-# Graded Conflicts
+# Focused Repeat
 
-Question: how does speculative execution change as the share of conflicting regions and the work
-per region vary?
+Question: is the spread in the eight-worker speedup (AES-CBC decrypt reads 7.42x in one run and 4.80x
+in a repeat) caused by the idle worker pools that the [reset-policy harness](../reset-policies/README.md)
+keeps open, or does it have another source?
 
-A batch of 64 `mix` calls from the fixture module runs as one ordered sequence. In each cell a
-fraction of the calls updates one shared word, so each of them reads what the previous one wrote
-and must replay; the rest update distinct words. The fraction takes six values (0, 1/16, 1/8, 1/4,
-1/2, 1) and the work per call takes three (16, 1024 and 65,536 rounds, about 0.1, 1.2 and 76
-microseconds on the Ryzen machine). Arms are native, forced speculation at widths 2, 4 and 8, and
-the default route at width 8, in 9 paired rounds after 2 warmups. Every sample compares complete
-memory with the native result. The study replaces the two fixed conflict cells of the
-[crossover sweep](../crossover/README.md) with a graded set.
+The reset-policy harness opens an ordinary and a `TaskPool` pool at widths 1, 2, 4 and 8 and rotates
+through all of them, so 30 worker threads exist while any one arm is timed. This study times one
+active pool at a time, with the serial run paired in the same round, and runs the idle pools only as
+a separate condition.
+
+## Method
+
+Four kernels (AES-CBC decrypt, SHA-256, LZ4 compress and xxHash32, the shortest), three reset
+policies, ordinary workers and `TaskPool`, 16 jobs of 4 operations per sample. Each cell runs 2
+warmup and 9 measured pairs, and each pair runs the serial control and the pool back to back,
+alternating which goes first. Arms per kernel and policy: width 8 alone, width 8 with the 22 idle
+worker threads of every other pool open (the original condition), and width 1 alone. The arm order
+is shuffled from the session label. Five independent sessions, each a new process, ran on the
+Ryzen machine under `nice -n 19` on cores 4 to 11. Every sample compares every return and the
+final context state with the serial result, and records the load average and the frequency of each
+allowed CPU before the timed run. The governor was `powersave`.
 
 ## Results
 
-Eight-worker forced speculation, paired median speedup over native, 65,536 rounds per call:
+Paired median speedup over the serial control, per session.
 
-| Conflicting calls | Ryzen | M2 Pro |
-| ---: | ---: | ---: |
-| 0 | 3.50x | 3.54x |
-| 1/16 | 2.81x | 3.05x |
-| 1/8 | 2.09x | 2.31x |
-| 1/4 | 1.65x | 1.77x |
-| 1/2 | 1.11x | 1.24x |
-| all | 0.74x | 0.77x |
+- **Idle pools are not the cause.** For the 24 pairs of a width-8 cell with and without the idle
+  pools, the idle-to-clean ratio of the five-session median is 0.945 to 1.253. 19 pairs are within
+  5% and 23 within 10%. The largest, xxHash32 under learned pages with ordinary workers (1.25), is
+  also the cell with the widest spread.
+- **The spread persists with a clean pool.** AES-CBC decrypt under learned pages reads 4.07x to
+  5.34x with ordinary workers and 4.00x to 4.69x with `TaskPool` across the five sessions, and the
+  five-session medians are 4.67x and 4.59x. Under the whole-arena reset it reads 2.73x to 3.05x, and
+  under the checkpoint 3.68x to 4.51x. The 7.4x reading appears once in these 20 learned-page
+  readings of that kernel (7.23x, ordinary workers with idle pools, one session) and never in a clean
+  cell.
+- **The serial control and the one-worker arms are stable for long kernels.** Serial wall time is
+  68.8 to 71.5 ms for AES decrypt in the learned-page cells. One-worker arms read 0.97x to 1.01x for
+  AES and SHA-256, and are noisy for the two shortest kernels (0.64x to 1.17x for LZ4 and xxHash32 under
+  learned pages).
+- **The variation is in the eight-worker arm and is wider under learned pages.** The ratio of the
+  largest to the smallest session median for a width-8 cell is 1.12 to 2.04 under learned pages,
+  1.06 to 1.56 under the whole-arena reset and 1.05 to 1.31 under the checkpoint. The eight
+  cells above 1.5 are all learned-page or short-kernel cells.
+- **Ordinary workers and `TaskPool` agree.** The five-session median of `TaskPool` over ordinary
+  workers is 0.89 to 1.14 across the 12 kernel and policy pairs, with no consistent sign, so the
+  spread is not specific to the pool type.
+- **The CPU frequency before a run explains part of it.** The Spearman correlation between the
+  median frequency read before a width-8 run and its wall time is negative in 9 of 12 kernel and
+  policy groups, down to -0.48 (SHA-256 under the checkpoint), and near zero for AES decrypt under
+  learned pages (-0.06). The governor was `powersave`, and the median allowed CPU read below 1 GHz
+  before 51% of the pool samples, so a 10 to 18 ms burst can start before the clock has ramped. The
+  load average of the box was about 1.2 to 3.6 during these sessions, from other work that the pinning does not exclude.
 
-Break-even lies between half and all of the calls conflicting at this region size. At 1,024 rounds
-the best cell is 0.26x on the Ryzen machine (0.23x on the M2 Pro) with no conflicts, falling to
-0.09x with all conflicting. At 16 rounds every cell is 0.02x or lower. Below about 76 microseconds
-per call, dispatch and tracking cost more than the work they distribute, whether or not the calls
-conflict.
+Reading: the 4.8x to 7.4x spread is not caused by the idle pools, and no pool type or reset policy
+reproduces the 7.4x. The evidence fits run-to-run variation of short eight-thread bursts on a shared
+box, with a measured but partial frequency effect. It does not show a defect in the eight-worker
+implementation, and it does not rule one out for the learned-page policy, whose spread is the widest.
+Quote the eight-worker AES decrypt speedup as 4x to 5x for learned pages on this machine, with
+occasional readings near 7x.
 
-Ordered validation is not the limiting cost. Its share of wall time is at most 0.3% in the
-65,536 round cells and at most 2.2% in any cell. The default route at width 8 gives similar results
-to forced speculation in every cell. The two machines agree to within about 13% in every 65,536
-round cell.
-
-Admission defaults are unchanged. The measured crossover is consistent with the existing floor of
-200,000 estimated work units, and the data does not support lowering it.
+Five sessions on one machine are a small sample, and the frequency readings come before the run and
+not during it.
 
 ## Reproduction
 
 ```sh
-node scripts/research/graded.ts build/research/graded 9
-node scripts/research/analyze.ts build/research/graded/raw.jsonl summary.json
+node scripts/research/focused.ts build/research/focused-session-1 9
+node scripts/research/analyze.ts build/research/focused-session-1/raw.jsonl summary.json
+node scripts/research/derive.ts session-spread spread.json session-*.summary.json
 ```
 
-The Ryzen record ran through `scripts/research/matched.sh` with `nice -n 19`, cores 4 to 11 and a
-shared timing lock. The M2 Pro record ran unpinned on macOS. The raw files here hold the graded
-rows only; the routing rows of the same run are in [adaptive routing](../adaptive-routing/README.md).
+`scripts/research/focused.sh SESSIONS PAIRS` runs the sessions under the timing lock with `nice -n 19`
+and cores 4 to 11.
 
 ## Artifacts
 
-- `ryzen.jsonl`, `m2.jsonl`: raw records, 810 samples each (18 cells, 5 arms, 9 rounds).
-- `ryzen.summary.json`, `m2.summary.json`: paired summaries, including validation and commit time.
+- `session-1.jsonl` to `session-5.jsonl`: raw records, 1,296 samples each.
+- `session-N.summary.json`: paired summaries, one per session.
+- `spread.json`: per-cell medians across sessions and the idle-pool ratios.
+- `before.log`: memory, disk, load and governor at the start.
+- `source.tar.gz`: the source the sessions used.
 - `manifest.json`: byte lengths and SHA256 digests.
-
-Sources are identified by SHA256 in each environment row. The Ryzen source archive is in
-[reset-policies](../../corpus/reset-policies/source.tar.gz).

@@ -1,123 +1,111 @@
-# Reset Commit
+# CPU Burn on Bare Objects
 
-What does a Durable Object reset commit, and what does the first request after a reset cost?
+Does the CPU a request burns on a bare Durable Object set whether it resets at its first storage write after a
+yield?
 
 ## Instrument
 
-A Durable Object class `M1` (`experiments/alarm-retirement/m1-worker.mjs`, config `m1-wrangler.jsonc`) runs
-each event as a sequence of writes and effects. The marker `m` and the row `y` are written before a yield,
-`x` and `z` after it. The driver (`m1-driver.mjs`, run by `m1-run.sh`) triggers a reset in the same request
-and reads the rows back from a fresh stub, once right after the reset and once 3 s later. The successor cost
-comes from the first successful read after the reset against the next read on the same object.
+A Durable Object class (`experiments/alarm-retirement/floor-worker-cpu.mjs`, config `floor-wrangler-cpu.jsonc`).
+A request makes three writes, then runs a loop of `C` nominal seconds of CPU burn in 250 ms slices. Each slice is
+followed by `scheduler.wait(1)`. It ends with one write. The loop has no storage read. The driver is
+`floor-cpu-driver.mjs`, run by `floor-cpu-run.sh`. The smoke check is `floor-cpu-smoke.mjs`. The analysis is
+`floor-cpu-analyze.mjs`.
 
-The analysis is `m1-analyze.mjs`. It reads the trial and chain records and the tail, and prints the summary.
+The measured CPU per request comes from the Durable Object invocation in `wrangler tail`. Nominal `C` is the
+requested burn. Measured CPU is the dose that the table uses.
 
 Files:
 
-- `raw-trials.jsonl`: one row per trial (`gate` and `grid` labels).
-- `raw-chains.jsonl`: one row per storage chain, arms `m1` (spec shape), `orig` (control) and `nowait`.
-- `raw-tail.jsonl`: the invocation records from `wrangler tail`, trimmed (see Limits).
-- `summary.txt`: the output of `m1-analyze.mjs` on these files.
+- `raw-cpu.jsonl`: one row per fresh request (arm, `C`, class, and the error text when the request reset).
+- `raw-warm.jsonl`: one row per warm chain, with its events in order.
+- `raw-tail.jsonl`: invocation records from the tail, trimmed (see Limits).
+- `summary.txt`: the output of `floor-cpu-analyze.mjs` on these files.
 
 ## Design
 
-| Kind    | Variant | Trigger                                                    | Chains or trials |
-| ------- | ------- | ---------------------------------------------------------- | ---------------: |
-| memory  | during  | 8 x 32 MiB held before the yield                           | 10               |
-| memory  | after   | the same memory held after `z`                             | 10               |
-| CPU     | during  | 100e9 burn units between `y` and the yield                 | 10               |
-| CPU     | after   | the same burn after `z`                                    | 10               |
-| storage | m1      | spec shape: `m`, `y`, burn, 50 ms wait, `x`, `z`, alarm    | 20 chains        |
-| storage | nowait  | `m`, `y`, burn, `x`, `z`, alarm, no yield                  | 20 chains        |
-| storage | orig    | control: `m`, burn, `x`, alarm                             | 5 chains         |
+| Arm   | Nominal C (s)              | Objects per cell | Trials or chains | Notes                                  |
+| ----- | -------------------------- | ---------------: | ---------------- | -------------------------------------- |
+| none  | 0, 0.25, 0.5, 1, 2, 4      | 10               | 60 trials        | no alarm                               |
+| alarm | 0, 0.25, 0.5, 1, 2, 4      | 5                | 30 trials        | unawaited `setAlarm(now + 15 s)` before the loop |
+| warm  | 1                          | 5 chains         | 5 chains of 6 events | no alarm, back-to-back requests on one object |
+
+Arms `none` and `alarm` ran shuffled together, one request at a time. The warm arm ran after them.
+
+The storage-yield arm and the alarm-cadence arm were specified but did not run (see Limits).
 
 ## Results
 
-Rows of the killed event, read from a fresh stub. The prediction for each kind is that rows committed before
-the last yield survive.
+Reset rate per nominal `C`, fresh objects. The interval is Wilson 95%. Median measured CPU is the median
+Durable Object CPU time for the cell, in milliseconds.
 
-| Kind    | Variant | Event result at the caller                  | Rows after the reset | Rows 3 s later |
-| ------- | ------- | ------------------------------------------- | -------------------- | -------------- |
-| memory  | during  | memory limit, 10 of 10                      | `my`: 10             | `my`: 10       |
-| memory  | after   | memory limit, 10 of 10                      | `mxyz`: 10           | `mxyz`: 10     |
-| CPU     | during  | storage timeout text, 10 of 10              | none: 10             | none: 10       |
-| CPU     | after   | storage timeout text 4, CPU text 6          | `my`: 10             | `my`: 10       |
+| Arm   | C (s) | n  | Resets | Rate  | Interval        | Median measured CPU (ms) |
+| ----- | ----: | -: | -----: | ----: | --------------- | -----------------------: |
+| none  | 0     | 10 | 0      | 0.0%  | 0.0% to 27.8%   | 1                        |
+| none  | 0.25  | 10 | 0      | 0.0%  | 0.0% to 27.8%   | 315                      |
+| none  | 0.5   | 10 | 0      | 0.0%  | 0.0% to 27.8%   | 492                      |
+| none  | 1     | 10 | 2      | 20.0% | 5.7% to 51.0%   | 559                      |
+| none  | 2     | 10 | 0      | 0.0%  | 0.0% to 27.8%   | 658                      |
+| none  | 4     | 10 | 5      | 50.0% | 23.7% to 76.3%  | 1045                     |
+| alarm | 0     | 5  | 0      | 0.0%  | 0.0% to 43.4%   | 0                        |
+| alarm | 0.25  | 5  | 0      | 0.0%  | 0.0% to 43.4%   | 227                      |
+| alarm | 0.5   | 5  | 0      | 0.0%  | 0.0% to 43.4%   | 498                      |
+| alarm | 1     | 5  | 0      | 0.0%  | 0.0% to 43.4%   | 526                      |
+| alarm | 2     | 5  | 0      | 0.0%  | 0.0% to 43.4%   | 664                      |
+| alarm | 4     | 5  | 3      | 60.0% | 23.1% to 88.2%  | 1038                     |
 
-Storage chains:
+Warm arm, C = 1 s, no alarm. Five chains of six events each. Each chain reset once, at event 2 (one chain), 3
+(two chains) or 4 (two chains). The next ok event after each reset had a new isolate id.
 
-| Arm     | Chains with a reset (Wilson 95%)   | Rows of the reset event                | Other stops                                  |
-| ------- | ---------------------------------- | -------------------------------------- | -------------------------------------------- |
-| m1      | 0 of 20 `Internal error` (0 to 16.1%) | none                                | 18 code-update resets, rows `my`: 18         |
-| nowait  | 20 of 20 (83.9% to 100%)           | `mxyz`: 19, none: 1                    | none                                         |
-| orig    | 4 of 5 (37.6% to 96.4%)            | `mx`: 4                                | none                                         |
+Every reset carries the text `Durable Object reset because its code was updated.`, raised at
+`floor-worker-cpu.mjs:56:7`, and every reset is marked `codeUpdated=true` in the summary. There are 15 resets in
+total: 10 fresh and 5 warm.
 
-In every arm, no ok event before a stop was missing a row: the full set is `mxyz` for `m1` and `nowait`, and `mx`
-for `orig`. The counts are 313, 268 and 93 ok events.
-
-Successor cost, from the first successful read after the reset. Medians in milliseconds; `n` is the number of
-trials with a CPU reading from the tail. Every first read succeeded on the first attempt.
-
-| Source         | n  | First wall | Warm wall | First CPU (n)  | Warm CPU (n)  | Instance changed at +3 s |
-| -------------- | -: | ---------: | --------: | -------------- | ------------- | -----------------------: |
-| memory during  | 10 | 231        | 37        | 0 (10)         | 0 (9)         | 0                        |
-| memory after   | 10 | 207        | 38        | 0 (10)         | 0 (10)        | 0                        |
-| CPU during     | 10 | 205        | 43        | 1 (10)         | 0 (10)        | 0                        |
-| CPU after      | 10 | 168        | 45        | 1 (10)         | 0 (10)        | 0                        |
-| storage orig   | 4  | 229        | 59        | n/a (0)        | n/a (0)       | 0                        |
-| storage nowait | 20 | 244        | 49        | 1 (3)          | n/a (0)       | 0                        |
+Post hoc reading, not a prediction test. The fresh resets separate on measured CPU at about 1 s. The 8 requests
+at nominal C = 4 that measured 1,038 ms or more all reset, and the 7 requests at C = 4 below 1,000 ms (882 to 997
+ms) were all ok. Two C = 1 resets measured 128 ms and 1,017 ms. The 128 ms reset does not fit the split. This
+split was read from these same rows, so it needs a new run to test it.
 
 ## Reading
 
-A reset keeps what was committed before the last yield and drops what came after it. Memory resets kept the
-marker and the row before the yield in every trial, with or without an await. CPU kills kept rows only when an
-await had committed them first. The CPU AFTER cell kept `m` and `y` in 10 of 10 trials, and the CPU DURING
-cell kept none of them.
+Nominal C is not the dose. At C = 4 the median measured CPU was about 1 s, so one 250 ms slice used about 60 ms
+of CPU. Measured CPU is the axis for the comparison.
 
-For storage resets, rows of one event landed together or not at all: 19 of 20 `nowait` resets kept `mxyz`,
-and the one other kept none. The spec shape stopped with a code-update error in 18 of 20 chains and kept the
-marker while dropping the effect.
+Resets were rare below C = 2 and about half at C = 4 (8 of 15 fresh requests, with the alarm arm and the none
+arm together). The pattern rose with measured CPU but was not monotone: in the none arm, C = 2 had 0 of 10 resets
+and C = 4 had 5 of 10. The timer-arm prediction (resets near 0 for C up to 0.5 s and near 1 from C = 2 s) did not hold.
+Resets and non-resets overlap in measured CPU below about 1 s.
 
-The median CPU of the first request after a reset was 0 or 1 ms, which the tail's whole-millisecond reading
-cannot separate from a warm read. Its
-median wall time was about 120 to 195 ms above the warm read. No first read failed, so no retry window was
-needed in any trial.
+The alarm arm at C = 4 (3 of 5) against the none arm (5 of 10) does not separate at this n.
 
 ## Limits
 
-- The spec shape never produced an `Internal error` reset. Its stops were code-update errors. The `nowait`
-  arm was added after that result, with the same rows and burn and no yield. It is a design change, and the
-  spec shape's data stays in the table.
-- The control arm (`orig`, 5 chains) is not in the original design.
-- The memory trigger is 8 chunks of 32 MiB held in one request. The CPU trigger is 100e9 burn units. The burn
-  unit was not calibrated.
-- CPU readings come from the tail, which lost events. Successor CPU for storage resets rests on 3 samples
-  (`nowait`) and none for the control. The wall times are complete.
-- A reset is counted when the caller receives the error. The reset event returns no body, so the instance
-  id before and after a memory or CPU reset is not compared. The instance id was equal at the first read and
-  at +3 s in all 40 trials.
-- The control arm has 5 chains, so its interval is wide. The memory and CPU cells have 10 trials each, and
-  their reset counts (10 of 10) carry a lower bound of 72.2% under the Wilson 95% interval.
-- The tail was trimmed with `tail-trim.mjs`. The trimmed file gives the same analyzer output as the full tail.
-  The one difference is the header count of tail records, which counts the trimmed records.
+- The storage-yield arm and the alarm-cadence arm did not run. The second run's smoke gate required the clock
+  to advance over storage yields, and it did not. No driver ran, so those arms have no data.
+- The warm arm has 5 chains. Per-event CPU for warm requests is partial because the tail lost some invocation
+  records. Cumulative CPU per chain is not computed.
+- The burn unit was not calibrated. The `cpuMs/slice` column in the summary is measured CPU per slice, not the
+  250 ms of the design.
+- All resets are code-update resets. This study does not test the storage-reset class of the other studies.
+- The 1 s split is post hoc (see Results). It is a hypothesis for a later run.
+- The tail was trimmed with `tail-trim.mjs`. The trimmed tail gives the same analyzer output as the full tail.
 
 ## How to Reproduce
 
-Summary, from the repository root:
+From the repository root, with Node 26 or later:
 
 ```sh
 d=$(mktemp -d)
-cp results/continuation/reset-commit/raw-trials.jsonl "$d/trials.jsonl"
-cp results/continuation/reset-commit/raw-chains.jsonl "$d/chains.jsonl"
-node experiments/alarm-retirement/m1-analyze.mjs "$d" results/continuation/reset-commit/raw-tail.jsonl \
-	> results/continuation/reset-commit/summary.txt
+cp results/continuation/cpu-bare-objects/raw-cpu.jsonl "$d/cpu.jsonl"
+cp results/continuation/cpu-bare-objects/raw-warm.jsonl "$d/warm.jsonl"
+node experiments/alarm-retirement/floor-cpu-analyze.mjs "$d" results/continuation/cpu-bare-objects/raw-tail.jsonl \
+	> results/continuation/cpu-bare-objects/summary.txt
 ```
 
-The raw tail is made from the `wrangler tail --format json` output of the run's Worker:
+The raw tail is made from the `wrangler tail --format json` output of the deployed Worker:
 
 ```sh
-node experiments/alarm-retirement/tail-trim.mjs <tail-full.jsonl> <tail-nowait.jsonl> \
-	> results/continuation/reset-commit/raw-tail.jsonl
+node experiments/alarm-retirement/tail-trim.mjs <tail.jsonl> > results/continuation/cpu-bare-objects/raw-tail.jsonl
 ```
 
-The deployed runs need a Cloudflare account and the `wrangler` CLI. The harness deploys one Worker, runs
-`m1-driver.mjs` in one of the modes `smoke`, `full` or `nowait`, and deletes the Worker in its exit trap.
+The deployed run needs a Cloudflare account and the `wrangler` CLI. `floor-cpu-run.sh` deploys one Worker, runs the
+smoke check and the driver, and deletes the Worker in its exit trap.

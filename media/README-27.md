@@ -1,39 +1,43 @@
-# Actual Drupal configuration eligibility
+# Initializer Repeat
 
-The consumer's current renewal code expands image reuse from **7/13 strict
-configuration matches to 12/13 cases with config/entity reset**. All 39 safe-arm
-first-render comparisons equal native status and normalized HTML. The enabled-module
-change falls back to a fresh boot. The deliberately unguarded arm serves stale
-site-name and theme-color output, demonstrating why admission or reset is needed.
+Question: do the initializer timings of the [initializer study](../corpus/README.md) hold when
+nothing else runs on the host?
 
-| Change                             | Exact config key | Module key plus reset | Verified response |
-| ---------------------------------- | ---------------- | --------------------- | ----------------- |
-| Base                               | Image            | Image                 | 200               |
-| Site name, email, timezone         | Fresh boot       | Image                 | 200               |
-| Favicon setting, theme color       | Fresh boot       | Image                 | 200               |
-| Enable `ban` module                | Fresh boot       | Fresh boot            | 200               |
-| Maintenance state                  | Image            | Image                 | 503               |
-| Cache invalidation, alias, content | Image            | Image                 | 200               |
-| Private key, settings salt         | Image            | Image                 | 200               |
+The earlier run overlapped other local work. This repeat runs the same three arms on the 21 fixed
+corpus initializers, 15 paired rounds each: conventional initialization, a fresh instance followed
+by `applyImage`, and a whole-memory application cache.
 
-These are thirteen selected configurations and 52 executions, not a production
-eligibility percentage. A settings change can leave this route's HTML unchanged;
-the case proves admission and observed rendering under that change, not every
-possible use of that setting. Module, glue, pack and host inputs are pinned.
+## Results
 
-The safe arms reproduce each case's independently booted key/salt hashes; 32
-restored RNG triples and four login form IDs are unique in this cohort. All stream
-and handle replays succeeded and renewal reported no errors. This is narrower than
-arbitrary extension replay safety. See the [method](../../../experiments/bootimage/research/METHOD.md).
+Paired median speedup over conventional initialization on the Ryzen machine:
 
-| Artifact                       | Contents                                                                   |
-| ------------------------------ | -------------------------------------------------------------------------- |
-| [raw.jsonl](raw.jsonl)         | Environment, pinned hashes and 52 samples, including the unsafe arm        |
-| [summary.json](summary.json)   | Eligibility, equality, replay checks and derived statistics                |
-| [phases.json](phases.json)     | Per-arm descriptive medians; mixed configurations are not a scaling cohort |
-| [source.tar.gz](source.tar.gz) | Public harness and measured library/helper sources                         |
+| Arm | Isolated repeat | Earlier run |
+| --- | ---: | ---: |
+| Image restore | 1.08x to 1.40x | 1.00x to 2.05x |
+| Application cache | 0.52x to 0.94x | 0.69x to 1.20x |
 
-Reproduce with the [research harness](../../../experiments/bootimage/research/README.md).
-The raw-file SHA256 is recorded in the summary. Interpreter/glue and the private
-consumer renewal source are identified by digest; raw heaps and databases are not
-published. Do not replace this record when rerunning.
+Restoring an image after instantiation is modestly faster than running these initializers. The
+application cache is slower than initializing on every kernel. The earlier run overstated both, so
+use these figures for the corpus. They say nothing about the PHP image, whose
+[lifecycle](../lifecycle/README.md) saving comes from a much larger initialization.
+
+All 945 samples match: complete memory and returns equal across arms. All 21 bake attempts refuse
+the module's start section, so `applyImage` after a fresh instantiation is the route measured.
+
+## Reproduction
+
+```sh
+node scripts/research/boot-eligibility.ts build/research/initializer 15
+node scripts/research/analyze.ts build/research/initializer/raw.jsonl summary.json
+```
+
+The record ran through `scripts/research/matched.sh` on Linux with Node 26.10.0, `nice -n 19`,
+cores 4 to 11 and a shared timing lock.
+
+## Artifacts
+
+- `ryzen.jsonl`: raw records, 945 samples.
+- `ryzen.summary.json`: paired summary.
+- `manifest.json`: byte lengths and SHA256 digests.
+
+The source archive is in [reset-policies](../../corpus/reset-policies/source.tar.gz).

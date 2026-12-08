@@ -1,49 +1,52 @@
-# Range Lanes
+# Lane Concurrency
 
-Question: does a managed pool that ships learned byte ranges to lane objects beat a full snapshot copy, and does it beat serial execution as the kernel grows?
+Question: when a coordinator issues four lane calls at once, do they overlap on the deployed platform, and which lane type restores overlap when they do not?
 
 ## Method
 
-`ManagedFolio` runs a partitioned kernel (`main(base, waves, rounds)`: four 16 KiB partitions per wave, each in its own call, `rounds` of an integer mixing step per word) over four lanes. The owner holds the canonical memory and ships the byte ranges a footprint cache learned. A lane runs the tracked module on a private memory that is zero outside the shipped ranges and returns its reads, writes and any read outside what was shipped. The owner recomputes escapes from the returned read set, widens the footprint and retries up to three rounds, then falls back to a snapshot or to serial. The kernel is run at 1,024, 4,096, 16,384 and 65,536 rounds.
+One coordinator Worker, four lane Workers reached by service binding, and a Durable Object namespace of four instances, deployed on a paid account, measured and deleted. Each lane runs a pure Wasm loop whose length is set by a `rounds` argument and returns its checksum, which the driver checks against the same loop in JavaScript. The levels are about 100 ms and about 380 ms of CPU per call, calibrated from client wall minus the empty-loop wall because a Worker's clock does not advance during a loop.
 
-Arms per arena (128 KiB to 32 MiB, zero and random fill): `snapshot` (a full memory copy per lane call), `ranges-cold`, `ranges-warm` (a reused pool with a learned footprint) and `serial` on the owner. Three measured rounds after two warmups. Lanes are four service-bound Workers or four Durable Object instances (`FOLIO_RANGES_LANES=do`). All runs are on a paid account, deployed, measured and deleted.
+Five arms, each run alone (one call) and four at once, 12 repetitions after one warmup, arms interleaved and rotated per repetition:
 
-## Results at 8 MiB
+- `worker`: four different lane Workers over service bindings.
+- `worker-one`: one lane Worker called four times at once.
+- `do-same`: four Durable Object instances in default placement.
+- `do-hint`: four Durable Object instances, each created with a different `locationHint`.
+- `direct`: four separate top-level requests, no coordinator.
 
-Median client wall in ms, zero and random fill; the last column is serial over `ranges-warm`.
+The overlap index is the wall of four calls at once minus the empty-loop wall, over the same for one call. 1.0 is full overlap and 4.0 is fully serialized. Lane CPU over wall comes from `wrangler tail` events (`cpuTime` and `wallTime` per invocation), joined to calls by a log line. The rule, fixed before the run in [METHOD.md](../../../experiments/concurrency/METHOD.md): an arm overlaps when the index is at most 1.5 and CPU over wall is at least 0.8.
 
-| Record | Lanes | Rounds | Serial | Ranges warm | Serial over warm |
-| --- | --- | --- | --- | --- | --- |
-| `service-1024` | Workers | 1,024 | 136 / 134 | 231 / 236 | 0.59 / 0.57 |
-| `service-4096` | Workers | 4,096 | 428 / 434 | 428 / 363 | 1.00 / 1.20 |
-| `service-16384` | Workers | 16,384 | 1,675 / 1,691 | 1,211 / 1,213 | 1.38 / 1.39 |
-| `object-16384` | Durable Objects | 16,384 | 1,830 / 1,762 | 1,144 / 1,066 | 1.60 / 1.65 |
-| `object-65536-default-fuel` | Durable Objects | 65,536 | 6,936 / 7,592 | 8,269 / 8,444 | 0.84 / 0.90 |
-| `object-65536-raised-fuel` | Durable Objects | 65,536 | 7,294 / 7,403 | 3,694 / 3,710 | 1.98 / 2.00 |
+## Results
 
-- Every returned sample was exact: the digest of the final memory equalled the serial run's. Ranges shipped about 0.1% to 0.2% of the snapshot's bytes at 8 MiB, and a 32 MiB arena ran in ranges mode where snapshot mode cannot send it.
-- `ranges-warm` took 0.36 to 0.79 of the snapshot arm's wall at 8 MiB.
-- Service-bound Workers do not overlap CPU work ([lane-concurrency](../lane-concurrency/README.md)); Durable Object lanes do. That is the difference between the Worker rows and the first Durable Object row.
-- `object-65536-default-fuel`: the speculative fuel default (100,000,000 back-edges per call, `ManagedFolio` option `fuel`) is below the 268 million a 65,536-round call needs. Every call exhausted its fuel and reported `fallbacks: 4`, and the owner re-ran the whole kernel serially, so the owner's tail CPU (6.2 to 6.9 s) equals the serial arm's. `object-65536-raised-fuel` raised `fuel` to its maximum (1,000,000,000) for the run and left the default unchanged; the owner's CPU was 78 to 81 ms.
-- A 65,536-round Worker-lane run aborted partway after client `fetch failed` errors and has no summary, so it is not recorded here.
-- Failures in `object-65536-raised-fuel`: nine requests received no response (`fetch failed`) and one snapshot-arm request returned a platform 500. No returned sample failed its digest check.
+| Arm | Index at 100 / 380 ms | Lane CPU over wall | Rule |
+| --- | --- | --- | --- |
+| `worker` | 4.07 / 3.87 | 0.27 | fails |
+| `worker-one` | 4.13 / 3.94 | 0.28 / 0.25 | fails |
+| `do-same` | 1.42 / 1.42 | 0.94 / 0.98 | passes |
+| `do-hint` | 1.86 / 1.81 | 0.57 / 0.83 | fails |
+| `direct` | 1.84 / 1.48 | 0.99 / 1.00 | passes at 380 ms only |
+
+Four calls to four different service-bound Workers took about four times as long as one call, with lane CPU at 27% of lane wall. Four Durable Object instances took about 1.4 times as long as one call. Location hints placed the objects in different data centers and added round-trip time without improving overlap. The run created and deleted its own scripts and Durable Object class. The coordinator's data center was IAD, and the default-placement objects landed in IAD and EWR.
 
 ## Scope
 
-- One account, one coordinator location, three rounds per cell, one kernel. The kernel touches two memory words per 4,096 rounds of arithmetic, so it measures transport and overlap, not tracking cost.
-- Lane CPU for Durable Object calls was not delivered by `wrangler tail`, so the Durable Object rows carry owner CPU and wall only.
-- The lane-concurrency run suggests up to about 2.8 times of overlap for four Durable Object lanes; 2.0 times was observed here and the difference is not explained.
-- Whether a Durable Object stub call counts toward the 32-invocation per-request limit is not stated in the documentation; the plan counts every lane call.
+- One account and one coordinator location. The platform documentation says service-bound Workers run on the same thread by default and that objects of one class can share an isolate; this run measures what those two lane types did over 12 repetitions and is not a guarantee.
+- An earlier probe with a 4 ms kernel reported an index of 1.42 for service-bound Workers ([ordinary-worker-lanes](../ordinary-worker-lanes/README.md)). It does not reproduce at 100 and 380 ms, and the cause was not isolated.
+- Tail event coverage was 25% to 100% by cell; cells with low coverage carry the CPU over wall from the events that arrived.
+- The raw tail events here keep only timing, outcome, route and data center. Client addresses, headers and locations were removed at export.
 
 ## Artifacts
 
-Each record directory holds `raw.jsonl`, `tail.jsonl`, `summary.json` and `environment.json`. Tail events keep timing, outcome, route and data center only.
+- `run/raw.jsonl`: every cell, failures included.
+- `run/tail.jsonl`: one scrubbed tail event per line.
+- `run/summary.json`: rows, verdicts, leftovers and foreign changes.
+- `run/environment.json`: the run record, the calibration and the recorded placement.
 
 ## Reproduction
 
 ```sh
-node experiments/ranges/prepare.ts
-FOLIO_RANGES_LANES=do FOLIO_RANGES_PLAN=paid FOLIO_RANGES_KERNEL=65536 FOLIO_RANGES_ROUNDS=3 \
-  FOLIO_RANGES_FUEL=1000000000 FOLIO_RANGES_RECORD=<name> node experiments/ranges/run.ts
-node scripts/research/lane-evidence.ts experiments/ranges/runs/<run> results/managed/range-lanes/<record>
+node experiments/concurrency/prepare.ts
+node experiments/concurrency/run.ts --dry-run
+FOLIO_CLOUDFLARE_ACCOUNT_ID=... FOLIO_CLOUDFLARE_API_TOKEN=... node experiments/concurrency/run.ts
+node scripts/research/lane-evidence.ts experiments/concurrency/runs/<name> results/managed/lane-concurrency/run
 ```

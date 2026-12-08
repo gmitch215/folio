@@ -1,39 +1,35 @@
-# Deferred Chain
+# Boundary Commit
 
-Does a checkpoint written only on the same isolate, with the signal stopping each event, keep a chain exact? What does the first isolate move lose?
+Does committing a checkpoint at the end of every budget-stopped event, with the commit written inside a transaction that rolls back when the signal is raised, keep a chain exact across isolate moves?
 
 ## Instrument
 
-`experiments/continuation/deferred` runs a 120,000-step chain in five arms:
-
-- `f0`: local, 3,000 steps, drops at slices 7, 15 and 22.
-- `f1`: three deployed objects, signal stops, deferred checkpoints.
-- `f2`: forced aborts after slices 2 and 4.
-- `f3`: mid-event checkpoints with a budget.
-- `f4`: placement, 500-step checkpoints until 4,000 steps, then signal stops.
+`experiments/continuation/deferred` with the `bc` mode. The budget starts at 1,000 or 2,000 steps, doubles after each commit, falls to 0.7 of the steps at the first signal, and then grows 2% per commit. `g0` is a local run with a simulated signal at step 5,000 and a cut in the commit of event 6. `g1` is three deployed objects running 120,000 steps with no forced loss.
 
 ## Rows
 
-`raw.jsonl` holds one `chain` row per object, one `slice` row per slice (restore, steps lost, signal steps, outcome, checkpoint rows) and one `move` row per isolate move in `f4`. Isolate ids are replaced by ordinals.
+`raw.jsonl` holds one `event` row per event, with the stop reason (`commit`, `signal`, `cut`, `final`), the budget before and after, the end step and the number of rows written. The `g1` events come from the retrace file; the first trace file lacks the event-1 end for two objects. Isolate ids are replaced by ordinals.
+
+`raw-driver.jsonl` holds one `object-final` row per object: the driver's comparison of the final value and the memory SHA-256 with the reference (30,000 steps for `g0`, 120,000 for `g1`). The driver kept the two booleans, not the values, so the rows carry the match results and the reference values.
 
 ## Reproduce
 
 ```sh
 node experiments/continuation/build.ts
-node experiments/continuation/deferred/run.ts f1   # deployed arms need account variables
+node experiments/continuation/deferred/run.ts g1   # deployed arm, needs account variables
 node experiments/continuation/export.ts
 node scripts/analyze/continuation.ts
 node scripts/research/evidence.ts
 ```
 
+`export.ts` writes `raw-driver.jsonl` from `runs/g0.json`, `runs/g1.json` and `runs/reference.json`. The `g1` object ordinals follow the key order of `runs/g1-bc-retrace.json`, the same order the event rows use.
+
 ## Scope
 
-In the forced-abort arm the post-signal write did not land at either forced abort (slices 2 and 4; `signalWrites` in `summary.json` shows `landed` false for both). The driver's abort is a `ctx.abort()` call. The loss recorded by the job row is smaller than the steps that ran during the signal, and the summary reports both numbers. The `f4` placement cutoff causes its moves to lose the signal steps beyond 4,000; this is the design as run, not a fix.
+All three moves in the deployed arm followed a commit. No move followed a signal stop, so that boundary is not measured. The end step for two first events comes from the checkpoint note because the end note was missing from the tail; the export records which source each row used.
 
-## Moves after signal stops
+## Moves and loss
 
-Every isolate move in `f1` to `f4` followed a slice that ended on the signal, except the `f4` object that the platform reset (`reset: true`). The seven signal-ended moves each lost the whole slice, 33,831 to 36,456 steps. The `f2` move is the seventh signal-ended move. It follows slice 1, which ran to the signal at 34,668 steps, and it loses those 34,668 steps. It does not follow a forced abort: the forced aborts follow slices 2 and 4, and the object stayed on the same isolate across both. The earlier note listed the first, third and fourth runs and left this one out. `summary.json` lists each move with `lostStepsComputed` (previous signal steps minus the restored start) beside the raw `lost` field. The two agree on every move with a signal.
+The three moves in `g1` each lost 0 steps. A move's loss is the previous event's end step minus the start step of the event that restored the manifest. `summary.json` lists each move with `lostSteps` and the source of the previous end.
 
-## Move rate
-
-`moveRate` sums the cpu of each object's slices from its first isolate change. A slice is left out and counted in `skippedSlices` when it has no cpu, or when it ran at least 5,000 steps at a rate outside 500 to 2,000 steps per cpu-second. Three slices are left out: two in `f3`, one in `f1` object 2. The `isolate-life` and `boundary-commit` raw rows carry no per-slice cpu, so this study is the only input. No object had a later isolate change. The exposure is 782.6 CPU-s, which gives an upper bound of 3.83e-3 moves per CPU-s and a mean CPU between moves of at least 261 s.
+`finalMatch` holds for every object: 3 of 3 in `g1` against the 120,000-step reference, and 1 of 1 in `g0` against the 30,000-step reference. The summary counts objects whose final value and SHA-256 both matched (`finalMatch.finalAndShaMatch`).

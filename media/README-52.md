@@ -1,33 +1,40 @@
-# Derived Checkpoints
+# Derived Codec
 
-How many bytes does a derived checkpoint store write and keep on real linear-memory chains, against the plain page store, and what do commit and restore cost?
+Does the library's page codec, compiled to Wasm from the engine's `codec.c`, give the same sizes as the engine's native codec and round-trip every page, and what does it cost per page?
 
 ## Instrument
 
-`scripts/research/derived-checkpoints.ts` family of harnesses (Node 26.10, Linux, in-memory `node:sqlite`, one chain per process under `nice -n 19`, the box shared with other work) over the 32 multi-image chains imported from Drupflare's and gmux's local harnesses: Drupal and Thunder request chains, varbase chains and three gmux machine chains. A chain that restarts its process is split at the size drop, giving 49 segments. Each image is loaded into a `WebAssembly.Memory` and `saveCheckpoint`ed in order into the store under test; the last image of every segment, and every fourth image of one, is restored into a fresh memory and compared byte for byte.
+Two harnesses, both on Node 26.10 on Linux (Ryzen 9 9900X).
 
-The module image is the instantiate image of the module the chain ran (99.6% of its pages equal the boot image on the PHP chains; the gmux kernel has no active data segments, so its image is empty). `A` is the plain `sqlCheckpointStore`, 64 KiB pages. Run 4 compares the first design (`D0`, no whole-block zstd and no bloat rule), the defaults of that time (`D1`, `maxBloat` 1, zstd 6) and two isolating configurations. Run 6 adds the XOR block and tries `maxBloat` 0.5 (`N1`), 0.25 (`N2`), 1 (`N3`) and zstd level 9 (`N4`). Run 5 is one long single-process chain at `maxChain` 16 without the bloat rule, for restore against depth. The gmux rows come from a booted machine checkpointed three times (idle shell, after a command, mid-pipeline), with the kernel and BusyBox builds of the gmux repository.
+`experiments/derived-engine/tools/f1ref.c`, compiled against the engine's objects, reads pages and writes one record each: the page, its index, whether a parent page and a module page apply, and the native `dm_codec_cost` of each member of the library's catalog with the minimum member. `scripts/research/derived-replay.ts` encodes every page with `createPageCodec()`, decodes the frame with both `createPageCodec` and `createPageDecoder`, and checks that the frame's size equals the native cost of the member it names, that the member is the native minimum among the members the context allows, and that the page round-trips. The context mirrors the library's call: the page index, a parent only when given, a module page only when given, `lag_c` 3, no liveness mask.
+
+`scripts/research/derived-bench.ts` times a stratified sample (500 zero, 500 constant and 250 each of module, temporal, w32, w64, zstd and raw, 2,500 pages) pinned to one core, in V8's default tier, after three warm passes, as the median of seven calls per page. Medians and 99th percentiles are over pages.
+
+## Pages
+
+1,746,495 pages from three sources: the hard-page pool of the corpus runs (training and validation splits; the frozen test split was never read), every image of the imported Drupal, Thunder, varbase and gmux chains with each page against the same page of the previous image as its parent (WordPress chains excluded), and synthetic zero, constant, counter, text and random pages. The imported chains carry no module pages because no instantiate image was extracted for them, so the module member is exercised by the pool and the synthetic pages only. Corpus run snapshots outside the pool were not sampled.
 
 ## Rows
 
-`raw.jsonl` has a `segment` row per run, segment and configuration: bytes written, bytes stored at the end, rows, block counts and bytes by kind, commit and restore times per checkpoint, and exactness. `gmux-machine` and `gmux-strategy` rows hold the machine checkpoints.
+`raw.jsonl` has one `f1` row (the replay summary on the final modules, with per-group counts) and three `f3` rows: the first fast-path attempt that failed the decode limit, and two runs on the final modules about twenty minutes apart.
 
 ## Reproduce
 
 ```sh
-node scripts/research/derived-checkpoints-export.ts raw.jsonl run4=DIR run5=DIR run6=DIR
+node scripts/build/derived.ts --write
+# build f1ref against the engine objects, list the images, then
+node scripts/research/derived-replay.ts records.bin results.json
+node scripts/research/derived-bench.ts records.bin bench.json
 node scripts/analyze/derived.ts
 node scripts/research/evidence.ts
 ```
 
 ## Scope
 
-The varbase chains rewrite much of a heap between requests, and no store here does much for them. The byte-weighted figure is dominated by the long gmux chains, whose memory is mostly zero; the chain median is the less flattering figure and both are reported. Times come from a shared box and carry load noise. The plan counted 28 chains and the data has 32 multi-image chains, so every figure is read over all 32. Chains here are four to twenty-four checkpoints long; behavior over thousands of commits is in [derived-soak](../derived-soak/README.md). The gmux machine is 127 MiB, not the 64 MiB of gmux's own checkpoint table, and the Katybug and fork-heavy sequences were not run through the machine harness.
+One machine, the box shared with other work (load average about 7 during the final runs), and Node's default tier. The 1,000,000-page replay is the registered fidelity gate; the replay was repeated on three builds of the modules and passed on each. The round-trip comparison has no negative control; the size comparison does (50 deliberately altered records were flagged).
 
 ## Findings
 
-Against the plain store, the final configuration (`N2`: eight deltas at most, `maxBloat` 0.25, whole-block zstd level 6, the XOR block) writes 6.87 times fewer bytes byte-weighted, 8.03 times at the chain median, and holds 4.76 times fewer bytes at the end of a chain byte-weighted and 4.57 times at the chain median. The weakest chain is 2.18 times. By family, stored and written ratios are 4.7 and 8.1 on the Drupal and Thunder chains, 3.3 and 4.6 on the varbase chains and 79.5 and 46.0 on the gmux chains. All 2,232 restores in run 6 equal the checkpointed memory byte for byte.
+The replay covers 1,746,495 pages with no mismatch of any kind: no size difference, no non-minimal pick, no round-trip failure through either the codec or the decoder, and no ties. The library's frames total 1,954,244,638 bytes, equal to the native minimum. Members chosen: zstd 724,386, zero 509,622, temporal 401,956, raw 50,853, w32 37,313, module 12,021, w64 6,349, const 3,995.
 
-The first design (`D0`, per-page frames and `maxChain` only) held 2.18 times fewer bytes and wrote 5.97 times fewer. In run 4 the whole-block zstd form alone (`D3` against `D0`) cut written and stored bytes by about 26%. The bloat rule alone (`D2` against `D0`) raised written bytes by about 13% and cut stored bytes by about 33%, and it raised written bytes on five chains by 3% to 26%. Run 6 varied the rule: `maxBloat` 0.5 held 4.65 times fewer than plain, 0.25 held 4.76 and 1 held 4.50, with written ratios 7.07, 6.87 and 7.30. Zstd level 9 held 4.69 times fewer than plain at a higher commit time. The XOR block holds 1.9% of block bytes at `maxBloat` 0.5 and 4.9% of delta-row bytes, from 0.2% on one varbase chain to 37.6% on one Thunder chain, and never appears in a keyframe row because a keyframe has no parent. The engine's match predictor would have covered at most 1.46% of the derived stream on any chain, 0.3% at the median, which is under the 2% the plan required to port it.
-
-Commit wall time in run 6 has a median of 488 ms over segments for the final configuration, with eight varbase segments above one second at the median, a slowest median of 2.6 s and a slowest single commit of 3.5 s; encoding the changed pages is the cost. Restore wall time is at most 205 ms. In the one long chain at `maxChain` 16, restore stayed between 52 and 88 ms from zero to sixteen delta rows, with one sample at most depths. On the gmux machine the derived blocks of the second and third checkpoints are 40,660 and 35,411 bytes, against 375,754 and 355,779 for packed pages deflated, and the first checkpoint is 1,305,059 bytes against 1,138,393. Each restored memory equals its checkpoint and the machine continues; the machine's own kernel has no active data segments, so its first checkpoint has no module predictor.
+On the final modules the decode median is 1.21 us per page and the 99th percentile 5.69 us (5.72 us in the second run), against limits of 6 and 20. The encode median is 14.37 us (14.30 in the second run), against 30. Per member the decode medians are 0.13 to 0.14 us for zero and raw, 0.24 us for module, 0.16 us for temporal, 1.28 us for constant, 2.95 us for w64, 3.34 us for w32 and 5.16 us for zstd. The first fast-path build had a decode 99th percentile of 20.56 us, over the limit, because its w64 escape codes read bit by bit; the final modules read them in words. The decoder module uses 95,808 bytes of its persistent pool and 393,216 bytes of Wasm memory, and the codec module 1,490,592 bytes and 1,835,008 bytes.

@@ -1,23 +1,33 @@
-# Changed-Page Reset
+# Varied Inputs
 
-Same independent operations and timing method as contexts. The fixed deterministic entry is run once to identify changed64KiB pages, then initialized state is restored. Only those pages are reset per operation. Every verification operation still compares all8MiB and returns. This is a corpus-specific specialization for unchanged code/input/host state, not a generic dirty-memory tracker or automatic extraction. Each run has its own matched native baseline.
+Question: does checkpoint reset stay exact when the same private contexts run different inputs?
+
+The [reset study](../reset-policies/README.md) uses one fixed input per kernel. This study builds
+the 21 corpus kernels with a runtime input seed and runs five input profiles (seeds 0 to 4) on two
+persistent `TaskPool` workers. JSON inputs change in size and the FFT phases change. Each result is
+compared with a fresh native instance that ran the same seed: return value, all 8 MiB of memory
+and ordered host effects. Float host effects are compared as IEEE 754 bits, because JSON text
+drops the sign of zero.
+
+## Results
+
+210 of 210 comparisons match. No context was recreated and `prepareContext` produced no refusal
+for any of the 21 kernels, so every restore used the generalized checkpoint. The record is a
+correctness check on 21 library kernels and carries no timing.
 
 ## Reproduction
 
-Run from the repository root with Node26 and the existing LLVM toolchain. Build the corpus first with `node scripts/research/corpus.ts build build/research/corpus/build.jsonl`. Use a new output path; recorded runs are not overwritten.
-
 ```sh
-FOLIO_CORPUS_RESET=pages node scripts/research/corpus-mechanisms.ts build/research/pages-repeat 7 4
+FOLIO_CORPUS_INPUTS_READY=1 node scripts/research/inputs.ts build/research/inputs
 ```
 
-Analyze sample records with `node scripts/research/analyze.ts RAW.jsonl SUMMARY.json`; differential/upstream records have their own schemas. Timing requires an otherwise quiet host. The retained source archives in [contexts](../../corpus/contexts/README.md) and [page-reset](../../corpus/page-reset/README.md) preserve the measured source; install pinned dependencies from package.json and use the artifact digests in the upstream records. Source revisions can precede later safety fixes and formatting.
+Omit the variable to build the input-seeded artifacts first. Use a new output path for each run.
+The record ran on an Apple M2 Pro with Node 26.8.2.
 
 ## Artifacts
 
-- [raw.jsonl](raw.jsonl)
-- [source.tar.gz](source.tar.gz)
-- [summary.json](summary.json)
+- `raw.jsonl`: environment, 210 comparison records and a closing record.
+- `manifest.json`: byte lengths and SHA256 digests.
 
-`manifest.json` records byte lengths and SHA256 digests. Environment/source hashes, inputs,counts and routing observations are in raw records. Intervals are within-run paired-round bootstrap intervals, not independent-host replication.
-
-A repeat of this study on the same machine, with three reset policies in one session, is in [reset policies](../reset-policies/README.md). It reports 4.80x for AES-CBC decrypt at eight batched workers where this record reports 7.42x; native and one-worker arms agree between the runs.
+The environment row names the sources by SHA256. An earlier run of the same command against a
+previous revision of `src/compiler.ts` also matched 210 of 210 and is not retained.
