@@ -218,7 +218,7 @@
 <li>The poll cost for a generic C guest has no study, and the local poll cost in the checkpoint study is not resolved.</li>
 <li>A paged checkpoint is tested on a small translated guest across simulated isolate changes, and its library half on a fake guest. The guest's park point, the alarm wiring and the decision to use it belong to the host. Its commit cost follows the changed pages, plus one hash pass over the identity pages and one over each changed heap page.</li>
 <li>A restored paged guest faults each heap page from the checkpoint store on first touch, one store read per page, so the first event after a restore runs slower than the events after it.</li>
-<li>The pager and the translator are research code in <code>scripts/research/</code>, not part of the package. <code>runPagedSlice</code> depends only on the <code>PagedGuest</code> interface.</li>
+<li>The pager and the translator ship in the <a href="docs_modules_swap.html">Swap</a> subpath. <code>runPagedSlice</code> depends only on the <code>PagedGuest</code> interface, and <code>createSwap(...).guest</code> implements it.</li>
 </ul>
 <p><a href="docs_limits.html">Limits</a> lists the limits that cross modules.</p>
 <h2 id="see-also" class="tsd-anchor-link">See Also<a href="#see-also" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>

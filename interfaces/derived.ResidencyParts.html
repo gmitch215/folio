@@ -17,7 +17,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">ResidencyParts</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#extras">extras</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#framebytes">frameBytes</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#memory">memory</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Memory</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#pager">pager</a><span class="tsd-signature-symbol">?:</span> <a href="../classes/derived.Pager.html" class="tsd-signature-type tsd-kind-class">Pager</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#stores">stores</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">Pick</span><span class="tsd-signature-symbol">&lt;</span><a href="derived.SwapStore.html" class="tsd-signature-type tsd-kind-interface">SwapStore</a><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">&quot;residentBytes&quot;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L5">src/derived/swap/residency.ts:5</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L5">src/derived/swap/residency.ts:5</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -40,35 +40,35 @@
 <div class="tsd-comment tsd-typography"><p>Named byte counts the caller adds, each listed on its own.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L15">src/derived/swap/residency.ts:15</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L15">src/derived/swap/residency.ts:15</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="framebytes"><code class="tsd-tag">Optional</code><span>frame<wbr/>Bytes</span><a href="#framebytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">frameBytes</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Frame bytes the caller holds outside a pager, such as the chunk frames of a region.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L13">src/derived/swap/residency.ts:13</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L13">src/derived/swap/residency.ts:13</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="memory"><code class="tsd-tag">Optional</code><span>memory</span><a href="#memory" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">memory</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Memory</span></div>
 <div class="tsd-comment tsd-typography"><p>The guest memory; its size is reported as <code>linearMemoryBytes</code> and is not part of <code>total</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L7">src/derived/swap/residency.ts:7</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L7">src/derived/swap/residency.ts:7</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="pager"><code class="tsd-tag">Optional</code><span>pager</span><a href="#pager" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">pager</span><span class="tsd-signature-symbol">?:</span> <a href="../classes/derived.Pager.html" class="tsd-signature-type tsd-kind-class">Pager</a></div>
 <div class="tsd-comment tsd-typography"><p>A pager whose frames and tables are guest memory.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L9">src/derived/swap/residency.ts:9</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L9">src/derived/swap/residency.ts:9</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stores"><code class="tsd-tag">Optional</code><span>stores</span><a href="#stores" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">stores</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">Pick</span><span class="tsd-signature-symbol">&lt;</span><a href="derived.SwapStore.html" class="tsd-signature-type tsd-kind-interface">SwapStore</a><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">&quot;residentBytes&quot;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Stores whose <code>residentBytes</code> are isolate memory.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/residency.ts#L11">src/derived/swap/residency.ts:11</a></li></ul></aside></section></section></details></main>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/residency.ts#L11">src/derived/swap/residency.ts:11</a></li></ul></aside></section></section></details></main>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

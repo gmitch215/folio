@@ -14,7 +14,7 @@
 <h1>Interface SwapTranslateOptions</h1></div>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">SwapTranslateOptions</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#dirty">dirty</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#exempt">exempt</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#hot">hot</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ReadonlySet</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#idtop">idtop</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#pageshift">pageShift</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#passivedata">passiveData</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#shape">shape</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;call&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;inline&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;hybrid&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#stackfloor">stackFloor</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#staticlimit">staticLimit</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#tablebase">tableBase</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#trace">trace</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#writetablebase">writeTableBase</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1168">src/derived/swap/translate.ts:1168</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1168">src/derived/swap/translate.ts:1168</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -44,35 +44,35 @@
 <div class="tsd-comment tsd-typography"><p>stores check a write table, so only pages marked dirty take the write path</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1176">src/derived/swap/translate.ts:1176</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1176">src/derived/swap/translate.ts:1176</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="exempt"><code class="tsd-tag">Optional</code><span>exempt</span><a href="#exempt" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">exempt</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>constant addresses and stack-derived accesses stay untranslated</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1184">src/derived/swap/translate.ts:1184</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1184">src/derived/swap/translate.ts:1184</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="hot"><code class="tsd-tag">Optional</code><span>hot</span><a href="#hot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">hot</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">ReadonlySet</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>hybrid shape only: function names (as binaryen names them) that take the inline lookup; a name the module lacks is refused</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1190">src/derived/swap/translate.ts:1190</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1190">src/derived/swap/translate.ts:1190</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="idtop"><code class="tsd-tag">Optional</code><span>idtop</span><a href="#idtop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">idtop</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>hybrid shape only: byte address below which every page is identity-mapped, so hot accesses under it skip the table; the layout must map those pages identity</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1192">src/derived/swap/translate.ts:1192</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1192">src/derived/swap/translate.ts:1192</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="pageshift"><code class="tsd-tag">Optional</code><span>page<wbr/>Shift</span><a href="#pageshift" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">pageShift</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>log2 of the translation page, default 16</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1178">src/derived/swap/translate.ts:1178</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1178">src/derived/swap/translate.ts:1178</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="passivedata"><code class="tsd-tag">Optional</code><span>passive<wbr/>Data</span><a href="#passivedata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">passiveData</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -83,7 +83,7 @@ offsets must be constants, and the segments must sit in identity-mapped pages, b
 init writes physical addresses. Tested on synthetic modules only.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1200">src/derived/swap/translate.ts:1200</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1200">src/derived/swap/translate.ts:1200</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="shape"><code class="tsd-tag">Optional</code><span>shape</span><a href="#shape" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">shape</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;call&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;inline&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;hybrid&quot;</span></div>
@@ -92,42 +92,42 @@ the call shape and expands the lookup, behind an identity compare, in the functi
 Hybrid is tested on synthetic modules only.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1174">src/derived/swap/translate.ts:1174</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1174">src/derived/swap/translate.ts:1174</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stackfloor"><code class="tsd-tag">Optional</code><span>stack<wbr/>Floor</span><a href="#stackfloor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">stackFloor</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>lowest stack pointer the stack window allows when <code>exempt</code> is set</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1188">src/derived/swap/translate.ts:1188</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1188">src/derived/swap/translate.ts:1188</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="staticlimit"><code class="tsd-tag">Optional</code><span>static<wbr/>Limit</span><a href="#staticlimit" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">staticLimit</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>constant addresses below this stay untranslated when <code>exempt</code> is set</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1186">src/derived/swap/translate.ts:1186</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1186">src/derived/swap/translate.ts:1186</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="tablebase"><span>table<wbr/>Base</span><a href="#tablebase" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tableBase</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>address of the 65,536-entry i32 page table inside the module's memory</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1180">src/derived/swap/translate.ts:1180</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1180">src/derived/swap/translate.ts:1180</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="trace"><code class="tsd-tag">Optional</code><span>trace</span><a href="#trace" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">trace</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>every access calls <code>folio.touch</code> and records itself instead of using the table; exclusive with <code>dirty</code></p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1202">src/derived/swap/translate.ts:1202</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1202">src/derived/swap/translate.ts:1202</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="writetablebase"><code class="tsd-tag">Optional</code><span>write<wbr/>Table<wbr/>Base</span><a href="#writetablebase" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">writeTableBase</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>address of the write table; required with <code>dirty</code></p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/swap/translate.ts#L1182">src/derived/swap/translate.ts:1182</a></li></ul></aside></section></section></details></main>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/swap/translate.ts#L1182">src/derived/swap/translate.ts:1182</a></li></ul></aside></section></section></details></main>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

@@ -17,7 +17,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">LoadOptions</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#batchpages">batchPages</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#expectepoch">expectEpoch</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#globals">globals</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Global</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-keyword">keyof</span> <span class="tsd-signature-type">ValueTypeMap</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#identity">identity</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/memory/continuation.ts#L535">src/memory/continuation.ts:535</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/memory/continuation.ts#L535">src/memory/continuation.ts:535</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -42,26 +42,26 @@ is written. A hash failure in batch mode leaves the pages before it written: dro
 do not run the guest. The globals are already set by then.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/memory/continuation.ts#L543">src/memory/continuation.ts:543</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/memory/continuation.ts#L543">src/memory/continuation.ts:543</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="expectepoch"><code class="tsd-tag">Optional</code><span>expect<wbr/>Epoch</span><a href="#expectepoch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">expectEpoch</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The epoch the caller expects the newest checkpoint to have, or the load throws code <code>epoch</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/memory/continuation.ts#L547">src/memory/continuation.ts:547</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/memory/continuation.ts#L547">src/memory/continuation.ts:547</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="globals"><code class="tsd-tag">Optional</code><span>globals</span><a href="#globals" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">globals</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Global</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-keyword">keyof</span> <span class="tsd-signature-type">ValueTypeMap</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/memory/continuation.ts#L536">src/memory/continuation.ts:536</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/memory/continuation.ts#L536">src/memory/continuation.ts:536</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="identity"><code class="tsd-tag">Optional</code><span>identity</span><a href="#identity" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">identity</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Parts that must equal the ones saved with the checkpoint, or the load throws code <code>identity</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/memory/continuation.ts#L545">src/memory/continuation.ts:545</a></li></ul></aside></section></section></details></main>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/memory/continuation.ts#L545">src/memory/continuation.ts:545</a></li></ul></aside></section></section></details></main>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

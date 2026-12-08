@@ -23,7 +23,7 @@
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="derived.DerivedOpenOptions.html" class="tsd-signature-type tsd-kind-interface">DerivedOpenOptions</a></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L39">src/derived/checkpoint.ts:39</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L39">src/derived/checkpoint.ts:39</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -54,35 +54,35 @@
 <div class="tsd-comment tsd-typography"><p>Bytes of recently committed pages kept as parents, default 0.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L57">src/derived/checkpoint.ts:57</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L57">src/derived/checkpoint.ts:57</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="codec"><code class="tsd-tag">Optional</code><span>codec</span><a href="#codec" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">codec</span><span class="tsd-signature-symbol">?:</span> <a href="derived.PageCodec.html" class="tsd-signature-type tsd-kind-interface">PageCodec</a></div>
 <div class="tsd-comment tsd-typography"><p>Encoder, default <code>createPageCodec()</code> made on the first commit.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L53">src/derived/checkpoint.ts:53</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L53">src/derived/checkpoint.ts:53</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="decoder"><code class="tsd-tag">Optional</code><span>decoder</span><a href="#decoder" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">decoder</span><span class="tsd-signature-symbol">?:</span> <a href="derived.PageDecoder.html" class="tsd-signature-type tsd-kind-interface">PageDecoder</a></div>
 <div class="tsd-comment tsd-typography"><p>Decoder for reads, default the codec when there is one, else <code>createPageDecoder()</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L55">src/derived/checkpoint.ts:55</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L55">src/derived/checkpoint.ts:55</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="grouppages"><code class="tsd-tag">Optional</code><span>group<wbr/>Pages</span><a href="#grouppages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">groupPages</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Wasm pages per stored row, default 16. Keep one value per prefix.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L47">src/derived/checkpoint.ts:47</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L47">src/derived/checkpoint.ts:47</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="guard"><code class="tsd-tag">Optional</code><span>guard</span><a href="#guard" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">guard</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></div>
 <div class="tsd-comment tsd-typography"><p>Called after each group row is written; throw to abandon the commit with the previous checkpoint whole.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L67">src/derived/checkpoint.ts:67</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L67">src/derived/checkpoint.ts:67</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxbloat"><code class="tsd-tag">Optional</code><span>max<wbr/>Bloat</span><a href="#maxbloat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxBloat</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
@@ -91,14 +91,14 @@ rewrites it as a keyframe row. Default 0.25, so a group stores at most about one
 <code>Infinity</code> leaves compaction to <code>maxChain</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L45">src/derived/checkpoint.ts:45</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L45">src/derived/checkpoint.ts:45</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxchain"><code class="tsd-tag">Optional</code><span>max<wbr/>Chain</span><a href="#maxchain" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxChain</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Most delta rows a group keeps before the next commit rewrites it as a keyframe, default 8.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L49">src/derived/checkpoint.ts:49</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L49">src/derived/checkpoint.ts:49</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxstoredbytes"><code class="tsd-tag">Optional</code><span>max<wbr/>Stored<wbr/>Bytes</span><a href="#maxstoredbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxStoredBytes</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
@@ -106,42 +106,42 @@ rewrites it as a keyframe row. Default 0.25, so a group stores at most about one
 <code>CheckpointError('budget')</code> before it writes a row, so the previous checkpoint stays whole.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L72">src/derived/checkpoint.ts:72</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L72">src/derived/checkpoint.ts:72</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="module"><code class="tsd-tag">Optional</code><span>module</span><a href="#module" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">module</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>The instantiate image of linear memory, the predictor for pages a program has not written.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L51">src/derived/checkpoint.ts:51</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L51">src/derived/checkpoint.ts:51</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="objective"><code class="tsd-tag">Optional</code><span>objective</span><a href="#objective" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">objective</span><span class="tsd-signature-symbol">?:</span> <a href="../types/derived.EncodeObjective.html" class="tsd-signature-type tsd-kind-type-alias">EncodeObjective</a></div>
 <div class="tsd-comment tsd-typography"><p>Which members the page frames may use, default <code>fast</code>; <code>bytes</code> codes the smallest frame.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L61">src/derived/checkpoint.ts:61</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L61">src/derived/checkpoint.ts:61</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="prefix"><code class="tsd-tag">Optional</code><span>prefix</span><a href="#prefix" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">prefix</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>SQL stores only: table name prefix, default <code>derived_</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L65">src/derived/checkpoint.ts:65</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L65">src/derived/checkpoint.ts:65</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="sync"><code class="tsd-tag">Optional</code><span>sync</span><a href="#sync" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sync</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>SQL stores only: becomes the store's <code>flush</code>; pass <code>() =&gt; storage.sync()</code> in a Durable Object.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L63">src/derived/checkpoint.ts:63</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L63">src/derived/checkpoint.ts:63</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="zstdlevel"><code class="tsd-tag">Optional</code><span>zstd<wbr/>Level</span><a href="#zstdlevel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">zstdLevel</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>zstd level for the whole-block candidate of each page, 1 to 12, default 6; 0 turns it off.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/gmitch215/folio/blob/14f5c356e85adeb7412f9a5983b78293fd7201ec/src/derived/checkpoint.ts#L59">src/derived/checkpoint.ts:59</a></li></ul></aside></section></section></details></main>
+<li>Defined in <a href="https://github.com/gmitch215/folio/blob/d0d203e7b79ffbdf1840b58b8e93f968335b22b4/src/derived/checkpoint.ts#L59">src/derived/checkpoint.ts:59</a></li></ul></aside></section></section></details></main>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

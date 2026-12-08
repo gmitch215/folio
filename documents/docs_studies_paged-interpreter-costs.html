@@ -222,7 +222,7 @@
 <ul>
 <li>The call shape with the dirty table is not faster than the call shape with CRC checks. The medians are 9,215 and 9,080 ms and the three runs overlap. The dirty arms wrote back 8,183 pages against 2,662 and held a store peak of 256.94 MiB against 131.13 MiB. The pager's <code>verify</code> option, which writes back only changed pages, was not exposed by the runner and was not tested, and why the call shape shows no gain is not established (<a href="https://github.com/gmitch215/folio/blob/master/results/memory/elastic-call-dirty/README.md">elastic-call-dirty</a>).</li>
 <li>The inline shape runs faster than the call shape, 5,124 against 6,583 ms all-resident in the pager matrix and 7,135 against 9,080 ms in the write table study, and its module is 44.6 MB against 18.6 MB. The two shapes trade time for module size, and the studies do not pick one.</li>
-<li>The multipliers come from a synthetic program on one Mac under Node, not workerd, so there is no platform meter figure. A third of its strings are incompressible and the derived store compresses the heap 6.8 times here, against 3.2 to 4.5 times for a real Drupal heap in the engine's measurements.</li>
+<li>The multipliers come from a synthetic program on one Mac under Node, not workerd, so there is no platform meter figure. A third of its strings are incompressible and the derived store compresses the heap 6.8 times here. That ratio is not a figure for a real Drupal heap.</li>
 <li>The compiled module counts against the isolate. The pager study leaves it out of the memory figures.</li>
 </ul>
 <h2 id="when-it-is-worth-it" class="tsd-anchor-link">When It Is Worth It<a href="#when-it-is-worth-it" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -249,6 +249,10 @@
 <tr>
 <td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/elastic-call-dirty">results/memory/elastic-call-dirty</a></td>
 <td>the nine runs of the call-shape write table study and its runner</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gmitch215/folio/tree/master/results/memory/swap-trace">results/memory/swap-trace</a></td>
+<td>replay against the real pager on synthetic guests, and the trace arm's slowdown</td>
 </tr>
 <tr>
 <td><a href="https://github.com/gmitch215/folio/tree/master/results/execution/translation-tau-rig">results/execution/translation-tau-rig</a></td>

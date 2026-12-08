@@ -1291,6 +1291,202 @@ default) and <code>workers</code>.</p>
 <td><code>performance.now</code></td>
 <td>Clock for the codec time counters.</td>
 </tr>
+<tr>
+<td><code>derived checkpoint stores (both kinds)</code></td>
+<td><code>maxStoredBytes</code></td>
+<td><code>number</code></td>
+<td>none</td>
+<td>Most bytes one commit may store. A commit over it throws <code>CheckpointError('budget')</code> before it writes a row.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="swap" class="tsd-anchor-link">Swap<a href="#swap" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>tableBase</code></td>
+<td><code>number</code></td>
+<td>required</td>
+<td>Address of the page table inside the module's memory.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>shape</code></td>
+<td><code>'call' | 'inline' | 'hybrid'</code></td>
+<td><code>'call'</code></td>
+<td>How each access checks the table. Hybrid is tested on synthetic modules only.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>dirty</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Check a write table, so only pages marked dirty take the write path. Needs <code>writeTableBase</code>.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>writeTableBase</code></td>
+<td><code>number</code></td>
+<td>none</td>
+<td>Address of the write table.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>pageShift</code></td>
+<td><code>number</code></td>
+<td>16</td>
+<td>log2 of the translation page.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>exempt</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Leave constant addresses and stack-derived accesses untranslated.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>staticLimit</code></td>
+<td><code>number</code></td>
+<td>none</td>
+<td>Constant addresses below it stay untranslated when <code>exempt</code> is set.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>stackFloor</code></td>
+<td><code>number</code></td>
+<td>none</td>
+<td>Lowest stack pointer the stack window allows when <code>exempt</code> is set.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>hot</code>, <code>idtop</code></td>
+<td><code>ReadonlySet&lt;string&gt;</code>, <code>number</code></td>
+<td>none</td>
+<td>Hybrid only: functions that take the inline lookup, and the address below which pages are identity-mapped.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>passiveData</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Make data segments passive and apply them from the exported <code>folio_init_data()</code>.</td>
+</tr>
+<tr>
+<td><code>translateModule(wasm, options)</code></td>
+<td><code>trace</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Call <code>folio.touch</code> on every access for <code>TouchRecorder</code>. Exclusive with <code>dirty</code>.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>layout</code></td>
+<td><code>Layout</code></td>
+<td>required</td>
+<td>Identity pages, the table, the heap range and the frame runs.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>frames</code></td>
+<td><code>number</code></td>
+<td>required</td>
+<td>Frames the pager keeps in guest memory.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>store</code></td>
+<td><code>SwapStore</code></td>
+<td><code>swapPoolStore()</code></td>
+<td>Where evicted pages go.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>memory</code></td>
+<td><code>WebAssembly.Memory</code></td>
+<td>sized from the layout</td>
+<td>Guest memory the module imports as <code>env.memory</code>.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>logicalBytes</code></td>
+<td><code>number</code></td>
+<td>the memory size</td>
+<td>Size of the logical heap.</td>
+</tr>
+<tr>
+<td><code>createSwap(options)</code></td>
+<td><code>verify</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Write a dirty page back only if its CRC changed. Needs a write table.</td>
+</tr>
+<tr>
+<td><code>swapPoolStore(options)</code></td>
+<td><code>mode</code></td>
+<td><code>'raw' | 'zstd' | 'derived'</code></td>
+<td><code>'zstd'</code></td>
+<td>The form evicted pages take in isolate memory.</td>
+</tr>
+<tr>
+<td><code>swapPoolStore(options)</code></td>
+<td><code>zstdLevel</code></td>
+<td><code>number</code></td>
+<td>1</td>
+<td>zstd level of the block form.</td>
+</tr>
+<tr>
+<td><code>swapTieredStore(spill, options)</code></td>
+<td><code>poolBytes</code></td>
+<td><code>number</code></td>
+<td>required</td>
+<td>Bytes of encoded blocks kept in the isolate before the oldest spill.</td>
+</tr>
+<tr>
+<td><code>swapTieredStore(spill, options)</code></td>
+<td><code>search</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Try the per-page members and the xor form, at about ten times the encode cost.</td>
+</tr>
+<tr>
+<td><code>swapPackedStore(options)</code></td>
+<td><code>pageBytes</code></td>
+<td><code>number</code></td>
+<td>4096</td>
+<td>Bytes in a page. The page codec needs 4096.</td>
+</tr>
+<tr>
+<td><code>swapPackedStore(options)</code></td>
+<td><code>minDead</code>, <code>deadRatio</code></td>
+<td><code>number</code></td>
+<td>4 MiB, 1</td>
+<td>Dead bytes below which slabs are never compacted, and the dead-to-live ratio that triggers a compaction.</td>
+</tr>
+<tr>
+<td><code>swapRegion(options)</code></td>
+<td><code>sql</code></td>
+<td><code>ElasticSql</code></td>
+<td>none</td>
+<td>Hold the chunks in Durable Object SQL rows instead of the derived holder.</td>
+</tr>
+<tr>
+<td><code>planSwap(options)</code></td>
+<td><code>costs</code></td>
+<td><code>Partial&lt;SwapCosts&gt;</code></td>
+<td>access multipliers only</td>
+<td><code>faultSqliteSeconds</code> has no default. Pass your own measurement to get a fault time estimate.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="see-also" class="tsd-anchor-link">See Also<a href="#see-also" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -1300,9 +1496,10 @@ setting cannot change.</li>
 <li>The module pages explain each option in context: <a href="docs_modules_core.html">Core</a>,
 <a href="docs_modules_pools.html">Pools</a>, <a href="docs_modules_folds-and-certificates.html">Folds and Certificates</a>,
 <a href="docs_modules_workers.html">Workers</a>, <a href="docs_modules_browser.html">Browser</a>, <a href="docs_modules_memory.html">Memory</a>,
-<a href="docs_modules_boot.html">Boot</a>, <a href="docs_modules_continuation.html">Continuation</a> and <a href="docs_modules_derived.html">Derived</a>.</li>
+<a href="docs_modules_boot.html">Boot</a>, <a href="docs_modules_continuation.html">Continuation</a>, <a href="docs_modules_derived.html">Derived</a> and
+<a href="docs_modules_swap.html">Swap</a>.</li>
 </ul>
 </div><nav class="docs-pager" aria-label="Previous and next pages"><a rel="prev" class="docs-pager-prev" href="../documents/docs_modules_swap.html"><span class="docs-pager-label">Previous</span><span class="docs-pager-title">Swap</span><span class="docs-pager-desc">Derived memory as a slow overflow tier: cooperative regions, translated modules, planning and costs.</span></a><a rel="next" class="docs-pager-next" href="../documents/docs_limits.html"><span class="docs-pager-label">Next</span><span class="docs-pager-title">Limits</span><span class="docs-pager-desc">What Folio does not do, and where each limit is measured.</span></a></nav></main>
-<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#environment">Environment</a></li><li class="docs-toc-h2"><a href="#core">Core</a></li><li class="docs-toc-h3"><a href="#folioopen">Folio.open</a></li><li class="docs-toc-h3"><a href="#prepare-and-run">Prepare and Run</a></li><li class="docs-toc-h3"><a href="#execution-host">Execution Host</a></li><li class="docs-toc-h3"><a href="#instance-checkpoints">Instance Checkpoints</a></li><li class="docs-toc-h2"><a href="#pools">Pools</a></li><li class="docs-toc-h3"><a href="#taskpool">TaskPool</a></li><li class="docs-toc-h3"><a href="#slicepool">SlicePool</a></li><li class="docs-toc-h2"><a href="#folds-and-certificates">Folds and Certificates</a></li><li class="docs-toc-h3"><a href="#router">Router</a></li><li class="docs-toc-h2"><a href="#workers">Workers</a></li><li class="docs-toc-h2"><a href="#browser">Browser</a></li><li class="docs-toc-h2"><a href="#memory">Memory</a></li><li class="docs-toc-h2"><a href="#boot">Boot</a></li><li class="docs-toc-h2"><a href="#continuation">Continuation</a></li><li class="docs-toc-h2"><a href="#derived">Derived</a></li><li class="docs-toc-h2"><a href="#see-also">See Also</a></li></ul></nav></div><footer>
+<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#environment">Environment</a></li><li class="docs-toc-h2"><a href="#core">Core</a></li><li class="docs-toc-h3"><a href="#folioopen">Folio.open</a></li><li class="docs-toc-h3"><a href="#prepare-and-run">Prepare and Run</a></li><li class="docs-toc-h3"><a href="#execution-host">Execution Host</a></li><li class="docs-toc-h3"><a href="#instance-checkpoints">Instance Checkpoints</a></li><li class="docs-toc-h2"><a href="#pools">Pools</a></li><li class="docs-toc-h3"><a href="#taskpool">TaskPool</a></li><li class="docs-toc-h3"><a href="#slicepool">SlicePool</a></li><li class="docs-toc-h2"><a href="#folds-and-certificates">Folds and Certificates</a></li><li class="docs-toc-h3"><a href="#router">Router</a></li><li class="docs-toc-h2"><a href="#workers">Workers</a></li><li class="docs-toc-h2"><a href="#browser">Browser</a></li><li class="docs-toc-h2"><a href="#memory">Memory</a></li><li class="docs-toc-h2"><a href="#boot">Boot</a></li><li class="docs-toc-h2"><a href="#continuation">Continuation</a></li><li class="docs-toc-h2"><a href="#derived">Derived</a></li><li class="docs-toc-h2"><a href="#swap">Swap</a></li><li class="docs-toc-h2"><a href="#see-also">See Also</a></li></ul></nav></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
 <div class="overlay"></div></body></html>
