@@ -1,0 +1,71 @@
+{
+ "node": "v26.8.2",
+ "pages": {
+  "base": 3100,
+  "planted": 400
+ },
+ "encodeBytesObjective": {
+  "base.without": {
+   "p50us": 718.6,
+   "p99us": 1248.3,
+   "meanUs": 782.9,
+   "frameBytes": 1985005,
+   "dmFrames": 0
+  },
+  "base.with": {
+   "p50us": 707.4,
+   "p99us": 1329.8,
+   "meanUs": 805.7,
+   "frameBytes": 1983034,
+   "dmFrames": 200
+  },
+  "planted.without": {
+   "p50us": 1339.3,
+   "p99us": 1560.3,
+   "meanUs": 1351.2,
+   "frameBytes": 52477,
+   "dmFrames": 0
+  },
+  "planted.with": {
+   "p50us": 1391.3,
+   "p99us": 1638.5,
+   "meanUs": 1411.1,
+   "frameBytes": 16093,
+   "dmFrames": 334
+  }
+ },
+ "memory": {
+  "without": {
+   "persistUsed": 1490592,
+   "scratchPeak": 0,
+   "memory": 1835008,
+   "dmSkipped": 0,
+   "dmScratch": 0
+  },
+  "with": {
+   "persistUsed": 1490592,
+   "scratchPeak": 0,
+   "memory": 1900544,
+   "dmSkipped": 0,
+   "dmScratch": 6140
+  }
+ },
+ "decode": {
+  "xr": {
+   "frames": 600,
+   "avgBytes": 31.1,
+   "p50us": 0.83,
+   "p99us": 2.88,
+   "maxUs": 343.83,
+   "overLimit": false
+  },
+  "dm": {
+   "frames": 534,
+   "avgBytes": 30.3,
+   "p50us": 1.04,
+   "p99us": 3.71,
+   "maxUs": 133.37,
+   "overLimit": false
+  }
+ }
+}

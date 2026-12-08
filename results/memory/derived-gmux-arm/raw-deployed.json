@@ -1,0 +1,1245 @@
+{
+ "name": "<worker>",
+ "deployedAt": "2026-11-30T22:33:34.651Z",
+ "price": {
+  "objects": 5,
+  "checkpointsPerObject": 2,
+  "rowsWrittenExpected": 950,
+  "rowsWrittenStop": 3000,
+  "rowsWrittenSpecCap": 20000,
+  "requestsAbout": 110
+ },
+ "failure": "",
+ "summaries": [
+  {
+   "obj": 1,
+   "midRun": true,
+   "ckpt1": 200,
+   "newInstance1": true,
+   "exact1": true,
+   "alive1": true,
+   "ckpt2": 200,
+   "newInstance2": true,
+   "alive2": true
+  },
+  {
+   "obj": 2,
+   "midRun": true,
+   "ckpt1": 200,
+   "newInstance1": true,
+   "exact1": true,
+   "alive1": true,
+   "ckpt2": 200,
+   "newInstance2": true,
+   "alive2": true
+  },
+  {
+   "obj": 3,
+   "midRun": true,
+   "ckpt1": 200,
+   "newInstance1": true,
+   "exact1": true,
+   "alive1": true,
+   "ckpt2": 200,
+   "newInstance2": true,
+   "alive2": true
+  },
+  {
+   "obj": 4,
+   "midRun": true,
+   "ckpt1": 200,
+   "newInstance1": true,
+   "exact1": true,
+   "alive1": true,
+   "ckpt2": 200,
+   "newInstance2": true,
+   "alive2": true
+  },
+  {
+   "obj": 5,
+   "midRun": true,
+   "ckpt1": 200,
+   "newInstance1": true,
+   "exact1": true,
+   "alive1": true,
+   "ckpt2": 200,
+   "newInstance2": true,
+   "alive2": true
+  }
+ ],
+ "workerRowsWritten": 673,
+ "meterBefore": {
+  "workerRequests": 0,
+  "durableObjectRequests": 0,
+  "durableObjectDurationGbS": 0,
+  "rowsRead": 0,
+  "rowsWritten": 0
+ },
+ "meterAfter": {
+  "workerRequests": 70,
+  "durableObjectRequests": 0,
+  "durableObjectDurationGbS": 0,
+  "rowsRead": 0,
+  "rowsWritten": 0
+ },
+ "retired": "ok",
+ "inventoryDiff": [],
+ "inventoryCounts": {
+  "before": {
+   "scripts": 0,
+   "namespaces": 0,
+   "kv": 0,
+   "r2": null,
+   "d1": 0
+  },
+  "after": {
+   "scripts": 0,
+   "namespaces": 0,
+   "kv": 0,
+   "r2": null,
+   "d1": 0
+  }
+ },
+ "calls": [
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-boot",
+   "op": "boot",
+   "status": 200,
+   "driverMs": 911,
+   "body": {
+    "op": "boot",
+    "outcome": "until",
+    "wallMs": 2,
+    "rowsWritten": 0,
+    "rowsRead": 0,
+    "initWritten": 5,
+    "memoryBytes": 51904512,
+    "tail": "6's new scheduling policy: SCHED_FIFO\r\npid 26's new scheduling priority: 1\r\n~ # ",
+    "instance": "04f9cf9b-660d-4467-8bcc-60dde2d03674"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-exec",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 113,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "yes | head -c 100000000 | sha256sum > /sum &\r\n[1] 64 yes\r\n~ # ",
+    "instance": "04f9cf9b-660d-4467-8bcc-60dde2d03674"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-run",
+   "op": "run",
+   "status": 200,
+   "driverMs": 3948,
+   "body": {
+    "op": "run",
+    "outcome": "until",
+    "wallMs": 3626,
+    "out": "",
+    "instance": "04f9cf9b-660d-4467-8bcc-60dde2d03674"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-ckpt1",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 969,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 101,
+    "rowsRead": 55,
+    "epoch": 1,
+    "groupRows": 50,
+    "rowsDeleted": 0,
+    "blockBytes": 1447673,
+    "stateBytes": 74066,
+    "memoryBytes": 51904512,
+    "runners": 52,
+    "sizes": {
+     "rows": 50,
+     "rowBytes": 1451733,
+     "manifestRows": 1,
+     "manifestBytes": 80404
+    },
+    "instance": "04f9cf9b-660d-4467-8bcc-60dde2d03674"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-abort1",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 77,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-who1",
+   "op": "who",
+   "status": 200,
+   "driverMs": 266,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "c31d2960-03da-4cd0-be65-787f8783f96d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-restore1",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 218,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 1,
+    "runners": 52,
+    "rowsWritten": 0,
+    "rowsRead": 101,
+    "instance": "c31d2960-03da-4cd0-be65-787f8783f96d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-wait",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 2293,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 2,
+    "out": "wait; cat /sum; echo ALIVE-$((6*7))\r\n[1] Done                   yes\r\n504832ca4f576454c1e2393b2cab3942a54fcd26faf099128cf9c05cd11641b8  -\r\nALIVE-42\r\n~ # ",
+    "instance": "c31d2960-03da-4cd0-be65-787f8783f96d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-ckpt2",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 325,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 32,
+    "rowsRead": 84,
+    "epoch": 2,
+    "groupRows": 15,
+    "rowsDeleted": 0,
+    "blockBytes": 14772,
+    "stateBytes": 67322,
+    "memoryBytes": 51904512,
+    "runners": 49,
+    "sizes": {
+     "rows": 65,
+     "rowBytes": 1466940,
+     "manifestRows": 1,
+     "manifestBytes": 73660
+    },
+    "instance": "c31d2960-03da-4cd0-be65-787f8783f96d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-abort2",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 88,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-who2",
+   "op": "who",
+   "status": 200,
+   "driverMs": 257,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "2fcf3a58-b3f1-4c3f-b045-8a26891999d1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-restore2",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 214,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 2,
+    "runners": 49,
+    "rowsWritten": 0,
+    "rowsRead": 116,
+    "instance": "2fcf3a58-b3f1-4c3f-b045-8a26891999d1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-live",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 75,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "echo LIVE-$((6*7))\r\nLIVE-42\r\n~ # ",
+    "instance": "2fcf3a58-b3f1-4c3f-b045-8a26891999d1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-1",
+   "tag": "o1-sizes",
+   "op": "sizes",
+   "status": 200,
+   "driverMs": 89,
+   "body": {
+    "op": "sizes",
+    "rows": 65,
+    "rowBytes": 1466940,
+    "manifestRows": 1,
+    "manifestBytes": 73660,
+    "stats": {
+     "commits": 0,
+     "rowsWritten": 0,
+     "rowsDeleted": 0,
+     "compactions": 0,
+     "bytesWritten": 0,
+     "pagesReceived": 0,
+     "cacheHits": 0
+    },
+    "instance": "2fcf3a58-b3f1-4c3f-b045-8a26891999d1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-boot",
+   "op": "boot",
+   "status": 200,
+   "driverMs": 574,
+   "body": {
+    "op": "boot",
+    "outcome": "until",
+    "wallMs": 4,
+    "rowsWritten": 0,
+    "rowsRead": 0,
+    "initWritten": 5,
+    "memoryBytes": 51904512,
+    "tail": "6's new scheduling policy: SCHED_FIFO\r\npid 26's new scheduling priority: 1\r\n~ # ",
+    "instance": "733b43d7-464f-4d42-8bf0-59188d60f6df"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-exec",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 112,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "yes | head -c 100000000 | sha256sum > /sum &\r\n[1] 64 yes\r\n~ # ",
+    "instance": "733b43d7-464f-4d42-8bf0-59188d60f6df"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-run",
+   "op": "run",
+   "status": 200,
+   "driverMs": 3951,
+   "body": {
+    "op": "run",
+    "outcome": "until",
+    "wallMs": 3985,
+    "out": "",
+    "instance": "733b43d7-464f-4d42-8bf0-59188d60f6df"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-ckpt1",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 893,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 101,
+    "rowsRead": 55,
+    "epoch": 1,
+    "groupRows": 50,
+    "rowsDeleted": 0,
+    "blockBytes": 1427633,
+    "stateBytes": 73680,
+    "memoryBytes": 51904512,
+    "runners": 52,
+    "sizes": {
+     "rows": 50,
+     "rowBytes": 1431693,
+     "manifestRows": 1,
+     "manifestBytes": 80018
+    },
+    "instance": "733b43d7-464f-4d42-8bf0-59188d60f6df"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-abort1",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 72,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-who1",
+   "op": "who",
+   "status": 200,
+   "driverMs": 225,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "ccd80f2c-ee0b-4a8b-b045-1a5fc2f8c35a"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-restore1",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 219,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 1,
+    "runners": 52,
+    "rowsWritten": 0,
+    "rowsRead": 101,
+    "instance": "ccd80f2c-ee0b-4a8b-b045-1a5fc2f8c35a"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-wait",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 2540,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 1470,
+    "out": "wait; cat /sum; echo ALIVE-$((6*7))\r\n[1] Done                   yes\r\n504832ca4f576454c1e2393b2cab3942a54fcd26faf099128cf9c05cd11641b8  -\r\nALIVE-42\r\n~ # ",
+    "instance": "ccd80f2c-ee0b-4a8b-b045-1a5fc2f8c35a"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-ckpt2",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 636,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 34,
+    "rowsRead": 86,
+    "epoch": 2,
+    "groupRows": 16,
+    "rowsDeleted": 0,
+    "blockBytes": 16736,
+    "stateBytes": 67866,
+    "memoryBytes": 51904512,
+    "runners": 50,
+    "sizes": {
+     "rows": 66,
+     "rowBytes": 1448911,
+     "manifestRows": 1,
+     "manifestBytes": 74204
+    },
+    "instance": "ccd80f2c-ee0b-4a8b-b045-1a5fc2f8c35a"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-abort2",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 75,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-who2",
+   "op": "who",
+   "status": 200,
+   "driverMs": 212,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "4b8cf87d-b795-485f-90ac-5dfac2af129c"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-restore2",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 264,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 2,
+    "runners": 50,
+    "rowsWritten": 0,
+    "rowsRead": 117,
+    "instance": "4b8cf87d-b795-485f-90ac-5dfac2af129c"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-live",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 93,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "echo LIVE-$((6*7))\r\nLIVE-42\r\n~ # ",
+    "instance": "4b8cf87d-b795-485f-90ac-5dfac2af129c"
+   }
+  },
+  {
+   "obj": "g1-1796078011-2",
+   "tag": "o2-sizes",
+   "op": "sizes",
+   "status": 200,
+   "driverMs": 85,
+   "body": {
+    "op": "sizes",
+    "rows": 66,
+    "rowBytes": 1448911,
+    "manifestRows": 1,
+    "manifestBytes": 74204,
+    "stats": {
+     "commits": 0,
+     "rowsWritten": 0,
+     "rowsDeleted": 0,
+     "compactions": 0,
+     "bytesWritten": 0,
+     "pagesReceived": 0,
+     "cacheHits": 0
+    },
+    "instance": "4b8cf87d-b795-485f-90ac-5dfac2af129c"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-boot",
+   "op": "boot",
+   "status": 200,
+   "driverMs": 816,
+   "body": {
+    "op": "boot",
+    "outcome": "until",
+    "wallMs": 14,
+    "rowsWritten": 0,
+    "rowsRead": 0,
+    "initWritten": 5,
+    "memoryBytes": 51904512,
+    "tail": "6's new scheduling policy: SCHED_FIFO\r\npid 26's new scheduling priority: 1\r\n~ # ",
+    "instance": "454e7fc6-a5e0-48b7-b18e-56990a89332d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-exec",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 137,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "yes | head -c 100000000 | sha256sum > /sum &\r\n[1] 64 yes\r\n~ # ",
+    "instance": "454e7fc6-a5e0-48b7-b18e-56990a89332d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-run",
+   "op": "run",
+   "status": 200,
+   "driverMs": 3226,
+   "body": {
+    "op": "run",
+    "outcome": "until",
+    "wallMs": 3310,
+    "out": "",
+    "instance": "454e7fc6-a5e0-48b7-b18e-56990a89332d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-ckpt1",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 894,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 101,
+    "rowsRead": 55,
+    "epoch": 1,
+    "groupRows": 50,
+    "rowsDeleted": 0,
+    "blockBytes": 1407743,
+    "stateBytes": 74068,
+    "memoryBytes": 51904512,
+    "runners": 52,
+    "sizes": {
+     "rows": 50,
+     "rowBytes": 1411803,
+     "manifestRows": 1,
+     "manifestBytes": 80406
+    },
+    "instance": "454e7fc6-a5e0-48b7-b18e-56990a89332d"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-abort1",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 79,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-who1",
+   "op": "who",
+   "status": 200,
+   "driverMs": 224,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "fade31b1-aad8-4249-a0f5-c5a6ced21cdc"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-restore1",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 214,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 1,
+    "runners": 52,
+    "rowsWritten": 0,
+    "rowsRead": 101,
+    "instance": "fade31b1-aad8-4249-a0f5-c5a6ced21cdc"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-wait",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 3488,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 2440,
+    "out": "wait; cat /sum; echo ALIVE-$((6*7))\r\n[1] Done                   yes\r\n504832ca4f576454c1e2393b2cab3942a54fcd26faf099128cf9c05cd11641b8  -\r\nALIVE-42\r\n~ # ",
+    "instance": "fade31b1-aad8-4249-a0f5-c5a6ced21cdc"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-ckpt2",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 331,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 34,
+    "rowsRead": 86,
+    "epoch": 2,
+    "groupRows": 16,
+    "rowsDeleted": 0,
+    "blockBytes": 15214,
+    "stateBytes": 67422,
+    "memoryBytes": 51904512,
+    "runners": 49,
+    "sizes": {
+     "rows": 66,
+     "rowBytes": 1427449,
+     "manifestRows": 1,
+     "manifestBytes": 73760
+    },
+    "instance": "fade31b1-aad8-4249-a0f5-c5a6ced21cdc"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-abort2",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 79,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-who2",
+   "op": "who",
+   "status": 200,
+   "driverMs": 202,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "12bb09fd-4acb-4193-be55-1eff1b85fcfd"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-restore2",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 184,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 2,
+    "runners": 49,
+    "rowsWritten": 0,
+    "rowsRead": 117,
+    "instance": "12bb09fd-4acb-4193-be55-1eff1b85fcfd"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-live",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 72,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "echo LIVE-$((6*7))\r\nLIVE-42\r\n~ # ",
+    "instance": "12bb09fd-4acb-4193-be55-1eff1b85fcfd"
+   }
+  },
+  {
+   "obj": "g1-1796078011-3",
+   "tag": "o3-sizes",
+   "op": "sizes",
+   "status": 200,
+   "driverMs": 92,
+   "body": {
+    "op": "sizes",
+    "rows": 66,
+    "rowBytes": 1427449,
+    "manifestRows": 1,
+    "manifestBytes": 73760,
+    "stats": {
+     "commits": 0,
+     "rowsWritten": 0,
+     "rowsDeleted": 0,
+     "compactions": 0,
+     "bytesWritten": 0,
+     "pagesReceived": 0,
+     "cacheHits": 0
+    },
+    "instance": "12bb09fd-4acb-4193-be55-1eff1b85fcfd"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-boot",
+   "op": "boot",
+   "status": 200,
+   "driverMs": 766,
+   "body": {
+    "op": "boot",
+    "outcome": "until",
+    "wallMs": 5,
+    "rowsWritten": 0,
+    "rowsRead": 0,
+    "initWritten": 5,
+    "memoryBytes": 51904512,
+    "tail": "6's new scheduling policy: SCHED_FIFO\r\npid 26's new scheduling priority: 1\r\n~ # ",
+    "instance": "eae634cd-5298-462c-833d-5f0a22b12458"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-exec",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 98,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "yes | head -c 100000000 | sha256sum > /sum &\r\n[1] 64 yes\r\n~ # ",
+    "instance": "eae634cd-5298-462c-833d-5f0a22b12458"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-run",
+   "op": "run",
+   "status": 200,
+   "driverMs": 3855,
+   "body": {
+    "op": "run",
+    "outcome": "until",
+    "wallMs": 3922,
+    "out": "",
+    "instance": "eae634cd-5298-462c-833d-5f0a22b12458"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-ckpt1",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 824,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 101,
+    "rowsRead": 55,
+    "epoch": 1,
+    "groupRows": 50,
+    "rowsDeleted": 0,
+    "blockBytes": 1492693,
+    "stateBytes": 73976,
+    "memoryBytes": 51904512,
+    "runners": 52,
+    "sizes": {
+     "rows": 50,
+     "rowBytes": 1496753,
+     "manifestRows": 1,
+     "manifestBytes": 80314
+    },
+    "instance": "eae634cd-5298-462c-833d-5f0a22b12458"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-abort1",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 160,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-who1",
+   "op": "who",
+   "status": 200,
+   "driverMs": 324,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "397394e4-2297-4bcc-98c9-dc219c256f58"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-restore1",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 293,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 1,
+    "runners": 52,
+    "rowsWritten": 0,
+    "rowsRead": 101,
+    "instance": "397394e4-2297-4bcc-98c9-dc219c256f58"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-wait",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 3592,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 3026,
+    "out": "wait; cat /sum; echo ALIVE-$((6*7))\r\n[1] Done                   yes\r\n504832ca4f576454c1e2393b2cab3942a54fcd26faf099128cf9c05cd11641b8  -\r\nALIVE-42\r\n~ # ",
+    "instance": "397394e4-2297-4bcc-98c9-dc219c256f58"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-ckpt2",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 358,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 34,
+    "rowsRead": 86,
+    "epoch": 2,
+    "groupRows": 16,
+    "rowsDeleted": 0,
+    "blockBytes": 15116,
+    "stateBytes": 67289,
+    "memoryBytes": 51904512,
+    "runners": 49,
+    "sizes": {
+     "rows": 66,
+     "rowBytes": 1512321,
+     "manifestRows": 1,
+     "manifestBytes": 73627
+    },
+    "instance": "397394e4-2297-4bcc-98c9-dc219c256f58"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-abort2",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 79,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-who2",
+   "op": "who",
+   "status": 200,
+   "driverMs": 249,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "42695031-4c89-42df-9242-607fc060f568"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-restore2",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 207,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 2,
+    "runners": 49,
+    "rowsWritten": 0,
+    "rowsRead": 117,
+    "instance": "42695031-4c89-42df-9242-607fc060f568"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-live",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 303,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "echo LIVE-$((6*7))\r\nLIVE-42\r\n~ # ",
+    "instance": "42695031-4c89-42df-9242-607fc060f568"
+   }
+  },
+  {
+   "obj": "g1-1796078011-4",
+   "tag": "o4-sizes",
+   "op": "sizes",
+   "status": 200,
+   "driverMs": 142,
+   "body": {
+    "op": "sizes",
+    "rows": 66,
+    "rowBytes": 1512321,
+    "manifestRows": 1,
+    "manifestBytes": 73627,
+    "stats": {
+     "commits": 0,
+     "rowsWritten": 0,
+     "rowsDeleted": 0,
+     "compactions": 0,
+     "bytesWritten": 0,
+     "pagesReceived": 0,
+     "cacheHits": 0
+    },
+    "instance": "42695031-4c89-42df-9242-607fc060f568"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-boot",
+   "op": "boot",
+   "status": 200,
+   "driverMs": 685,
+   "body": {
+    "op": "boot",
+    "outcome": "until",
+    "wallMs": 4,
+    "rowsWritten": 0,
+    "rowsRead": 0,
+    "initWritten": 5,
+    "memoryBytes": 51904512,
+    "tail": "6's new scheduling policy: SCHED_FIFO\r\npid 26's new scheduling priority: 1\r\n~ # ",
+    "instance": "b5062c54-3cc5-4c2b-999f-7bb42055a4ce"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-exec",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 106,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "yes | head -c 100000000 | sha256sum > /sum &\r\n[1] 64 yes\r\n~ # ",
+    "instance": "b5062c54-3cc5-4c2b-999f-7bb42055a4ce"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-run",
+   "op": "run",
+   "status": 200,
+   "driverMs": 4075,
+   "body": {
+    "op": "run",
+    "outcome": "until",
+    "wallMs": 3005,
+    "out": "",
+    "instance": "b5062c54-3cc5-4c2b-999f-7bb42055a4ce"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-ckpt1",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 976,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 101,
+    "rowsRead": 55,
+    "epoch": 1,
+    "groupRows": 50,
+    "rowsDeleted": 0,
+    "blockBytes": 1427559,
+    "stateBytes": 74103,
+    "memoryBytes": 51904512,
+    "runners": 52,
+    "sizes": {
+     "rows": 50,
+     "rowBytes": 1431619,
+     "manifestRows": 1,
+     "manifestBytes": 80441
+    },
+    "instance": "b5062c54-3cc5-4c2b-999f-7bb42055a4ce"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-abort1",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 78,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-who1",
+   "op": "who",
+   "status": 200,
+   "driverMs": 244,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "8759d8d1-0ef8-4c2e-b779-9e29d10b8fc1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-restore1",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 218,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 1,
+    "runners": 52,
+    "rowsWritten": 0,
+    "rowsRead": 101,
+    "instance": "8759d8d1-0ef8-4c2e-b779-9e29d10b8fc1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-wait",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 2671,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 1460,
+    "out": "wait; cat /sum; echo ALIVE-$((6*7))\r\n[1] Done                   yes\r\n504832ca4f576454c1e2393b2cab3942a54fcd26faf099128cf9c05cd11641b8  -\r\nALIVE-42\r\n~ # ",
+    "instance": "8759d8d1-0ef8-4c2e-b779-9e29d10b8fc1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-ckpt2",
+   "op": "checkpoint",
+   "status": 200,
+   "driverMs": 343,
+   "body": {
+    "op": "checkpoint",
+    "rowsWritten": 34,
+    "rowsRead": 86,
+    "epoch": 2,
+    "groupRows": 16,
+    "rowsDeleted": 0,
+    "blockBytes": 16239,
+    "stateBytes": 67868,
+    "memoryBytes": 51904512,
+    "runners": 50,
+    "sizes": {
+     "rows": 66,
+     "rowBytes": 1448315,
+     "manifestRows": 1,
+     "manifestBytes": 74206
+    },
+    "instance": "8759d8d1-0ef8-4c2e-b779-9e29d10b8fc1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-abort2",
+   "op": "abort",
+   "status": 500,
+   "driverMs": 90,
+   "body": {
+    "text": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-who2",
+   "op": "who",
+   "status": 200,
+   "driverMs": 218,
+   "body": {
+    "op": "who",
+    "booted": false,
+    "initWritten": 0,
+    "instance": "bfcb80b8-6459-4f88-bc4a-d5388c325ab1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-restore2",
+   "op": "restore",
+   "status": 200,
+   "driverMs": 196,
+   "body": {
+    "op": "restore",
+    "ok": true,
+    "epoch": 2,
+    "runners": 50,
+    "rowsWritten": 0,
+    "rowsRead": 117,
+    "instance": "bfcb80b8-6459-4f88-bc4a-d5388c325ab1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-live",
+   "op": "exec",
+   "status": 200,
+   "driverMs": 86,
+   "body": {
+    "op": "exec",
+    "outcome": "until",
+    "wallMs": 0,
+    "out": "echo LIVE-$((6*7))\r\nLIVE-42\r\n~ # ",
+    "instance": "bfcb80b8-6459-4f88-bc4a-d5388c325ab1"
+   }
+  },
+  {
+   "obj": "g1-1796078011-5",
+   "tag": "o5-sizes",
+   "op": "sizes",
+   "status": 200,
+   "driverMs": 79,
+   "body": {
+    "op": "sizes",
+    "rows": 66,
+    "rowBytes": 1448315,
+    "manifestRows": 1,
+    "manifestBytes": 74206,
+    "stats": {
+     "commits": 0,
+     "rowsWritten": 0,
+     "rowsDeleted": 0,
+     "compactions": 0,
+     "bytesWritten": 0,
+     "pagesReceived": 0,
+     "cacheHits": 0
+    },
+    "instance": "bfcb80b8-6459-4f88-bc4a-d5388c325ab1"
+   }
+  }
+ ]
+}

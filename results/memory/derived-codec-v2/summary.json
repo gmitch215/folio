@@ -1,0 +1,647 @@
+{
+ "exactness": {
+  "armsRun": 42,
+  "restores": 174,
+  "restoresExact": 174
+ },
+ "families": {
+  "drupal": {
+   "v1": {
+    "chains": 5,
+    "images": 59,
+    "writtenBytes": 236765515,
+    "storedBytes": 75902040,
+    "storedRows": 949,
+    "commitMedianOfChains": 303.565,
+    "commitMaxAll": 1362.21,
+    "restoreMedianOfChains": 91.615,
+    "restoreMaxAll": 129.503,
+    "restores": 21,
+    "restoresExact": 21,
+    "perChainWritten": {
+     "admin-seq": 58149937,
+     "content-write": 48345745,
+     "drupal-peaks": 85208145,
+     "front-cold": 19924716,
+     "warm-repeat": 25136972
+    },
+    "perChainStored": {
+     "admin-seq": 20569980,
+     "content-write": 16850850,
+     "drupal-peaks": 16490989,
+     "front-cold": 9292829,
+     "warm-repeat": 12697392
+    },
+    "perChainCommitMedian": {
+     "admin-seq": 451.349,
+     "content-write": 303.565,
+     "drupal-peaks": 816.455,
+     "front-cold": 134.341,
+     "warm-repeat": 24.21
+    },
+    "perChainRestoreMedian": {
+     "admin-seq": 115.449,
+     "content-write": 107.212,
+     "drupal-peaks": 84.647,
+     "front-cold": 73.658,
+     "warm-repeat": 91.615
+    },
+    "loads": [
+     [
+      "admin-seq",
+      [
+       "2.01 1.83 1.43",
+       "2.01 1.84 1.44"
+      ]
+     ],
+     [
+      "content-write",
+      [
+       "2.00 1.94 1.57",
+       "2.00 1.94 1.58"
+      ]
+     ],
+     [
+      "drupal-peaks",
+      [
+       "1.16 1.66 1.54",
+       "1.21 1.65 1.54"
+      ]
+     ],
+     [
+      "front-cold",
+      [
+       "1.00 1.20 1.36",
+       "1.00 1.20 1.36"
+      ]
+     ],
+     [
+      "warm-repeat",
+      [
+       "1.07 1.16 1.33",
+       "1.06 1.16 1.33"
+      ]
+     ]
+    ]
+   },
+   "fast": {
+    "chains": 5,
+    "images": 59,
+    "writtenBytes": 232166236,
+    "storedBytes": 74620490,
+    "storedRows": 984,
+    "commitMedianOfChains": 298.037,
+    "commitMaxAll": 1371.364,
+    "restoreMedianOfChains": 92.084,
+    "restoreMaxAll": 133.591,
+    "restores": 21,
+    "restoresExact": 21,
+    "perChainWritten": {
+     "admin-seq": 56244283,
+     "content-write": 46621320,
+     "drupal-peaks": 84570301,
+     "front-cold": 19759864,
+     "warm-repeat": 24970468
+    },
+    "perChainStored": {
+     "admin-seq": 20339090,
+     "content-write": 16613573,
+     "drupal-peaks": 15950925,
+     "front-cold": 9170403,
+     "warm-repeat": 12546499
+    },
+    "perChainCommitMedian": {
+     "admin-seq": 463.274,
+     "content-write": 298.037,
+     "drupal-peaks": 828.058,
+     "front-cold": 136.506,
+     "warm-repeat": 24.841
+    },
+    "perChainRestoreMedian": {
+     "admin-seq": 117.491,
+     "content-write": 108.859,
+     "drupal-peaks": 83.738,
+     "front-cold": 73.751,
+     "warm-repeat": 92.084
+    },
+    "loads": [
+     [
+      "admin-seq",
+      [
+       "2.08 1.86 1.45",
+       "2.08 1.86 1.46"
+      ]
+     ],
+     [
+      "content-write",
+      [
+       "2.00 1.94 1.58",
+       "2.00 1.95 1.58"
+      ]
+     ],
+     [
+      "drupal-peaks",
+      [
+       "1.18 1.63 1.53",
+       "1.15 1.61 1.53"
+      ]
+     ],
+     [
+      "front-cold",
+      [
+       "1.00 1.19 1.36",
+       "1.00 1.19 1.36"
+      ]
+     ],
+     [
+      "warm-repeat",
+      [
+       "1.06 1.16 1.33",
+       "1.05 1.15 1.33"
+      ]
+     ]
+    ],
+    "ratios": {
+     "writtenByteWeighted": 1.0198102836968939,
+     "writtenChainMedian": 1.0083427699704817,
+     "storedByteWeighted": 1.0171742372637864,
+     "storedChainMedian": 1.0133501221265848,
+     "perChainWritten": {
+      "admin-seq": 1.0338817369224886,
+      "content-write": 1.0369879059623366,
+      "drupal-peaks": 1.0075421748824094,
+      "front-cold": 1.0083427699704817,
+      "warm-repeat": 1.006668036818533
+     }
+    }
+   },
+   "bytes": {
+    "chains": 5,
+    "images": 59,
+    "writtenBytes": 223206469,
+    "storedBytes": 75224634,
+    "storedRows": 1015,
+    "commitMedianOfChains": 2760.081,
+    "commitMaxAll": 15823.714,
+    "restoreMedianOfChains": 91.639,
+    "restoreMaxAll": 131.156,
+    "restores": 21,
+    "restoresExact": 21,
+    "perChainWritten": {
+     "admin-seq": 52885847,
+     "content-write": 44182172,
+     "drupal-peaks": 82369404,
+     "front-cold": 18985900,
+     "warm-repeat": 24783146
+    },
+    "perChainStored": {
+     "admin-seq": 20429521,
+     "content-write": 16602037,
+     "drupal-peaks": 16483621,
+     "front-cold": 9265046,
+     "warm-repeat": 12444409
+    },
+    "perChainCommitMedian": {
+     "admin-seq": 5003.478,
+     "content-write": 2760.081,
+     "drupal-peaks": 8724.127,
+     "front-cold": 1016.468,
+     "warm-repeat": 24.446
+    },
+    "perChainRestoreMedian": {
+     "admin-seq": 115.714,
+     "content-write": 108.729,
+     "drupal-peaks": 86.279,
+     "front-cold": 74.947,
+     "warm-repeat": 91.639
+    },
+    "loads": [
+     [
+      "admin-seq",
+      [
+       "2.13 1.89 1.47",
+       "2.02 1.90 1.50"
+      ]
+     ],
+     [
+      "content-write",
+      [
+       "2.00 1.95 1.59",
+       "1.92 1.94 1.61"
+      ]
+     ],
+     [
+      "drupal-peaks",
+      [
+       "1.11 1.57 1.52",
+       "1.02 1.41 1.46"
+      ]
+     ],
+     [
+      "front-cold",
+      [
+       "1.00 1.19 1.35",
+       "1.00 1.17 1.34"
+      ]
+     ],
+     [
+      "warm-repeat",
+      [
+       "1.04 1.15 1.32",
+       "1.02 1.13 1.31"
+      ]
+     ]
+    ],
+    "ratios": {
+     "writtenByteWeighted": 1.0607466533597645,
+     "writtenChainMedian": 1.0494480640896666,
+     "storedByteWeighted": 1.0090051086190728,
+     "storedChainMedian": 1.006875295803558,
+     "perChainWritten": {
+      "admin-seq": 1.099536838277356,
+      "content-write": 1.09423649430363,
+      "drupal-peaks": 1.0344635369705966,
+      "front-cold": 1.0494480640896666,
+      "warm-repeat": 1.0142768799409083
+     }
+    }
+   }
+  },
+  "thunder": {
+   "v1": {
+    "chains": 2,
+    "images": 25,
+    "writtenBytes": 197083791,
+    "storedBytes": 42850826,
+    "storedRows": 387,
+    "commitMedianOfChains": 734.7145,
+    "commitMaxAll": 1876.91,
+    "restoreMedianOfChains": 112.31349999999999,
+    "restoreMaxAll": 166.432,
+    "restores": 8,
+    "restoresExact": 8,
+    "perChainWritten": {
+     "thunder-peaks": 127126073,
+     "thunder-warm": 69957718
+    },
+    "perChainStored": {
+     "thunder-peaks": 15841336,
+     "thunder-warm": 27009490
+    },
+    "perChainCommitMedian": {
+     "thunder-peaks": 821.714,
+     "thunder-warm": 647.715
+    },
+    "perChainRestoreMedian": {
+     "thunder-peaks": 95.1,
+     "thunder-warm": 129.527
+    },
+    "loads": [
+     [
+      "thunder-peaks",
+      [
+       "1.01 1.11 1.29",
+       "1.07 1.12 1.29"
+      ]
+     ],
+     [
+      "thunder-warm",
+      [
+       "1.00 1.03 1.17",
+       "1.00 1.03 1.17"
+      ]
+     ]
+    ]
+   },
+   "fast": {
+    "chains": 2,
+    "images": 25,
+    "writtenBytes": 194523133,
+    "storedBytes": 42554498,
+    "storedRows": 403,
+    "commitMedianOfChains": 748.0229999999999,
+    "commitMaxAll": 1785.865,
+    "restoreMedianOfChains": 112.84549999999999,
+    "restoreMaxAll": 168.272,
+    "restores": 8,
+    "restoresExact": 8,
+    "perChainWritten": {
+     "thunder-peaks": 126713415,
+     "thunder-warm": 67809718
+    },
+    "perChainStored": {
+     "thunder-peaks": 15753689,
+     "thunder-warm": 26800809
+    },
+    "perChainCommitMedian": {
+     "thunder-peaks": 835.89,
+     "thunder-warm": 660.156
+    },
+    "perChainRestoreMedian": {
+     "thunder-peaks": 94.526,
+     "thunder-warm": 131.165
+    },
+    "loads": [
+     [
+      "thunder-peaks",
+      [
+       "1.06 1.11 1.28",
+       "1.19 1.14 1.29"
+      ]
+     ],
+     [
+      "thunder-warm",
+      [
+       "1.00 1.03 1.17",
+       "1.00 1.03 1.16"
+      ]
+     ]
+    ],
+    "ratios": {
+     "writtenByteWeighted": 1.0131637711181631,
+     "writtenChainMedian": 1.0174667499920846,
+     "storedByteWeighted": 1.0069634941998375,
+     "storedChainMedian": 1.0066749776036568,
+     "perChainWritten": {
+      "thunder-peaks": 1.0032566244071317,
+      "thunder-warm": 1.0316768755770376
+     }
+    }
+   },
+   "bytes": {
+    "chains": 2,
+    "images": 25,
+    "writtenBytes": 187503254,
+    "storedBytes": 42270519,
+    "storedRows": 417,
+    "commitMedianOfChains": 8144.563,
+    "commitMaxAll": 19773.913,
+    "restoreMedianOfChains": 115.00049999999999,
+    "restoreMaxAll": 167.329,
+    "restores": 8,
+    "restoresExact": 8,
+    "perChainWritten": {
+     "thunder-peaks": 122612978,
+     "thunder-warm": 64890276
+    },
+    "perChainStored": {
+     "thunder-peaks": 15759409,
+     "thunder-warm": 26511110
+    },
+    "perChainCommitMedian": {
+     "thunder-peaks": 9175.389,
+     "thunder-warm": 7113.737
+    },
+    "perChainRestoreMedian": {
+     "thunder-peaks": 95.277,
+     "thunder-warm": 134.724
+    },
+    "loads": [
+     [
+      "thunder-peaks",
+      [
+       "1.11 1.12 1.28",
+       "1.06 1.10 1.24"
+      ]
+     ],
+     [
+      "thunder-warm",
+      [
+       "1.00 1.03 1.16",
+       "1.00 1.02 1.14"
+      ]
+     ]
+    ],
+    "ratios": {
+     "writtenByteWeighted": 1.0510953105912497,
+     "writtenChainMedian": 1.0574500581614674,
+     "storedByteWeighted": 1.0137284096275232,
+     "storedChainMedian": 1.0119987598757172,
+     "perChainWritten": {
+      "thunder-peaks": 1.0368076452722648,
+      "thunder-warm": 1.0780924710506703
+     }
+    }
+   }
+  },
+  "gmux": {}
+ },
+ "mix": {
+  "drupal|fast": {
+   "changedPages": 25743,
+   "blockKinds": {
+    "key": {
+     "n": 366,
+     "bytes": 112193
+    },
+    "zero": {
+     "n": 4782,
+     "bytes": 4782
+    },
+    "zstd": {
+     "n": 7372,
+     "bytes": 139965397
+    },
+    "delta": {
+     "n": 12362,
+     "bytes": 11024240
+    },
+    "xor": {
+     "n": 861,
+     "bytes": 6553241
+    }
+   },
+   "frameMembers": {
+    "module": {
+     "n": 5185,
+     "bytes": 20740
+    },
+    "xr": {
+     "n": 47215,
+     "bytes": 2577033
+    },
+    "zstd": {
+     "n": 3584,
+     "bytes": 6292920
+    },
+    "temporal": {
+     "n": 1005,
+     "bytes": 1662388
+    },
+    "w32": {
+     "n": 68,
+     "bytes": 162848
+    },
+    "zero": {
+     "n": 120,
+     "bytes": 480
+    }
+   }
+  },
+  "drupal|bytes": {
+   "changedPages": 25743,
+   "blockKinds": {
+    "key": {
+     "n": 369,
+     "bytes": 146435
+    },
+    "zero": {
+     "n": 4782,
+     "bytes": 4782
+    },
+    "zstd": {
+     "n": 6943,
+     "bytes": 131272017
+    },
+    "delta": {
+     "n": 13580,
+     "bytes": 19228163
+    },
+    "xor": {
+     "n": 69,
+     "bytes": 577400
+    }
+   },
+   "frameMembers": {
+    "module": {
+     "n": 5185,
+     "bytes": 20740
+    },
+    "xr": {
+     "n": 45018,
+     "bytes": 1513650
+    },
+    "shuffle": {
+     "n": 181,
+     "bytes": 383945
+    },
+    "zstd": {
+     "n": 123,
+     "bytes": 130833
+    },
+    "wr": {
+     "n": 113,
+     "bytes": 13161
+    },
+    "zref": {
+     "n": 21396,
+     "bytes": 16851452
+    },
+    "zero": {
+     "n": 125,
+     "bytes": 500
+    }
+   }
+  },
+  "thunder|fast": {
+   "changedPages": 17771,
+   "blockKinds": {
+    "key": {
+     "n": 143,
+     "bytes": 63380
+    },
+    "zstd": {
+     "n": 6934,
+     "bytes": 122521937
+    },
+    "zero": {
+     "n": 2115,
+     "bytes": 2115
+    },
+    "delta": {
+     "n": 7998,
+     "bytes": 7032703
+    },
+    "xor": {
+     "n": 581,
+     "bytes": 4385994
+    }
+   },
+   "frameMembers": {
+    "module": {
+     "n": 2074,
+     "bytes": 8296
+    },
+    "xr": {
+     "n": 36119,
+     "bytes": 1957901
+    },
+    "zstd": {
+     "n": 2075,
+     "bytes": 3751859
+    },
+    "temporal": {
+     "n": 527,
+     "bytes": 884284
+    },
+    "w32": {
+     "n": 88,
+     "bytes": 224838
+    },
+    "zero": {
+     "n": 63,
+     "bytes": 252
+    }
+   }
+  },
+  "thunder|bytes": {
+   "changedPages": 17771,
+   "blockKinds": {
+    "key": {
+     "n": 143,
+     "bytes": 35608
+    },
+    "zero": {
+     "n": 2115,
+     "bytes": 2115
+    },
+    "zstd": {
+     "n": 6082,
+     "bytes": 105971196
+    },
+    "delta": {
+     "n": 9360,
+     "bytes": 20728522
+    },
+    "xor": {
+     "n": 71,
+     "bytes": 429482
+    }
+   },
+   "frameMembers": {
+    "module": {
+     "n": 2074,
+     "bytes": 8296
+    },
+    "xr": {
+     "n": 34532,
+     "bytes": 1227419
+    },
+    "shuffle": {
+     "n": 190,
+     "bytes": 427275
+    },
+    "zstd": {
+     "n": 83,
+     "bytes": 102701
+    },
+    "zref": {
+     "n": 22984,
+     "bytes": 18665800
+    },
+    "wr": {
+     "n": 142,
+     "bytes": 11797
+    },
+    "zero": {
+     "n": 82,
+     "bytes": 328
+    },
+    "w32": {
+     "n": 2,
+     "bytes": 6915
+    }
+   }
+  }
+ }
+}

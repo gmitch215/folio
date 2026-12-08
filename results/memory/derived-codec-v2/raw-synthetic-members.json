@@ -1,0 +1,95 @@
+{
+ "pages": 3100,
+ "node": "v26.8.2",
+ "decode": {
+  "zero": {
+   "frames": 300,
+   "p50us": 0.42,
+   "p99us": 1.5,
+   "overLimit": false
+  },
+  "const": {
+   "frames": 300,
+   "p50us": 1.79,
+   "p99us": 5.33,
+   "overLimit": false
+  },
+  "module": {
+   "frames": 300,
+   "p50us": 0.79,
+   "p99us": 1.54,
+   "overLimit": false
+  },
+  "temporal": {
+   "frames": 300,
+   "p50us": 8.5,
+   "p99us": 11.54,
+   "overLimit": false
+  },
+  "w32": {
+   "frames": 300,
+   "p50us": 6.67,
+   "p99us": 10.79,
+   "overLimit": false
+  },
+  "w64": {
+   "frames": 180,
+   "p50us": 3.46,
+   "p99us": 4.79,
+   "overLimit": false
+  },
+  "zstd": {
+   "frames": 300,
+   "p50us": 8,
+   "p99us": 14.13,
+   "overLimit": false
+  },
+  "raw": {
+   "frames": 300,
+   "p50us": 0.5,
+   "p99us": 1.21,
+   "overLimit": false
+  },
+  "xr": {
+   "frames": 300,
+   "p50us": 1.21,
+   "p99us": 4.12,
+   "overLimit": false
+  },
+  "wr": {
+   "frames": 300,
+   "p50us": 47.46,
+   "p99us": 66.13,
+   "overLimit": true
+  },
+  "shuffle": {
+   "frames": 300,
+   "p50us": 5.92,
+   "p99us": 9.83,
+   "overLimit": false
+  },
+  "zref": {
+   "frames": 200,
+   "p50us": 0.79,
+   "p99us": 2.17,
+   "overLimit": false
+  }
+ },
+ "encode": {
+  "bytes": {
+   "p50us": 728.9,
+   "p99us": 1294.6,
+   "meanUs": 791.6
+  },
+  "fast": {
+   "p50us": 29.8,
+   "p99us": 63.8,
+   "meanUs": 30.6
+  },
+  "v1": {
+   "p50us": 25.3,
+   "p99us": 58.2,
+   "meanUs": 26.4
+  }
+ }
+}

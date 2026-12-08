@@ -1,0 +1,118 @@
+[
+ {
+  "ops": 2,
+  "noise": 0,
+  "pages": 150,
+  "dmFrames": 148,
+  "avgBytes": 17,
+  "p50us": 0.83,
+  "p99us": 2.75
+ },
+ {
+  "ops": 8,
+  "noise": 0,
+  "pages": 150,
+  "dmFrames": 113,
+  "avgBytes": 47,
+  "p50us": 1.46,
+  "p99us": 2.12
+ },
+ {
+  "ops": 16,
+  "noise": 0,
+  "pages": 150,
+  "dmFrames": 63,
+  "avgBytes": 79,
+  "p50us": 2.12,
+  "p99us": 3.04
+ },
+ {
+  "ops": 8,
+  "noise": 40,
+  "pages": 150,
+  "dmFrames": 0,
+  "avgBytes": 0,
+  "p50us": null,
+  "p99us": null
+ },
+ {
+  "ops": 8,
+  "noise": 150,
+  "pages": 150,
+  "dmFrames": 0,
+  "avgBytes": 0,
+  "p50us": null,
+  "p99us": null
+ },
+ {
+  "ops": 8,
+  "noise": 300,
+  "pages": 150,
+  "dmFrames": 0,
+  "avgBytes": 0,
+  "p50us": null,
+  "p99us": null
+ },
+ {
+  "ops": 8,
+  "noise": 500,
+  "pages": 150,
+  "dmFrames": 0,
+  "avgBytes": 0,
+  "p50us": null,
+  "p99us": null
+ },
+ {
+  "ops": 4,
+  "noise": 500,
+  "pages": 150,
+  "dmFrames": 0,
+  "avgBytes": 0,
+  "p50us": null,
+  "p99us": null
+ }
+]
+{
+ "constructedWorstCase": [
+  {
+   "ops": 32,
+   "k": 1,
+   "frames": 40,
+   "avgBytes": 137,
+   "p50us": 2.46,
+   "p99us": 2.96
+  },
+  {
+   "ops": 32,
+   "k": 40,
+   "frames": 40,
+   "avgBytes": 215,
+   "p50us": 3.12,
+   "p99us": 4.04
+  },
+  {
+   "ops": 32,
+   "k": 150,
+   "frames": 40,
+   "avgBytes": 403,
+   "p50us": 4.67,
+   "p99us": 7.75
+  },
+  {
+   "ops": 32,
+   "k": 300,
+   "frames": 40,
+   "avgBytes": 632,
+   "p50us": 7,
+   "p99us": 9.04
+  },
+  {
+   "ops": 32,
+   "k": 512,
+   "frames": 40,
+   "avgBytes": 933,
+   "p50us": 10.29,
+   "p99us": 13.92
+  }
+ ]
+}

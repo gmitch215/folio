@@ -1,0 +1,35 @@
+{
+  "schema": "folio.study.v1",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 10623,
+      "sha256": "d175a58c2b1a304641a75e0b1352f093795c2434898ccca87122216076aba458"
+    },
+    {
+      "path": "raw-deployed-tail-events.json",
+      "bytes": 13526,
+      "sha256": "e245cfffd42ff07c1045cf3ec26b6cbc3fc985f80220feb3061865583b04b621"
+    },
+    {
+      "path": "raw-deployed.json",
+      "bytes": 26560,
+      "sha256": "7e3df604ce99172b165fef78ce2bcfcad876e458c88c904a58eeedcc921f48ed"
+    },
+    {
+      "path": "raw-local-n5-sequential.json",
+      "bytes": 11575,
+      "sha256": "51a90f96001d69952933f4acf75ff20b938513da3f248aa2fc43495460c0fb4b"
+    },
+    {
+      "path": "raw-local-n9-save-checkpoint.json",
+      "bytes": 20032,
+      "sha256": "4052eed7fc516e60c2ffb7eaae6dcab6cbd03beb120e6247c2d5967ffa0f1f6f"
+    },
+    {
+      "path": "raw-local.json",
+      "bytes": 27206,
+      "sha256": "d7e159c456f0e69a9ef0b7031ab3f774344e3c99d1ec9ad6e93fee9d0968049a"
+    }
+  ]
+}

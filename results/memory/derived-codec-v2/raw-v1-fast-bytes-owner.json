@@ -1,0 +1,886 @@
+{
+	"meta": {
+		"run": "<run-dir>",
+		"header": {
+			"format": "folio-trace/1",
+			"note": "after this line: records until end of stream; little endian; page index = byte address / 4096 of memory 0",
+			"kinds": {
+				"0": "gap (pages touched between the previous mark and the request start)",
+				"1": "db (segment ended by a cfw_do_sqlite host call)",
+				"2": "req (last segment, request end)",
+				"3": "boundary (tail since the previous mark, at an adapter boundary)"
+			},
+			"record": [
+				[
+					"seq",
+					"u32",
+					"mark number, same numbering as L12 marks.jsonl seq"
+				],
+				[
+					"kind",
+					"u32",
+					"see kinds"
+				],
+				[
+					"req",
+					"u32",
+					"request index, 4294967295 for gap and boundary records"
+				],
+				[
+					"seg",
+					"u32",
+					"segment index in the request; for a boundary its index; 4294967295 for gap"
+				],
+				[
+					"tick",
+					"f64",
+					"working-set tick at the mark"
+				],
+				[
+					"heap_pages",
+					"u32",
+					"size of memory 0 in 4 KiB pages at the mark"
+				],
+				[
+					"n_touched",
+					"u32",
+					"count of touched pages"
+				],
+				[
+					"n_written",
+					"u32",
+					"count of written pages"
+				],
+				[
+					"pad",
+					"u32",
+					"zero"
+				],
+				[
+					"touched",
+					"u32[n_touched]",
+					"sorted ascending"
+				],
+				[
+					"written",
+					"u32[n_written]",
+					"sorted ascending"
+				]
+			],
+			"head_bytes": 40
+		},
+		"records": 2120,
+		"boundaries": [
+			"mem/00-boot.mem",
+			"mem/01-anon-render.mem",
+			"mem/02-auth-render.mem",
+			"mem/03-admin-op.mem",
+			"mem/04-cache-clear.mem",
+			"mem/05-content-write.mem"
+		],
+		"byteLength": 139198464,
+		"check": true,
+		"node": "v26.10.0",
+		"arms": [
+			"derived-best"
+		],
+		"chunks": [
+			4096
+		],
+		"budgets": [
+			0.0625,
+			0.03125
+		],
+		"plainTimes": null
+	},
+	"results": [
+		{
+			"arm": "derived-best",
+			"chunkBytes": 4096,
+			"budget": 0.0625,
+			"frames": 2124,
+			"residentBytes": 8699904,
+			"residentPct": 6.25,
+			"totals": {
+				"faults": 1088194,
+				"hits": 1979617,
+				"zeroFills": 13932,
+				"evictions": 1086070,
+				"writeBacks": 419711,
+				"bytesIn": 4400177152,
+				"bytesOut": 1719136256,
+				"staleRefusals": 0,
+				"decodedPages": 1073047,
+				"encodedPages": 419711,
+				"decodeMs": 8022.311660001869,
+				"encodeMs": 16359.96481599886,
+				"addedMs": 24382.276476000727,
+				"dirtyEvictionShare": 0.3864493080556502
+			},
+			"storedBytes": 37769002,
+			"addedMsP50": 708.2304720000873,
+			"addedMsP90": 4380.7642430001,
+			"faultsP50": 39966,
+			"faultsP90": 196379,
+			"absorb": {
+				"writes": 419711,
+				"pairs": 80203,
+				"absorbable": 339508
+			},
+			"exact": {
+				"windows": [
+					{
+						"window": 1,
+						"touched": 13585,
+						"written": 11192,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 2,
+						"touched": 11686,
+						"written": 6721,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 3,
+						"touched": 15339,
+						"written": 11352,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 12,
+						"beyondImage": 0,
+						"examples": [
+							{
+								"page": 27407,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 34,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 907,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27922,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 120,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27923,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 117,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27924,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 72,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27925,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 80,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27926,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 92,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27927,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 115,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27928,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 109,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							}
+						]
+					},
+					{
+						"window": 4,
+						"touched": 14058,
+						"written": 9654,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 5,
+						"touched": 17533,
+						"written": 13007,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					}
+				],
+				"mismatchWritten": 0,
+				"mismatchUntouched": 12,
+				"beyondImage": 0
+			},
+			"perRequest": [
+				{
+					"req": 0,
+					"faults": 177840,
+					"hits": 423469,
+					"zeroFills": 4567,
+					"evictions": 175716,
+					"writeBacks": 64813,
+					"bytesIn": 709726208,
+					"bytesOut": 265474048,
+					"staleRefusals": 0,
+					"decodedPages": 172134,
+					"encodedPages": 64813,
+					"decodeMs": 1286.3850760000125,
+					"encodeMs": 2522.137001000029,
+					"addedMs": 3808.5220770000415
+				},
+				{
+					"req": 1,
+					"faults": 39966,
+					"hits": 97762,
+					"zeroFills": 468,
+					"evictions": 39966,
+					"writeBacks": 10774,
+					"bytesIn": 161783808,
+					"bytesOut": 44130304,
+					"staleRefusals": 0,
+					"decodedPages": 39496,
+					"encodedPages": 10774,
+					"decodeMs": 293.0956209999513,
+					"encodeMs": 418.37255700005517,
+					"addedMs": 711.4681780000064
+				},
+				{
+					"req": 2,
+					"faults": 10022,
+					"hits": 39563,
+					"zeroFills": 533,
+					"evictions": 10022,
+					"writeBacks": 2967,
+					"bytesIn": 38866944,
+					"bytesOut": 12152832,
+					"staleRefusals": 0,
+					"decodedPages": 9489,
+					"encodedPages": 2967,
+					"decodeMs": 69.84390900001654,
+					"encodeMs": 111.84458499998891,
+					"addedMs": 181.68849400000545
+				},
+				{
+					"req": 3,
+					"faults": 42448,
+					"hits": 135915,
+					"zeroFills": 1918,
+					"evictions": 42448,
+					"writeBacks": 10558,
+					"bytesIn": 166010880,
+					"bytesOut": 43245568,
+					"staleRefusals": 0,
+					"decodedPages": 40520,
+					"encodedPages": 10558,
+					"decodeMs": 302.81351700008486,
+					"encodeMs": 405.4169550000024,
+					"addedMs": 708.2304720000873
+				},
+				{
+					"req": 4,
+					"faults": 3104,
+					"hits": 3090,
+					"zeroFills": 255,
+					"evictions": 3104,
+					"writeBacks": 177,
+					"bytesIn": 11669504,
+					"bytesOut": 724992,
+					"staleRefusals": 0,
+					"decodedPages": 2849,
+					"encodedPages": 177,
+					"decodeMs": 25.886141000010866,
+					"encodeMs": 7.784140999996453,
+					"addedMs": 33.67028200000732
+				},
+				{
+					"req": 5,
+					"faults": 9202,
+					"hits": 31210,
+					"zeroFills": 221,
+					"evictions": 9202,
+					"writeBacks": 2830,
+					"bytesIn": 36786176,
+					"bytesOut": 11591680,
+					"staleRefusals": 0,
+					"decodedPages": 8979,
+					"encodedPages": 2830,
+					"decodeMs": 65.66973999996844,
+					"encodeMs": 104.57078600000386,
+					"addedMs": 170.2405259999723
+				},
+				{
+					"req": 6,
+					"faults": 220466,
+					"hits": 354738,
+					"zeroFills": 591,
+					"evictions": 220466,
+					"writeBacks": 96744,
+					"bytesIn": 900608000,
+					"bytesOut": 396263424,
+					"staleRefusals": 0,
+					"decodedPages": 219867,
+					"encodedPages": 96744,
+					"decodeMs": 1638.1400310004701,
+					"encodeMs": 3793.4807409999303,
+					"addedMs": 5431.6207720004
+				},
+				{
+					"req": 7,
+					"faults": 20929,
+					"hits": 41972,
+					"zeroFills": 499,
+					"evictions": 20929,
+					"writeBacks": 8579,
+					"bytesIn": 83681280,
+					"bytesOut": 35139584,
+					"staleRefusals": 0,
+					"decodedPages": 20414,
+					"encodedPages": 8579,
+					"decodeMs": 151.35040200024378,
+					"encodeMs": 328.8053420001652,
+					"addedMs": 480.15574400040896
+				},
+				{
+					"req": 8,
+					"faults": 127340,
+					"hits": 223775,
+					"zeroFills": 472,
+					"evictions": 127340,
+					"writeBacks": 56799,
+					"bytesIn": 519651328,
+					"bytesOut": 232648704,
+					"staleRefusals": 0,
+					"decodedPages": 126868,
+					"encodedPages": 56799,
+					"decodeMs": 970.54420400032,
+					"encodeMs": 2237.6696049995335,
+					"addedMs": 3208.2138089998534
+				},
+				{
+					"req": 9,
+					"faults": 20333,
+					"hits": 30607,
+					"zeroFills": 470,
+					"evictions": 20333,
+					"writeBacks": 8656,
+					"bytesIn": 81358848,
+					"bytesOut": 35454976,
+					"staleRefusals": 0,
+					"decodedPages": 19863,
+					"encodedPages": 8656,
+					"decodeMs": 146.89773600027547,
+					"encodeMs": 334.308111000144,
+					"addedMs": 481.20584700041945
+				},
+				{
+					"req": 10,
+					"faults": 22379,
+					"hits": 98698,
+					"zeroFills": 911,
+					"evictions": 22379,
+					"writeBacks": 5590,
+					"bytesIn": 87932928,
+					"bytesOut": 22896640,
+					"staleRefusals": 0,
+					"decodedPages": 21468,
+					"encodedPages": 5590,
+					"decodeMs": 158.42692199992962,
+					"encodeMs": 215.09238399994138,
+					"addedMs": 373.519305999871
+				},
+				{
+					"req": 11,
+					"faults": 196379,
+					"hits": 160377,
+					"zeroFills": 1295,
+					"evictions": 196379,
+					"writeBacks": 75290,
+					"bytesIn": 799064064,
+					"bytesOut": 308387840,
+					"staleRefusals": 0,
+					"decodedPages": 195048,
+					"encodedPages": 75290,
+					"decodeMs": 1449.0034690006178,
+					"encodeMs": 2931.760773999482,
+					"addedMs": 4380.7642430001
+				},
+				{
+					"req": 12,
+					"faults": 41087,
+					"hits": 83782,
+					"zeroFills": 746,
+					"evictions": 41087,
+					"writeBacks": 14279,
+					"bytesIn": 165236736,
+					"bytesOut": 58486784,
+					"staleRefusals": 0,
+					"decodedPages": 40340,
+					"encodedPages": 14279,
+					"decodeMs": 298.3198040001407,
+					"encodeMs": 558.648098999769,
+					"addedMs": 856.9679029999097
+				},
+				{
+					"req": 13,
+					"faults": 156699,
+					"hits": 254659,
+					"zeroFills": 986,
+					"evictions": 156699,
+					"writeBacks": 61655,
+					"bytesIn": 637800448,
+					"bytesOut": 252538880,
+					"staleRefusals": 0,
+					"decodedPages": 155712,
+					"encodedPages": 61655,
+					"decodeMs": 1165.9350879998274,
+					"encodeMs": 2390.073734999818,
+					"addedMs": 3556.0088229996454
+				}
+			],
+			"replayMs": 29274.464119
+		},
+		{
+			"arm": "derived-best",
+			"chunkBytes": 4096,
+			"budget": 0.03125,
+			"frames": 1062,
+			"residentBytes": 4349952,
+			"residentPct": 3.125,
+			"totals": {
+				"faults": 1933354,
+				"hits": 1134457,
+				"zeroFills": 15601,
+				"evictions": 1932292,
+				"writeBacks": 652625,
+				"bytesIn": 7855116288,
+				"bytesOut": 2673152000,
+				"staleRefusals": 0,
+				"decodedPages": 1916475,
+				"encodedPages": 652625,
+				"decodeMs": 14135.117220003056,
+				"encodeMs": 25460.64678999633,
+				"addedMs": 39595.76400999939,
+				"dirtyEvictionShare": 0.33774657246420314
+			},
+			"storedBytes": 37769002,
+			"addedMsP50": 1391.9921790007793,
+			"addedMsP90": 6608.107016999165,
+			"faultsP50": 74213,
+			"faultsP90": 330637,
+			"absorb": {
+				"writes": 652625,
+				"pairs": 81054,
+				"absorbable": 571571
+			},
+			"exact": {
+				"windows": [
+					{
+						"window": 1,
+						"touched": 13585,
+						"written": 11192,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 2,
+						"touched": 11686,
+						"written": 6721,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 3,
+						"touched": 15339,
+						"written": 11352,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 12,
+						"beyondImage": 0,
+						"examples": [
+							{
+								"page": 27407,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 34,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 907,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27922,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 120,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27923,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 117,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27924,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 72,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27925,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 80,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27926,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 92,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27927,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 115,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							},
+							{
+								"page": 27928,
+								"category": "untouched",
+								"firstDiff": 0,
+								"region": 0,
+								"image": 109,
+								"lastWriteWindow": -1,
+								"touchedBySeq": 1251,
+								"touchedByKind": 1
+							}
+						]
+					},
+					{
+						"window": 4,
+						"touched": 14058,
+						"written": 9654,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					},
+					{
+						"window": 5,
+						"touched": 17533,
+						"written": 13007,
+						"mismatchWritten": 0,
+						"mismatchUntouched": 0,
+						"beyondImage": 0,
+						"examples": []
+					}
+				],
+				"mismatchWritten": 0,
+				"mismatchUntouched": 12,
+				"beyondImage": 0
+			},
+			"perRequest": [
+				{
+					"req": 0,
+					"faults": 330637,
+					"hits": 270672,
+					"zeroFills": 5001,
+					"evictions": 329575,
+					"writeBacks": 108959,
+					"bytesIn": 1333805056,
+					"bytesOut": 446296064,
+					"staleRefusals": 0,
+					"decodedPages": 324460,
+					"encodedPages": 108959,
+					"decodeMs": 2369.180012000361,
+					"encodeMs": 4238.9270049988045,
+					"addedMs": 6608.107016999165
+				},
+				{
+					"req": 1,
+					"faults": 81440,
+					"hits": 56288,
+					"zeroFills": 712,
+					"evictions": 81440,
+					"writeBacks": 20945,
+					"bytesIn": 330661888,
+					"bytesOut": 85790720,
+					"staleRefusals": 0,
+					"decodedPages": 80726,
+					"encodedPages": 20945,
+					"decodeMs": 585.8819929997771,
+					"encodeMs": 814.7755729997807,
+					"addedMs": 1400.6575659995578
+				},
+				{
+					"req": 2,
+					"faults": 18943,
+					"hits": 30642,
+					"zeroFills": 754,
+					"evictions": 18943,
+					"writeBacks": 4671,
+					"bytesIn": 74502144,
+					"bytesOut": 19132416,
+					"staleRefusals": 0,
+					"decodedPages": 18189,
+					"encodedPages": 4671,
+					"decodeMs": 132.2698710006007,
+					"encodeMs": 177.46925099975488,
+					"addedMs": 309.73912200035556
+				},
+				{
+					"req": 3,
+					"faults": 93482,
+					"hits": 84881,
+					"zeroFills": 1918,
+					"evictions": 93482,
+					"writeBacks": 21806,
+					"bytesIn": 375046144,
+					"bytesOut": 89317376,
+					"staleRefusals": 0,
+					"decodedPages": 91550,
+					"encodedPages": 21806,
+					"decodeMs": 660.7678470001629,
+					"encodeMs": 829.3940449999427,
+					"addedMs": 1490.1618920001056
+				},
+				{
+					"req": 4,
+					"faults": 4017,
+					"hits": 2177,
+					"zeroFills": 255,
+					"evictions": 4017,
+					"writeBacks": 993,
+					"bytesIn": 15409152,
+					"bytesOut": 4067328,
+					"staleRefusals": 0,
+					"decodedPages": 3762,
+					"encodedPages": 993,
+					"decodeMs": 32.35935399997106,
+					"encodeMs": 38.39528599998448,
+					"addedMs": 70.75463999995554
+				},
+				{
+					"req": 5,
+					"faults": 16988,
+					"hits": 23424,
+					"zeroFills": 221,
+					"evictions": 16988,
+					"writeBacks": 3867,
+					"bytesIn": 68677632,
+					"bytesOut": 15839232,
+					"staleRefusals": 0,
+					"decodedPages": 16764,
+					"encodedPages": 3867,
+					"decodeMs": 121.01158100057364,
+					"encodeMs": 144.23006199989322,
+					"addedMs": 265.24164300046687
+				},
+				{
+					"req": 6,
+					"faults": 374661,
+					"hits": 200543,
+					"zeroFills": 682,
+					"evictions": 374661,
+					"writeBacks": 141715,
+					"bytesIn": 1531817984,
+					"bytesOut": 580464640,
+					"staleRefusals": 0,
+					"decodedPages": 373969,
+					"encodedPages": 141715,
+					"decodeMs": 2774.5399230022304,
+					"encodeMs": 5556.539865999155,
+					"addedMs": 8331.079789001386
+				},
+				{
+					"req": 7,
+					"faults": 36176,
+					"hits": 26725,
+					"zeroFills": 499,
+					"evictions": 36176,
+					"writeBacks": 11922,
+					"bytesIn": 146132992,
+					"bytesOut": 48832512,
+					"staleRefusals": 0,
+					"decodedPages": 35647,
+					"encodedPages": 11922,
+					"decodeMs": 258.7861950005681,
+					"encodeMs": 462.08638799987966,
+					"addedMs": 720.8725830004478
+				},
+				{
+					"req": 8,
+					"faults": 247927,
+					"hits": 103188,
+					"zeroFills": 596,
+					"evictions": 247927,
+					"writeBacks": 96237,
+					"bytesIn": 1013067776,
+					"bytesOut": 394186752,
+					"staleRefusals": 0,
+					"decodedPages": 247331,
+					"encodedPages": 96237,
+					"decodeMs": 1859.4757549987407,
+					"encodeMs": 3777.379153001464,
+					"addedMs": 5636.854908000205
+				},
+				{
+					"req": 9,
+					"faults": 32455,
+					"hits": 18485,
+					"zeroFills": 470,
+					"evictions": 32455,
+					"writeBacks": 11585,
+					"bytesIn": 131010560,
+					"bytesOut": 47452160,
+					"staleRefusals": 0,
+					"decodedPages": 31985,
+					"encodedPages": 11585,
+					"decodeMs": 233.01175699986925,
+					"encodeMs": 445.9784829999553,
+					"addedMs": 678.9902399998246
+				},
+				{
+					"req": 10,
+					"faults": 66613,
+					"hits": 54464,
+					"zeroFills": 911,
+					"evictions": 66613,
+					"writeBacks": 15389,
+					"bytesIn": 269115392,
+					"bytesOut": 63033344,
+					"staleRefusals": 0,
+					"decodedPages": 65702,
+					"encodedPages": 15389,
+					"decodeMs": 479.470078999977,
+					"encodeMs": 597.4715509999223,
+					"addedMs": 1076.9416299998993
+				},
+				{
+					"req": 11,
+					"faults": 270362,
+					"hits": 86394,
+					"zeroFills": 1593,
+					"evictions": 270362,
+					"writeBacks": 94526,
+					"bytesIn": 1100877824,
+					"bytesOut": 387178496,
+					"staleRefusals": 0,
+					"decodedPages": 268729,
+					"encodedPages": 94526,
+					"decodeMs": 1985.8537460020234,
+					"encodeMs": 3706.313919999273,
+					"addedMs": 5692.167666001296
+				},
+				{
+					"req": 12,
+					"faults": 74213,
+					"hits": 50656,
+					"zeroFills": 746,
+					"evictions": 74213,
+					"writeBacks": 21837,
+					"bytesIn": 300920832,
+					"bytesOut": 89444352,
+					"staleRefusals": 0,
+					"decodedPages": 73465,
+					"encodedPages": 21837,
+					"decodeMs": 536.7266400019289,
+					"encodeMs": 855.2655389988504,
+					"addedMs": 1391.9921790007793
+				},
+				{
+					"req": 13,
+					"faults": 285440,
+					"hits": 125918,
+					"zeroFills": 1243,
+					"evictions": 285440,
+					"writeBacks": 98173,
+					"bytesIn": 1164070912,
+					"bytesOut": 402116608,
+					"staleRefusals": 0,
+					"decodedPages": 284196,
+					"encodedPages": 98173,
+					"decodeMs": 2105.782466996272,
+					"encodeMs": 3816.4206679996714,
+					"addedMs": 5922.203134995943
+				}
+			],
+			"replayMs": 44258.665912000004
+		}
+	]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "folio.study.v1",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 7623,
+      "sha256": "b3d59692ee6af338da36e5417cc6531e835f82d87df8fb04abdbf319ddf1b2d0"
+    },
+    {
+      "path": "raw-dm-drupal.jsonl",
+      "bytes": 13888,
+      "sha256": "a23e9deb18561ec93b00590238c26184c0131feffc0a21f6efa892c796336beb"
+    },
+    {
+      "path": "raw-dm-thunder.jsonl",
+      "bytes": 5653,
+      "sha256": "5b382ee42ead71c44dbddad13fe86fba9acc3a04f9870632ff2342b57e38d3f2"
+    },
+    {
+      "path": "raw-synthetic-dm-k.json",
+      "bytes": 1518,
+      "sha256": "e73725f849c8870a48717e1993481c103849aee0c41d911a3f191f5556d9d72c"
+    },
+    {
+      "path": "raw-synthetic-dm-members.json",
+      "bytes": 1164,
+      "sha256": "a3400ac0a37aca849759bd40d2236736f4504d4ce498a0852574ce7db5ebce04"
+    },
+    {
+      "path": "raw-synthetic-dm-native.jsonl",
+      "bytes": 1143,
+      "sha256": "d9e3e34da014ef30006234aa4216c20fbac3eec13f618ea632e5bd18a1123286"
+    },
+    {
+      "path": "raw-synthetic-members.json",
+      "bytes": 1404,
+      "sha256": "1dd7a97e9f7d12ef1fd443bcd22118d8a911799aeb192d8e45e0474ab95441f3"
+    },
+    {
+      "path": "raw-v1-fast-bytes-drupal.jsonl",
+      "bytes": 21470,
+      "sha256": "d680f8f9099f82fa556978598cb223fd97ccd769452261ebdb375ee1c6aae46d"
+    },
+    {
+      "path": "raw-v1-fast-bytes-owner.json",
+      "bytes": 20168,
+      "sha256": "4ceba8ceb717e31af6627ceae6e3c481a8f62af2d7a35a68c91af38ba992022a"
+    },
+    {
+      "path": "raw-v1-fast-bytes-thunder.jsonl",
+      "bytes": 8741,
+      "sha256": "cfb7761d1bf69cfd9b4929bbd3a86c7eb91c49bbfee8c632cc822b0d3a52823a"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 12310,
+      "sha256": "8d6a5e8370cd158c9da8444c747d8346ccf883f4a14103b1bd049171238a1fa5"
+    }
+  ]
+}

@@ -1,0 +1,842 @@
+[
+ {
+  "tag": "o1-boot",
+  "path": "/boot",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 525
+ },
+ {
+  "tag": "o1-exec",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 33
+ },
+ {
+  "tag": "o1-boot",
+  "path": "/boot",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 230,
+  "wallTime": 234
+ },
+ {
+  "tag": "o1-exec",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 9,
+  "wallTime": 9
+ },
+ {
+  "tag": "o1-run",
+  "path": "/run",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3820,
+  "wallTime": 3829
+ },
+ {
+  "tag": "o1-run",
+  "path": "/run",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3852
+ },
+ {
+  "tag": "o1-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 755,
+  "wallTime": 866
+ },
+ {
+  "tag": "o1-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 892
+ },
+ {
+  "tag": "o1-abort1",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o1-abort1",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 23
+ },
+ {
+  "tag": "o1-who1",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 139
+ },
+ {
+  "tag": "o1-who1",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 156
+ },
+ {
+  "tag": "o1-restore1",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 121,
+  "wallTime": 121
+ },
+ {
+  "tag": "o1-restore1",
+  "path": "/restore",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 145
+ },
+ {
+  "tag": "o1-wait",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 2216,
+  "wallTime": 2217
+ },
+ {
+  "tag": "o1-wait",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 2234
+ },
+ {
+  "tag": "o1-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 224,
+  "wallTime": 255
+ },
+ {
+  "tag": "o1-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 274
+ },
+ {
+  "tag": "o1-abort2",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o1-abort2",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 21
+ },
+ {
+  "tag": "o1-who2",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 150
+ },
+ {
+  "tag": "o1-who2",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 176
+ },
+ {
+  "tag": "o1-restore2",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 96,
+  "wallTime": 97
+ },
+ {
+  "tag": "o1-restore2",
+  "path": "/restore",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 126
+ },
+ {
+  "tag": "o2-boot",
+  "path": "/boot",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 258,
+  "wallTime": 264
+ },
+ {
+  "tag": "o2-exec",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 23,
+  "wallTime": 24
+ },
+ {
+  "tag": "o2-run",
+  "path": "/run",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3893
+ },
+ {
+  "tag": "o2-run",
+  "path": "/run",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3868,
+  "wallTime": 3873
+ },
+ {
+  "tag": "o2-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 730,
+  "wallTime": 828
+ },
+ {
+  "tag": "o2-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 848
+ },
+ {
+  "tag": "o2-abort1",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 1
+ },
+ {
+  "tag": "o2-abort1",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 18
+ },
+ {
+  "tag": "o2-who1",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 149
+ },
+ {
+  "tag": "o2-who1",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 170
+ },
+ {
+  "tag": "o2-restore1",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 133,
+  "wallTime": 133
+ },
+ {
+  "tag": "o2-wait",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 2463,
+  "wallTime": 2469
+ },
+ {
+  "tag": "o2-wait",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 2486
+ },
+ {
+  "tag": "o2-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 541,
+  "wallTime": 560
+ },
+ {
+  "tag": "o2-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 588
+ },
+ {
+  "tag": "o2-abort2",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o2-abort2",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 19
+ },
+ {
+  "tag": "o2-who2",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 131
+ },
+ {
+  "tag": "o2-restore2",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 184,
+  "wallTime": 186
+ },
+ {
+  "tag": "o2-live",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 30
+ },
+ {
+  "tag": "o3-boot",
+  "path": "/boot",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 433,
+  "wallTime": 447
+ },
+ {
+  "tag": "o3-exec",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 54
+ },
+ {
+  "tag": "o3-run",
+  "path": "/run",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3116,
+  "wallTime": 3141
+ },
+ {
+  "tag": "o3-run",
+  "path": "/run",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3167
+ },
+ {
+  "tag": "o3-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 726,
+  "wallTime": 813
+ },
+ {
+  "tag": "o3-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 833
+ },
+ {
+  "tag": "o3-abort1",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 20
+ },
+ {
+  "tag": "o3-wait",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3409,
+  "wallTime": 3416
+ },
+ {
+  "tag": "o3-wait",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3440
+ },
+ {
+  "tag": "o3-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 235,
+  "wallTime": 256
+ },
+ {
+  "tag": "o3-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 275
+ },
+ {
+  "tag": "o3-abort2",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o3-abort2",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 22
+ },
+ {
+  "tag": "o3-who2",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 139
+ },
+ {
+  "tag": "o3-who2",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 156
+ },
+ {
+  "tag": "o3-restore2",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 114,
+  "wallTime": 115
+ },
+ {
+  "tag": "o3-restore2",
+  "path": "/restore",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 1,
+  "wallTime": 137
+ },
+ {
+  "tag": "o4-boot",
+  "path": "/boot",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 361,
+  "wallTime": 368
+ },
+ {
+  "tag": "o4-exec",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 18,
+  "wallTime": 18
+ },
+ {
+  "tag": "o4-exec",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 42
+ },
+ {
+  "tag": "o4-run",
+  "path": "/run",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3726,
+  "wallTime": 3765
+ },
+ {
+  "tag": "o4-run",
+  "path": "/run",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3791
+ },
+ {
+  "tag": "o4-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 497,
+  "wallTime": 631
+ },
+ {
+  "tag": "o4-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 657
+ },
+ {
+  "tag": "o4-abort1",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o4-abort1",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 44
+ },
+ {
+  "tag": "o4-who1",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 234
+ },
+ {
+  "tag": "o4-who1",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 273
+ },
+ {
+  "tag": "o4-restore1",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 130,
+  "wallTime": 131
+ },
+ {
+  "tag": "o4-wait",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3509,
+  "wallTime": 3511
+ },
+ {
+  "tag": "o4-wait",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 3538
+ },
+ {
+  "tag": "o4-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 249,
+  "wallTime": 277
+ },
+ {
+  "tag": "o4-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 298
+ },
+ {
+  "tag": "o4-abort2",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o4-abort2",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 22
+ },
+ {
+  "tag": "o4-who2",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 170
+ },
+ {
+  "tag": "o4-who2",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 204
+ },
+ {
+  "tag": "o4-restore2",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 124,
+  "wallTime": 124
+ },
+ {
+  "tag": "o4-live",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 36
+ },
+ {
+  "tag": "o5-boot",
+  "path": "/boot",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 244,
+  "wallTime": 249
+ },
+ {
+  "tag": "o5-boot",
+  "path": "/boot",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 624
+ },
+ {
+  "tag": "o5-exec",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 14,
+  "wallTime": 15
+ },
+ {
+  "tag": "o5-run",
+  "path": "/run",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 3957,
+  "wallTime": 3986
+ },
+ {
+  "tag": "o5-run",
+  "path": "/run",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 4016
+ },
+ {
+  "tag": "o5-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 784,
+  "wallTime": 881
+ },
+ {
+  "tag": "o5-ckpt1",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 921
+ },
+ {
+  "tag": "o5-abort1",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 2
+ },
+ {
+  "tag": "o5-abort1",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 21
+ },
+ {
+  "tag": "o5-who1",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 155
+ },
+ {
+  "tag": "o5-who1",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 190
+ },
+ {
+  "tag": "o5-restore1",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 127,
+  "wallTime": 128
+ },
+ {
+  "tag": "o5-restore1",
+  "path": "/restore",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 167
+ },
+ {
+  "tag": "o5-wait",
+  "path": "/exec",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 2577,
+  "wallTime": 2583
+ },
+ {
+  "tag": "o5-wait",
+  "path": "/exec",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 2611
+ },
+ {
+  "tag": "o5-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 237,
+  "wallTime": 259
+ },
+ {
+  "tag": "o5-ckpt2",
+  "path": "/checkpoint",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 290
+ },
+ {
+  "tag": "o5-abort2",
+  "path": "/abort",
+  "entrypoint": "MachineDO",
+  "outcome": "aborted",
+  "cpuTime": 0,
+  "wallTime": 0
+ },
+ {
+  "tag": "o5-abort2",
+  "path": "/abort",
+  "entrypoint": null,
+  "outcome": "exception",
+  "cpuTime": 0,
+  "wallTime": 26
+ },
+ {
+  "tag": "o5-who2",
+  "path": "/who",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 133
+ },
+ {
+  "tag": "o5-who2",
+  "path": "/who",
+  "entrypoint": null,
+  "outcome": "ok",
+  "cpuTime": 0,
+  "wallTime": 162
+ },
+ {
+  "tag": "o5-restore2",
+  "path": "/restore",
+  "entrypoint": "MachineDO",
+  "outcome": "ok",
+  "cpuTime": 123,
+  "wallTime": 123
+ }
+]

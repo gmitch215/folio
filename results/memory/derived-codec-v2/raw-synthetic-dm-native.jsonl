@@ -1,0 +1,8 @@
+{"spaceBytes":4096,"rc":0,"pickUs":18,"scratchBytes":3072,"builds":5,"skipped":0,"capped":0,"live":0,"allocCalls":5,"rssGrowthBytes":65536}
+{"spaceBytes":65536,"rc":0,"pickUs":33,"scratchBytes":49152,"builds":5,"skipped":0,"capped":0,"live":0,"allocCalls":5,"rssGrowthBytes":81920}
+{"spaceBytes":1048576,"rc":0,"pickUs":972,"scratchBytes":786432,"builds":5,"skipped":0,"capped":0,"live":0,"allocCalls":5,"rssGrowthBytes":819200}
+{"spaceBytes":8388608,"rc":0,"pickUs":5152,"scratchBytes":6291456,"builds":5,"skipped":0,"capped":0,"live":0,"allocCalls":5,"rssGrowthBytes":6324224}
+{"spaceBytes":16777216,"rc":0,"pickUs":8989,"scratchBytes":12582912,"builds":5,"skipped":0,"capped":0,"live":0,"allocCalls":5,"rssGrowthBytes":12615680}
+{"spaceBytes":20971520,"rc":-7,"pickUs":3,"scratchBytes":0,"builds":0,"skipped":5,"capped":0,"live":0,"allocCalls":0,"rssGrowthBytes":0}
+{"spaceBytes":25165824,"rc":-7,"pickUs":3,"scratchBytes":0,"builds":0,"skipped":5,"capped":0,"live":0,"allocCalls":0,"rssGrowthBytes":0}
+{"spaceBytes":75497472,"rc":-7,"pickUs":3,"scratchBytes":0,"builds":0,"skipped":5,"capped":0,"live":0,"allocCalls":0,"rssGrowthBytes":0}
