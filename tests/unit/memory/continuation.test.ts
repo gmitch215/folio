@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'vitest';
+import { sqlDerivedCheckpointStore } from '../../../src/derived/checkpoint.ts';
 import {
 	CheckpointError,
 	changedPages,
@@ -1152,5 +1153,106 @@ test('runSlice expectEpoch is checked when a new isolate restores', async () => 
 	assert.equal((await w.slice({ expectEpoch: 2 })).restored, true);
 	// an empty store has nothing to compare
 	assert.equal((await world().slice({ expectEpoch: 5 })).restored, false);
+});
+// #endregion
+
+// #region copies and aliasing
+type StoreFactory = (
+	storage: DurableObjectStorage,
+	hooks: { sync: () => Promise<void> }
+) => CheckpointStore;
+
+// one scattered word per step, so most pages change between commits
+function sprawlingGuest(memory: WebAssembly.Memory, target: number) {
+	const view = () => new DataView(memory.buffer);
+	const words = (memory.buffer.byteLength - 8192) / 4;
+	return {
+		steps: () => view().getUint32(STEPS, true),
+		run(budget: number): StopReason {
+			for (let i = 0; i < budget; i++) {
+				const n = view().getUint32(STEPS, true);
+				if (n >= target) return 'finished';
+				view().setUint32(STEPS, n + 1, true);
+				view().setUint32(
+					8192 + ((Math.imul(n + 1, 0x9e3779b1) >>> 0) % words) * 4,
+					n,
+					true
+				);
+			}
+			return 'budget';
+		}
+	};
+}
+
+// each epoch is restored after the guest wrote past it and compared with the copy from its commit
+// (the commit copies memory inside its transaction); returns the epochs compared
+async function sliceAndCompare(makeStore: StoreFactory): Promise<number> {
+	const storage = openStorage(new DatabaseSync(':memory:'));
+	const memory = new WebAssembly.Memory({ initial: 8, maximum: 8 });
+	const guest = sprawlingGuest(memory, 2000);
+	const copies = new Map<number, Uint8Array>();
+	let store: CheckpointStore | undefined;
+	let compared = 0;
+	const compare = (epoch: number) => {
+		const restored = restoredOf(store!);
+		assert.equal(
+			Buffer.compare(restored, copies.get(epoch)!),
+			0,
+			`epoch ${epoch} differs from its commit`
+		);
+		compared++;
+	};
+	const run = (budget: number): StopReason => {
+		const reason = guest.run(budget);
+		const latest = store?.latest();
+		if (latest) compare(latest.epoch);
+		return reason;
+	};
+	const within = () => {
+		copies.set(store!.latest()!.epoch, new Uint8Array(memory.buffer).slice());
+	};
+	let finished = false;
+	while (!finished) {
+		({ finished } = await runSlice({
+			storage,
+			memory,
+			initialBudget: 64,
+			run,
+			steps: () => guest.steps(),
+			within,
+			store(hooks) {
+				if (!store) store = makeStore(storage, hooks);
+				return store;
+			}
+		}));
+	}
+	compare(store!.latest()!.epoch);
+	return compared;
+}
+
+test('sliced SQL checkpoints restore every epoch byte for byte', async () => {
+	const compared = await sliceAndCompare((storage, hooks) =>
+		sqlCheckpointStore(storage.sql, { sync: hooks.sync })
+	);
+	assert.ok(compared >= 5, `only ${compared} epochs compared`);
+});
+
+test('sliced derived checkpoints restore every epoch byte for byte', async () => {
+	const compared = await sliceAndCompare((storage, hooks) =>
+		sqlDerivedCheckpointStore(storage.sql, { sync: hooks.sync })
+	);
+	assert.ok(compared >= 5, `only ${compared} epochs compared`);
+});
+
+test('the in-memory store, which takes copies, passes the same comparison', async () => {
+	const compared = await sliceAndCompare(() => memoryCheckpointStore());
+	assert.ok(compared >= 5, `only ${compared} epochs compared`);
+});
+
+test('a store that claims copiesPages but keeps views fails the comparison', async () => {
+	await assert.rejects(
+		sliceAndCompare(() => ({ ...memoryCheckpointStore(), copiesPages: true })),
+		(error: unknown) => error instanceof CheckpointError && error.code === 'hash'
+	);
 });
 // #endregion
