@@ -103,23 +103,24 @@ option.
 
 The right entry depends on who can say which work is independent.
 
-| Workload                                                                    | Use                                                          | Page                                                        |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| One ordinary entry with inline loops or pure calls                          | `Folio.run`                                                  | [Core](modules/core.md)                                     |
-| A loop of per-record calls over a shared memory                             | `Folio.run`, which runs the iteration route and validates it | [Core](modules/core.md), [Pools](modules/pools.md)          |
-| A batch of jobs you can name, each with its own state                       | `TaskPool`                                                   | [Pools](modules/pools.md)                                   |
-| Records in one memory, one exported function, calls you declare independent | `SlicePool`                                                  | [Pools](modules/pools.md)                                   |
-| One CRC-32, Adler-32 or AES-CTR stream                                      | `foldChunks`, or `certifyStream` with `foldCertified`        | [Folds and Certificates](modules/folds-and-certificates.md) |
-| A record loop whose driver writes fixed-address scratch                     | `certifyOwnership` with `ownershipSlices`                    | [Folds and Certificates](modules/folds-and-certificates.md) |
-| A call where you want the route chosen and explained                        | `Router`                                                     | [Folds and Certificates](modules/folds-and-certificates.md) |
-| A private instance reset between jobs                                       | `InstanceCheckpoint`                                         | [Core](modules/core.md)                                     |
-| Execution in Workers and Durable Objects                                    | `ManagedFolio` and `FolioLane`                               | [Workers](modules/workers.md)                               |
-| A browser without JSPI                                                      | `BrowserFolio`                                               | [Browser](modules/browser.md)                               |
-| A memory cap, a page directory or a booted heap                             | `governGrowth`, `PageDirectory`, `bakeModule`                | [Memory](modules/memory.md), [Boot](modules/boot.md)        |
-| A guest dropped and booted again in the same isolate                        | `MemoryPool`, `importMemory`                                 | [Memory](modules/memory.md)                                 |
-| A guest that needs more CPU than one Durable Object event allows            | `runSlice`                                                   | [Continuation](modules/continuation.md)                     |
-| A guest whose heap is larger than its memory, continued across events       | `runPagedSlice`                                              | [Continuation](modules/continuation.md)                     |
-| Checkpoints or cold regions stored as derivations                           | `sqlDerivedCheckpointStore`, `derivedHolder`                 | [Derived](modules/derived.md)                               |
+| Workload                                                                       | Use                                                          | Page                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| One ordinary entry with inline loops or pure calls                             | `Folio.run`                                                  | [Core](modules/core.md)                                     |
+| A loop of per-record calls over a shared memory                                | `Folio.run`, which runs the iteration route and validates it | [Core](modules/core.md), [Pools](modules/pools.md)          |
+| A batch of jobs you can name, each with its own state                          | `TaskPool`                                                   | [Pools](modules/pools.md)                                   |
+| Records in one memory, one exported function, calls you declare independent    | `SlicePool`                                                  | [Pools](modules/pools.md)                                   |
+| One CRC-32, Adler-32 or AES-CTR stream                                         | `foldChunks`, or `certifyStream` with `foldCertified`        | [Folds and Certificates](modules/folds-and-certificates.md) |
+| A record loop whose driver writes fixed-address scratch                        | `certifyOwnership` with `ownershipSlices`                    | [Folds and Certificates](modules/folds-and-certificates.md) |
+| A call where you want the route chosen and explained                           | `Router`                                                     | [Folds and Certificates](modules/folds-and-certificates.md) |
+| A private instance reset between jobs                                          | `InstanceCheckpoint`                                         | [Core](modules/core.md)                                     |
+| Execution in Workers and Durable Objects                                       | `ManagedFolio` and `FolioLane`                               | [Workers](modules/workers.md)                               |
+| A browser without JSPI                                                         | `BrowserFolio`                                               | [Browser](modules/browser.md)                               |
+| A memory cap, a page directory or a booted heap                                | `governGrowth`, `PageDirectory`, `bakeModule`                | [Memory](modules/memory.md), [Boot](modules/boot.md)        |
+| A guest dropped and booted again in the same isolate                           | `MemoryPool`, `importMemory`                                 | [Memory](modules/memory.md)                                 |
+| A guest that needs more CPU than one Durable Object event allows               | `runSlice`                                                   | [Continuation](modules/continuation.md)                     |
+| A guest whose heap is larger than its memory, continued across events          | `runPagedSlice`                                              | [Continuation](modules/continuation.md)                     |
+| Checkpoints or cold regions stored as derivations                              | `sqlDerivedCheckpointStore`, `derivedHolder`                 | [Derived](modules/derived.md)                               |
+| A program whose heap passes its memory limit, run slowly instead of not at all | `translateModule`, `createSwap`, `swapRegion`                | [Swap](modules/swap.md)                                     |
 
 Accepted input does not guarantee a speedup. A program with a true serial dependency runs serially,
 and a small job loses to dispatch overhead. [Limits](limits.md) lists what does not parallelize and

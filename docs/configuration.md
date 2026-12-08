@@ -265,20 +265,51 @@ default) and `workers`.
 
 ## Derived
 
-| Call                                      | Option       | Type                  | Default           | Effect                                                                                                       |
-| ----------------------------------------- | ------------ | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| `sqlDerivedCheckpointStore(sql, options)` | `prefix`     | `string`              | `derived_`        | Table name prefix.                                                                                           |
-| `sqlDerivedCheckpointStore(sql, options)` | `sync`       | `() => Promise<void>` | none              | Becomes the store's `flush`. Pass `() => storage.sync()` inside a Durable Object.                            |
-| `derived checkpoint stores (both kinds)`  | `groupPages` | `number`              | 16                | Wasm pages per row, 1 to 255. Keep one value per prefix.                                                     |
-| `derived checkpoint stores (both kinds)`  | `maxChain`   | `number`              | 8                 | Delta rows a group keeps before the next commit rewrites it as a keyframe row.                               |
-| `derived checkpoint stores (both kinds)`  | `maxBloat`   | `number`              | 0.25              | Delta bytes a group may hold, as a multiple of its keyframe row's bytes, before the next commit rewrites it. |
-| `derived checkpoint stores (both kinds)`  | `module`     | `Uint8Array`          | none              | The instantiate image, from `moduleImage(wasm).image`.                                                       |
-| `derived checkpoint stores (both kinds)`  | `zstdLevel`  | `number`              | 6                 | zstd level of the whole-block candidate, 1 to 12; 0 turns it off.                                            |
-| `derived checkpoint stores (both kinds)`  | `cacheBytes` | `number`              | 0                 | Bytes of recent pages kept as parents.                                                                       |
-| `derived checkpoint stores (both kinds)`  | `codec`      | `PageCodec`           | made on use       | Encoder shared across stores.                                                                                |
-| `derived checkpoint stores (both kinds)`  | `decoder`    | `PageDecoder`         | the codec         | Decoder for a store that only reads.                                                                         |
-| `derivedHolder(codec, options)`           | `module`     | `Uint8Array`          | none              | The instantiate image; chunk `i` page `p` is predicted by image page `i * pagesPerChunk + p`.                |
-| `derivedHolder(codec, options)`           | `now`        | `() => number`        | `performance.now` | Clock for the codec time counters.                                                                           |
+| Call                                      | Option           | Type                  | Default           | Effect                                                                                                       |
+| ----------------------------------------- | ---------------- | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `sqlDerivedCheckpointStore(sql, options)` | `prefix`         | `string`              | `derived_`        | Table name prefix.                                                                                           |
+| `sqlDerivedCheckpointStore(sql, options)` | `sync`           | `() => Promise<void>` | none              | Becomes the store's `flush`. Pass `() => storage.sync()` inside a Durable Object.                            |
+| `derived checkpoint stores (both kinds)`  | `groupPages`     | `number`              | 16                | Wasm pages per row, 1 to 255. Keep one value per prefix.                                                     |
+| `derived checkpoint stores (both kinds)`  | `maxChain`       | `number`              | 8                 | Delta rows a group keeps before the next commit rewrites it as a keyframe row.                               |
+| `derived checkpoint stores (both kinds)`  | `maxBloat`       | `number`              | 0.25              | Delta bytes a group may hold, as a multiple of its keyframe row's bytes, before the next commit rewrites it. |
+| `derived checkpoint stores (both kinds)`  | `module`         | `Uint8Array`          | none              | The instantiate image, from `moduleImage(wasm).image`.                                                       |
+| `derived checkpoint stores (both kinds)`  | `zstdLevel`      | `number`              | 6                 | zstd level of the whole-block candidate, 1 to 12; 0 turns it off.                                            |
+| `derived checkpoint stores (both kinds)`  | `cacheBytes`     | `number`              | 0                 | Bytes of recent pages kept as parents.                                                                       |
+| `derived checkpoint stores (both kinds)`  | `codec`          | `PageCodec`           | made on use       | Encoder shared across stores.                                                                                |
+| `derived checkpoint stores (both kinds)`  | `decoder`        | `PageDecoder`         | the codec         | Decoder for a store that only reads.                                                                         |
+| `derivedHolder(codec, options)`           | `module`         | `Uint8Array`          | none              | The instantiate image; chunk `i` page `p` is predicted by image page `i * pagesPerChunk + p`.                |
+| `derivedHolder(codec, options)`           | `now`            | `() => number`        | `performance.now` | Clock for the codec time counters.                                                                           |
+| `derived checkpoint stores (both kinds)`  | `maxStoredBytes` | `number`              | none              | Most bytes one commit may store. A commit over it throws `CheckpointError('budget')` before it writes a row. |
+
+## Swap
+
+| Call                              | Option                 | Type                             | Default                 | Effect                                                                                                     |
+| --------------------------------- | ---------------------- | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `translateModule(wasm, options)`  | `tableBase`            | `number`                         | required                | Address of the page table inside the module's memory.                                                      |
+| `translateModule(wasm, options)`  | `shape`                | `'call' \| 'inline' \| 'hybrid'` | `'call'`                | How each access checks the table. Hybrid is tested on synthetic modules only.                              |
+| `translateModule(wasm, options)`  | `dirty`                | `boolean`                        | `false`                 | Check a write table, so only pages marked dirty take the write path. Needs `writeTableBase`.               |
+| `translateModule(wasm, options)`  | `writeTableBase`       | `number`                         | none                    | Address of the write table.                                                                                |
+| `translateModule(wasm, options)`  | `pageShift`            | `number`                         | 16                      | log2 of the translation page.                                                                              |
+| `translateModule(wasm, options)`  | `exempt`               | `boolean`                        | `false`                 | Leave constant addresses and stack-derived accesses untranslated.                                          |
+| `translateModule(wasm, options)`  | `staticLimit`          | `number`                         | none                    | Constant addresses below it stay untranslated when `exempt` is set.                                        |
+| `translateModule(wasm, options)`  | `stackFloor`           | `number`                         | none                    | Lowest stack pointer the stack window allows when `exempt` is set.                                         |
+| `translateModule(wasm, options)`  | `hot`, `idtop`         | `ReadonlySet<string>`, `number`  | none                    | Hybrid only: functions that take the inline lookup, and the address below which pages are identity-mapped. |
+| `translateModule(wasm, options)`  | `passiveData`          | `boolean`                        | `false`                 | Make data segments passive and apply them from the exported `folio_init_data()`.                           |
+| `translateModule(wasm, options)`  | `trace`                | `boolean`                        | `false`                 | Call `folio.touch` on every access for `TouchRecorder`. Exclusive with `dirty`.                            |
+| `createSwap(options)`             | `layout`               | `Layout`                         | required                | Identity pages, the table, the heap range and the frame runs.                                              |
+| `createSwap(options)`             | `frames`               | `number`                         | required                | Frames the pager keeps in guest memory.                                                                    |
+| `createSwap(options)`             | `store`                | `SwapStore`                      | `swapPoolStore()`       | Where evicted pages go.                                                                                    |
+| `createSwap(options)`             | `memory`               | `WebAssembly.Memory`             | sized from the layout   | Guest memory the module imports as `env.memory`.                                                           |
+| `createSwap(options)`             | `logicalBytes`         | `number`                         | the memory size         | Size of the logical heap.                                                                                  |
+| `createSwap(options)`             | `verify`               | `boolean`                        | `false`                 | Write a dirty page back only if its CRC changed. Needs a write table.                                      |
+| `swapPoolStore(options)`          | `mode`                 | `'raw' \| 'zstd' \| 'derived'`   | `'zstd'`                | The form evicted pages take in isolate memory.                                                             |
+| `swapPoolStore(options)`          | `zstdLevel`            | `number`                         | 1                       | zstd level of the block form.                                                                              |
+| `swapTieredStore(spill, options)` | `poolBytes`            | `number`                         | required                | Bytes of encoded blocks kept in the isolate before the oldest spill.                                       |
+| `swapTieredStore(spill, options)` | `search`               | `boolean`                        | `false`                 | Try the per-page members and the xor form, at about ten times the encode cost.                             |
+| `swapPackedStore(options)`        | `pageBytes`            | `number`                         | 4096                    | Bytes in a page. The page codec needs 4096.                                                                |
+| `swapPackedStore(options)`        | `minDead`, `deadRatio` | `number`                         | 4 MiB, 1                | Dead bytes below which slabs are never compacted, and the dead-to-live ratio that triggers a compaction.   |
+| `swapRegion(options)`             | `sql`                  | `ElasticSql`                     | none                    | Hold the chunks in Durable Object SQL rows instead of the derived holder.                                  |
+| `planSwap(options)`               | `costs`                | `Partial<SwapCosts>`             | access multipliers only | `faultSqliteSeconds` has no default. Pass your own measurement to get a fault time estimate.               |
 
 ## See Also
 
@@ -287,4 +318,5 @@ default) and `workers`.
 - The module pages explain each option in context: [Core](modules/core.md),
   [Pools](modules/pools.md), [Folds and Certificates](modules/folds-and-certificates.md),
   [Workers](modules/workers.md), [Browser](modules/browser.md), [Memory](modules/memory.md),
-  [Boot](modules/boot.md), [Continuation](modules/continuation.md) and [Derived](modules/derived.md).
+  [Boot](modules/boot.md), [Continuation](modules/continuation.md), [Derived](modules/derived.md) and
+  [Swap](modules/swap.md).

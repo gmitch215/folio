@@ -3691,8 +3691,17 @@ Every figure in this subsection is from the library, on the chains the engine us
 
 A missed gate closes the mechanism it names and leaves the objective open.
 
+### Version 1.3.1
+
+Codec v2 adds the members `xr`, `wr`, `zref`, `shuffle` and `dm`, a `bytes` objective that searches every member, and checkpoint peak bounds. The gain on real chains is small. Codec v1 already stores 34 to 38 percent of the naive frame baseline, so the displaced-match bounds leave more bytes than v1 stores. The `bytes` objective writes 5 to 6 percent less and stores about 1 percent less, at 9 to 11 times the commit time, and `dm` is 0.48 percent of Drupal frame bytes and 0.31 percent of Thunder's. The checkpoint store is the result that held, at 4.76 times fewer bytes held and 6.87 times fewer written than the plain page store over 32 chains. [Derived Memory Limits](docs/studies/derived-memory-limits.md) holds the tables and the paths under `results/memory/`.
+
+The swap subpath packages the paged path of the library as one API: the pager and stores, the translation pass with call, inline and hybrid shapes, a touch-trace arm, residency, a planner, `swapRegion` and `createSwap`. The trace arm records every access of a translated run, and `replayTrace` drives the real pager over a store that keeps nothing. Over three access patterns at 4, 8 and 16 frames, the replayed `hard`, `soft`, `evictions` and `writebacks` equal the real run in all nine cells, and in three more cells over a write table (local, synthetic guests, 2,000 accesses each). The traced run took about 12 times the native time in the study's run (median 81.94 ms against 6.95 ms, n = 5, spread 60 to 121 ms traced on one Mac). A replayed writeback is an upper bound when a write leaves a byte unchanged and the layout has no write table. [Swap Trace](results/memory/swap-trace/README.md) holds the raw files, and [Paged Interpreter Costs](docs/studies/paged-interpreter-costs.md) holds the cost of the check on every access.
+
+The hybrid shape, `passiveData` and `Pager.adopt` are tested on synthetic modules only. The consumer's hybrid patch was not available to compare against, so equivalence with that arm is not shown. The planner has no per-fault cost, because no measurement in the repository gives one.
+
 ### What This Does Not Show
 
+- **PHP under the swap API.** The hybrid shape, passive data and adopt have not run on the PHP interpreter, and the replay equality is shown on synthetic guests, not on a real interpreter.
 - **Request time on a platform.** The owner replay measures codec time against a plain adapter's mean time per request. The plain runs differ from their golden transcript at two body hashes, so those means are indicative.
 - **KV and R2 effects after a restore.** The host I/O comparison covers database and module-file calls; no local counter existed for the others.
 - **A running guest after a smaller restore.** The platform reading is the memory at the moment of restore. Admin and write chains regrow to the unrestored size within a few requests.

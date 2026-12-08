@@ -88,8 +88,15 @@ every page and draw the Mermaid and math fences.
 `scripts/research/derived.ts price` prices a chain of raw memory images under the derived codec and
 against page-hash checkpoints, so a workload can be measured before it adopts `./derived`.
 
-`derived-pager-store.ts` and `derived-tiered-store.ts` are page stores for the paged-module pager in
-`elastic-pager.ts`: evicted 64 KiB pages held as derived blocks in memory, and as a bounded pool of
+`elastic-pager.ts`, `elastic-pager-glue.ts`, `elastic-translate.ts`, `elastic-translate-host.ts`,
+`elastic-walk.ts`, `elastic-elide.ts` and the three `derived-*-store.ts` files are shims over
+`src/derived/swap/`, which holds the pager, the stores, the host, the glue and the translation pass
+for the `./swap` subpath. `elastic-pager.ts` also keeps `Lz4PoolStore` and `BackendStore`, which
+import `experiments/` types. `swap-trace.ts` writes the `swap-trace` study: replay fidelity, fault
+curves and the trace arm's slowdown.
+
+`derived-pager-store.ts` and `derived-tiered-store.ts` are page stores for the paged-module pager:
+evicted 64 KiB pages held as derived blocks in memory, and as a bounded pool of
 blocks that spills the oldest to SQLite rows. `derived-packed-store.ts` holds 4 KiB pages as codec
 frames in shared slabs, with an index instead of an object per page. `derived-pager-build.ts`
 translates the shipped interpreter with a chosen translation page, 64 KiB or 4 KiB (`pageShift` of

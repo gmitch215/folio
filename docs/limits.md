@@ -1,7 +1,7 @@
 # Limits
 
 This page lists what Folio does not do and where its measurements stopped, grouped by module. The
-modules cover four areas: capacity (Derived, Memory), state (Boot, Continuation), compute (Core) and
+modules cover four areas: capacity (Derived, Swap, Memory), state (Boot, Continuation), compute (Core) and
 reach (Workers, Browser). Each
 entry names the report section that holds the evidence. The
 [Limits and Open Questions](../TECHNICAL_REPORT.md) table in the report is the full list, and each
@@ -333,14 +333,15 @@ changed and 78 ms with 16 MiB changed
 **A paged guest checkpoints its logical pages.** `runPagedSlice` saves the pages that changed and
 reads the rest back from the checkpoint store on first touch after a restore. It is tested on a small
 translated guest across isolate changes. The guest's park point and the alarm wiring belong to the
-host, and the pager it depends on is research code
+host, and the pager it depends on is the [Swap](modules/swap.md) subpath
 ([Continuation](modules/continuation.md#paged-guests)).
 
 ## Derived
 
 **A running guest's heap cannot be paged behind its back.** A load or store reaches linear memory
 directly and nothing traps when a page is missing, so derived memory covers state the host owns:
-checkpoints, regions read through a call and the pages a restore creates. The engine measured the
+checkpoints, regions read through a call and the pages a restore creates. The [Swap](#swap) section
+below covers the path that does page a heap, by rewriting the module. The engine measured the
 direct-read alternative and 8.4% of reads landed on pages whose best form is readable without
 decoding, against the 80% the rule asked for
 ([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
@@ -352,9 +353,10 @@ module image, and checked workloads land at 5.18x standalone against 4.06x for z
 ([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
 
 **The library catalog is smaller than the engine's.** It has zero, constant, module image, parent
-page, 32-bit and 64-bit word deltas and zstd level 1, with a raw fallback. The engine's match, lookup
-table, stride and median predictors and its per-region lags are not in it, and a learned selector
-cost 2.52x the oracle on held-out families, so the encoder tries each member and keeps the smallest
+page, 32-bit and 64-bit word deltas and zstd level 1, with a raw fallback, and the 1.3.1 members
+`xr`, `wr`, `zref`, `shuffle` and `dm`. The engine's lookup table, stride and median predictors and
+its per-region lags are not in it, and a learned selector cost 2.52x the oracle on held-out
+families, so the encoder tries each member and keeps the smallest
 ([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
 
 **Extent restore returns the top of the heap.** Free chunks below the highest live allocation stay in
@@ -367,6 +369,36 @@ allocator layout and a module whose declared memory minimum allows the smaller m
 1.095 of whole-image zstd-19 with long-distance matching, and references to shipped artifacts
 0.99 to 1.06 of it, so the library ships neither
 ([Derived Memory](../TECHNICAL_REPORT.md#derived-memory)).
+
+## Swap
+
+**Swap is a slow overflow tier, not a speed feature.** Every translated access checks a page table,
+which cost 1.21 times native inline and 1.55 times native in the call shape on the synthetic program
+with every page resident, and 2.1 to 2.6 times on PHP renders
+([Paged Interpreter Costs](studies/paged-interpreter-costs.md)). A fault costs a store read, and the
+in-memory store counts as isolate memory.
+
+**The pass refuses what it cannot rewrite.** SIMD memory access, atomics, bulk memory and exceptions
+throw `TranslateRefusal`. Exact output is shown on one interpreter and on the synthetic modules in
+the tests, not on arbitrary programs.
+
+**Hybrid, passive data and adopt are synthetic only.** `shape: 'hybrid'`, `passiveData` and
+`Pager.adopt` are tested on synthetic modules. They are not shown on PHP, on a program with threads
+or SIMD, or on a guest that holds host pointers across the adopt. The hot-function names are the
+module's name section, so a stripped module needs its own mapping.
+
+**The trace predicts faults, and it costs time.** Replay equals a real pager run on nine synthetic
+cells and three write-table cells. The traced run took about 12 times the native time in one local run,
+with a wide spread ([Swap Trace](../results/memory/swap-trace/README.md)). A replayed writeback is an
+upper bound when a write leaves a byte unchanged and the layout has no write table.
+
+**The planner carries no per-fault cost.** `planSwap` predicts faults, thrash and fit from a trace.
+Its access multipliers come from the study above, and the fault time estimate appears only when the
+caller passes a measured `faultSqliteSeconds`.
+
+**The residency total is the library's count.** `swapResidency` lists each term and a `notCounted`
+list: compiled module code, the glue, the JS heap and the pager's CRC and frame maps. It is not the
+platform meter.
 
 ## Unmeasured Areas
 

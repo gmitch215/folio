@@ -372,7 +372,7 @@ On paid Durable Objects a PHP guest of 96 to 115 MiB stopped on a step budget th
 - The poll cost for a generic C guest has no study, and the local poll cost in the checkpoint study is not resolved.
 - A paged checkpoint is tested on a small translated guest across simulated isolate changes, and its library half on a fake guest. The guest's park point, the alarm wiring and the decision to use it belong to the host. Its commit cost follows the changed pages, plus one hash pass over the identity pages and one over each changed heap page.
 - A restored paged guest faults each heap page from the checkpoint store on first touch, one store read per page, so the first event after a restore runs slower than the events after it.
-- The pager and the translator are research code in `scripts/research/`, not part of the package. `runPagedSlice` depends only on the `PagedGuest` interface.
+- The pager and the translator ship in the [Swap](swap.md) subpath. `runPagedSlice` depends only on the `PagedGuest` interface, and `createSwap(...).guest` implements it.
 
 [Limits](../limits.md) lists the limits that cross modules.
 
