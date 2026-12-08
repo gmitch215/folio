@@ -1,0 +1,23 @@
+fidelity sequential frames=4 rewrite=false mismatched=none
+fidelity sequential frames=8 rewrite=false mismatched=none
+fidelity sequential frames=16 rewrite=false mismatched=none
+fidelity strided frames=4 rewrite=false mismatched=none
+fidelity strided frames=8 rewrite=false mismatched=none
+fidelity strided frames=16 rewrite=false mismatched=none
+fidelity random frames=4 rewrite=false mismatched=none
+fidelity random frames=8 rewrite=false mismatched=none
+fidelity random frames=16 rewrite=false mismatched=none
+fidelity sequential frames=4 rewrite=true mismatched=hard,zero,writebacks,cleanEvictions
+curves sequential rows=7
+curves strided rows=7
+curves random rows=7
+slowdown native round=1 ms=38.621
+slowdown traced round=1 ms=120.684
+slowdown native round=2 ms=9.704
+slowdown traced round=2 ms=71.96
+slowdown native round=3 ms=5.797
+slowdown traced round=3 ms=60.473
+slowdown native round=4 ms=6.953
+slowdown traced round=4 ms=81.935
+slowdown native round=5 ms=4.545
+slowdown traced round=5 ms=97.148

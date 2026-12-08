@@ -1,0 +1,378 @@
+{
+  "fidelity": {
+    "cells": 10,
+    "equal": 9,
+    "rows": [
+      {
+        "pattern": "sequential",
+        "frames": 4,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 121,
+          "writebacks": 121
+        },
+        "replay": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 121,
+          "writebacks": 121
+        }
+      },
+      {
+        "pattern": "sequential",
+        "frames": 8,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 117,
+          "writebacks": 117
+        },
+        "replay": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 117,
+          "writebacks": 117
+        }
+      },
+      {
+        "pattern": "sequential",
+        "frames": 16,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 109,
+          "writebacks": 109
+        },
+        "replay": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 109,
+          "writebacks": 109
+        }
+      },
+      {
+        "pattern": "strided",
+        "frames": 4,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1996,
+          "writebacks": 499
+        },
+        "replay": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1996,
+          "writebacks": 499
+        }
+      },
+      {
+        "pattern": "strided",
+        "frames": 8,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1992,
+          "writebacks": 498
+        },
+        "replay": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1992,
+          "writebacks": 498
+        }
+      },
+      {
+        "pattern": "strided",
+        "frames": 16,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1984,
+          "writebacks": 496
+        },
+        "replay": {
+          "hard": 494,
+          "soft": 0,
+          "evictions": 1984,
+          "writebacks": 496
+        }
+      },
+      {
+        "pattern": "random",
+        "frames": 4,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 1577,
+          "soft": 134,
+          "evictions": 1660,
+          "writebacks": 479
+        },
+        "replay": {
+          "hard": 1577,
+          "soft": 134,
+          "evictions": 1660,
+          "writebacks": 479
+        }
+      },
+      {
+        "pattern": "random",
+        "frames": 8,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 1232,
+          "soft": 314,
+          "evictions": 1296,
+          "writebacks": 453
+        },
+        "replay": {
+          "hard": 1232,
+          "soft": 314,
+          "evictions": 1296,
+          "writebacks": 453
+        }
+      },
+      {
+        "pattern": "random",
+        "frames": 16,
+        "rewrite": false,
+        "verdict": "equal",
+        "real": {
+          "hard": 615,
+          "soft": 562,
+          "evictions": 647,
+          "writebacks": 347
+        },
+        "replay": {
+          "hard": 615,
+          "soft": 562,
+          "evictions": 647,
+          "writebacks": 347
+        }
+      },
+      {
+        "pattern": "sequential",
+        "frames": 4,
+        "rewrite": true,
+        "verdict": "upper bound",
+        "real": {
+          "hard": 0,
+          "soft": 0,
+          "evictions": 121,
+          "writebacks": 0
+        },
+        "replay": {
+          "hard": 101,
+          "soft": 0,
+          "evictions": 121,
+          "writebacks": 121
+        }
+      }
+    ]
+  },
+  "curves": [
+    {
+      "pattern": "sequential",
+      "frames": 2,
+      "hard": 101,
+      "soft": 0,
+      "evictions": 123,
+      "writebacks": 123,
+      "thrash": 5.13
+    },
+    {
+      "pattern": "sequential",
+      "frames": 4,
+      "hard": 101,
+      "soft": 0,
+      "evictions": 121,
+      "writebacks": 121,
+      "thrash": 5.04
+    },
+    {
+      "pattern": "sequential",
+      "frames": 8,
+      "hard": 101,
+      "soft": 0,
+      "evictions": 117,
+      "writebacks": 117,
+      "thrash": 4.88
+    },
+    {
+      "pattern": "sequential",
+      "frames": 16,
+      "hard": 101,
+      "soft": 0,
+      "evictions": 109,
+      "writebacks": 109,
+      "thrash": 4.54
+    },
+    {
+      "pattern": "sequential",
+      "frames": 24,
+      "hard": 0,
+      "soft": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "thrash": 0
+    },
+    {
+      "pattern": "strided",
+      "frames": 2,
+      "hard": 494,
+      "soft": 0,
+      "evictions": 1998,
+      "writebacks": 500,
+      "thrash": 83.25
+    },
+    {
+      "pattern": "strided",
+      "frames": 4,
+      "hard": 494,
+      "soft": 0,
+      "evictions": 1996,
+      "writebacks": 499,
+      "thrash": 83.17
+    },
+    {
+      "pattern": "strided",
+      "frames": 8,
+      "hard": 494,
+      "soft": 0,
+      "evictions": 1992,
+      "writebacks": 498,
+      "thrash": 83
+    },
+    {
+      "pattern": "strided",
+      "frames": 16,
+      "hard": 494,
+      "soft": 0,
+      "evictions": 1984,
+      "writebacks": 496,
+      "thrash": 82.67
+    },
+    {
+      "pattern": "strided",
+      "frames": 24,
+      "hard": 0,
+      "soft": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "thrash": 0
+    },
+    {
+      "pattern": "random",
+      "frames": 2,
+      "hard": 1745,
+      "soft": 42,
+      "evictions": 1836,
+      "writebacks": 500,
+      "thrash": 76.5
+    },
+    {
+      "pattern": "random",
+      "frames": 4,
+      "hard": 1577,
+      "soft": 134,
+      "evictions": 1660,
+      "writebacks": 479,
+      "thrash": 69.17
+    },
+    {
+      "pattern": "random",
+      "frames": 8,
+      "hard": 1232,
+      "soft": 314,
+      "evictions": 1296,
+      "writebacks": 453,
+      "thrash": 54
+    },
+    {
+      "pattern": "random",
+      "frames": 16,
+      "hard": 615,
+      "soft": 562,
+      "evictions": 647,
+      "writebacks": 347,
+      "thrash": 26.96
+    },
+    {
+      "pattern": "random",
+      "frames": 24,
+      "hard": 0,
+      "soft": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "thrash": 0
+    }
+  ],
+  "workingSet": [
+    {
+      "pattern": "sequential",
+      "p50": 14,
+      "p90": 14,
+      "max": 14,
+      "distinct": 24
+    },
+    {
+      "pattern": "strided",
+      "p50": 24,
+      "p90": 24,
+      "max": 24,
+      "distinct": 24
+    },
+    {
+      "pattern": "random",
+      "p50": 24,
+      "p90": 24,
+      "max": 24,
+      "distinct": 24
+    }
+  ],
+  "slowdown": {
+    "steps": 2000000,
+    "rounds": 5,
+    "touches": 2500000,
+    "native": {
+      "medianMs": 6.95,
+      "minMs": 4.55,
+      "maxMs": 38.62,
+      "runsMs": [
+        38.621,
+        9.704,
+        5.797,
+        6.953,
+        4.545
+      ]
+    },
+    "traced": {
+      "medianMs": 81.94,
+      "minMs": 60.47,
+      "maxMs": 120.68,
+      "runsMs": [
+        120.684,
+        71.96,
+        60.473,
+        81.935,
+        97.148
+      ]
+    },
+    "ratio": 11.79
+  }
+}

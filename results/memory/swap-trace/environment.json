@@ -1,0 +1,9 @@
+{
+  "label": "local",
+  "node": "v26.8.2",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpuModel": "Apple M2 Pro",
+  "logicalCores": 12,
+  "memoryGiB": 16
+}

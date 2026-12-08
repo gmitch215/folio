@@ -1,0 +1,10 @@
+{"kind":"run","arm":"native","round":1,"steps":2000000,"ms":38.621,"touches":null}
+{"kind":"run","arm":"traced","round":1,"steps":2000000,"ms":120.684,"touches":2500000}
+{"kind":"run","arm":"native","round":2,"steps":2000000,"ms":9.704,"touches":null}
+{"kind":"run","arm":"traced","round":2,"steps":2000000,"ms":71.96,"touches":2500000}
+{"kind":"run","arm":"native","round":3,"steps":2000000,"ms":5.797,"touches":null}
+{"kind":"run","arm":"traced","round":3,"steps":2000000,"ms":60.473,"touches":2500000}
+{"kind":"run","arm":"native","round":4,"steps":2000000,"ms":6.953,"touches":null}
+{"kind":"run","arm":"traced","round":4,"steps":2000000,"ms":81.935,"touches":2500000}
+{"kind":"run","arm":"native","round":5,"steps":2000000,"ms":4.545,"touches":null}
+{"kind":"run","arm":"traced","round":5,"steps":2000000,"ms":97.148,"touches":2500000}

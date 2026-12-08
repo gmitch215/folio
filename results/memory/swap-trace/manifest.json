@@ -1,0 +1,40 @@
+{
+  "schema": "folio.study.v1",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 6710,
+      "sha256": "48a80d26d575c5373419b69075c852382a653149fa9b843df6bfa713ae1fcd22"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 158,
+      "sha256": "af16bebed57d10713593e97affba91a1b25261aa0d377ef4c95e7ca98eb4c9cf"
+    },
+    {
+      "path": "raw-curves.jsonl",
+      "bytes": 2575,
+      "sha256": "f56389bc2e8588af7089d9162c0cc1c953abeb7980fd3d1b5f0aa3b83d794344"
+    },
+    {
+      "path": "raw-fidelity.jsonl",
+      "bytes": 6833,
+      "sha256": "4c9d2abd0ec375e982cfbe5e77995cf3bfe73b776ea0f3579324f5c10e3d8d65"
+    },
+    {
+      "path": "raw-slowdown.jsonl",
+      "bytes": 841,
+      "sha256": "f5b00ab3e1a4f5528111207acae50eeea97698237434d3c6c9d7731a6e6d0348"
+    },
+    {
+      "path": "run.log",
+      "bytes": 1006,
+      "sha256": "207b0740e60fb912dc2905e861d73351158d5a25f5149039bd564f937cb04080"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 7295,
+      "sha256": "8e4236025358c3253e96742a3407339c46afd748f4c8886e64c13db5e27b9156"
+    }
+  ]
+}

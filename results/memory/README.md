@@ -18,3 +18,4 @@ Shared backing, large arenas and page leases. See [Results](../README.md) for th
 - [derived-gmux-arm](derived-gmux-arm/README.md)
 - [checkpoint-peak](checkpoint-peak/README.md)
 - [elastic-call-dirty](elastic-call-dirty/README.md)
+- [swap-trace](swap-trace/README.md)
