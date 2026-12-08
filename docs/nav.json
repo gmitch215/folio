@@ -87,6 +87,11 @@
 							"title": "Derived",
 							"path": "docs/modules/derived.md",
 							"description": "Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore."
+						},
+						{
+							"title": "Swap",
+							"path": "docs/modules/swap.md",
+							"description": "Derived memory as a slow overflow tier: cooperative regions, translated modules, planning and costs."
 						}
 					]
 				}

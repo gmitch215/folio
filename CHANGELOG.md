@@ -50,9 +50,19 @@
 - `MemoryPool.take`, which returns undefined where `claim` would allocate.
 - `@gmitch215/folio/derived/codec.wasm`, the encoder module as a package export, for `createPageCodec(module)` on Workers. `bun run build` writes it from the embedded bytes.
 - Study pages for results that did not meet their gate: Elastic Functions, Derived Memory Limits and Paged Interpreter Costs.
+- `@gmitch215/folio/swap`, the derived memory engine under the swap name. It exports the same bindings as `@gmitch215/folio/derived`:
+  - Stores: `swapPoolStore`, `swapTieredStore`, `swapPackedStore` and `sqlSpill`, with `SwapStore` as the interface. Each store reports `storedBytes` and `residentBytes`.
+  - Translation: `translateModule` with the call, inline and hybrid shapes, `dirty`, `exempt`, `trace` and `passiveData`, `Pager.adopt` for a heap a native run already holds, and `TranslateRefusal` for a module the pass refuses. The hybrid shape, `passiveData` and `adopt` are tested on synthetic modules only.
+  - Touch trace: `TouchRecorder`, `replayTrace`, `faultCurve` and `workingSet`.
+  - Residency and planning: `swapResidency`, `planSwap` and `defaultSwapCosts`.
+  - Cooperative mode: `swapRegion`, which gives a region with derived or SQL tiers.
+  - `createSwap`, which wires the pager, store, heap, host imports and residency for a translated module. Its `guest` works with `runPagedSlice` and `savePagedCheckpoint`.
+  - `Pager`, `LogicalHeap` and `physicalPagesFor` in the same subpath.
 
 ### Changed
 
+- `@gmitch215/folio/derived` stores take `maxStoredBytes`. A save that would store more throws `CheckpointError` with the new `'budget'` code before any row is written.
+- `CheckpointError` gains the code `'budget'`.
 - The research translation pass accepts `dirty` in the call shape. It adds a `folio_xl_w` helper that stores use, and imports `folio.slow_w` beside `folio.slow` and `folio.stack_miss`. Inline output and call output without `dirty` are byte for byte unchanged.
 - The SQL checkpoint manifest tables gain an `identity` column, added on first open of a table made before it. Older checkpoints still load.
 - `saveCheckpoint` returns `phases` and may return `storedBytes` and `rowsWritten`, so a result compared with `deepEqual` to the three original fields no longer matches.

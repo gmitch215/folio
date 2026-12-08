@@ -155,6 +155,10 @@ The restored memory must be legal for the module. A module that imports its memo
 
 `priceChain(images, { module })` and `priceImage` return the bytes a chain costs coded alone and against the previous image, the members chosen, and the unchanged and zero page counts. `node scripts/research/derived.ts price` wraps it with the baselines a checkpoint would otherwise use: changed 4 KiB pages stored whole, and the same compressed with zstd level 1. Ratios are raw bytes over coded bytes. Each coded page counts its frame plus a 2-byte length.
 
+## Swap
+
+Derived memory also runs as swap, a slow overflow tier for a program whose heap passes its memory limit. `@gmitch215/folio/swap` exports the same bindings under that name. It is not a speed feature, and its costs are measured in the [Swap](swap.md) page.
+
 ## Limits
 
 - The catalog has no match member. The engine's catalog included a predictor that finds a page's bytes at another offset in the parent; the library omits it until the study of imported chains shows it is worth its cost.

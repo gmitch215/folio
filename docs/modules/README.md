@@ -1,6 +1,6 @@
 # Modules
 
-Folio has seven subpaths. Each one names a runtime boundary or a feature, and each has a page with an
+Folio has eight subpaths. Each one names a runtime boundary or a feature, and each has a page with an
 overview, a smallest working example, the options that come next, its limits and links to the
 reference. By area: capacity is [Derived](derived.md) and [Memory](memory.md), state is
 [Boot](boot.md), [Continuation](continuation.md) and the instance checkpoints in [Core](core.md),
@@ -16,6 +16,7 @@ and reach is [Workers](workers.md) and [Browser](browser.md).
 | `@gmitch215/folio/boot`         | Portable                    | Baked boot images that start a module from a booted heap                                                               | [Boot](boot.md)                                                                         |
 | `@gmitch215/folio/continuation` | Portable                    | Wasm guests across Durable Object alarm events, with page-hash checkpoints in SQLite                                   | [Continuation](continuation.md)                                                         |
 | `@gmitch215/folio/derived`      | Portable                    | Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore                    | [Derived](derived.md)                                                                   |
+| `@gmitch215/folio/swap`         | Portable                    | Derived memory as a slow overflow tier: cooperative regions, translated modules, residency and planning                | [Swap](swap.md)                                                                         |
 
 Subpaths from 1.1 that are not in this table are no longer exported. The CHANGELOG lists where each
 of their names moved.
@@ -36,6 +37,7 @@ Start from what you have and what you want.
   cannot share physical memory, so that backend copies snapshots or learned byte ranges.
 - **A browser page.** Use [Browser](browser.md) when the runtime has no JSPI.
 - **A guest that must not exceed a memory size.** Use the growth governor in [Memory](memory.md).
+- **A program whose heap passes its memory limit.** Use the slow overflow tier in [Swap](swap.md).
 - **A guest dropped and booted again in the same isolate.** Reuse its memory with the pool in
   [Memory](memory.md#reusing-a-dropped-memory).
 - **A module that boots slowly.** Bake the booted heap into the module with [Boot](boot.md).

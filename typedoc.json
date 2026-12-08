@@ -7,7 +7,8 @@
 		"src/memory.ts",
 		"src/boot.ts",
 		"src/continuation.ts",
-		"src/derived.ts"
+		"src/derived.ts",
+		"src/swap.ts"
 	],
 	"alwaysCreateEntryPointModule": false,
 	"out": "typedoc",
@@ -25,6 +26,7 @@
 		"docs/modules/boot.md",
 		"docs/modules/continuation.md",
 		"docs/modules/derived.md",
+		"docs/modules/swap.md",
 		"docs/configuration.md",
 		"docs/limits.md",
 		"ADVANCED_USAGE.md",
