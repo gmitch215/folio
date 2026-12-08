@@ -1,0 +1,45 @@
+
+ ⛅️ wrangler 4.151.0 (update available 4.169.1)
+───────────────────────────────────────────────
+
+
+
+Deployed ladder triggers (0.93 sec)
+  https://<worker>
+
+waiting 60 s for the object namespace to propagate
+migrate 0: status 200 {"ok":true,"done":true,"chunk":74,"chunks":74,"applied":74,"statements":1668,"rowsWritten":3612,"generation":"e5ad11b62d90d9d1","elapsedMs":13036,"engine":"sql"
+migrate 1: status 200 {"ok":true,"skipped":true,"done":true,"reason":"already migrated","chunk":74,"chunks":74,"engine":"sql"}
+sample 0: 6/6 valid
+sample 1: 6/6 valid
+sample 2: 6/6 valid
+sample 3: 6/6 valid
+sample 4: 6/6 valid
+sample 5: 6/6 valid
+sample 6: 6/6 valid
+sample 7: 6/6 valid
+waiting 4 min for Observability ingest
+raw events written (redacted) to <scratch>/rcs/rcs3-events.json
+
+account paid, cpuTime per driven object fetch from Workers Observability events
+driven 48, found 48, missing 0, duplicate 0, valid replies 48, alarm-paired fetches 0
+front-cold       n=8 min 2198 med 2558 max 4108
+login-first      n=8 min 220 med 248 max 335
+register-first   n=8 min 105 med 129 max 202
+login-again      n=8 min 84 med 91.5 max 163
+register-again   n=8 min 73 med 87.5 max 142
+front-again      n=8 min 85 med 102 max 176
+
+paired on the same object, first minus repeat (ms of cpuTime):
+login route first-use                      n=8 min 132 med 159.5 max 183
+register route first-use                   n=8 min -12 med 37 max 111
+front page cold boot plus first render     n=8 min 2094 med 2422.5 max 4001
+alarm events in the window: n=0
+a cold boot may be charged to the alarm that woke the object; front-cold is the fetch only
+
+ ⛅️ wrangler 4.151.0 (update available 4.169.1)
+───────────────────────────────────────────────
+Successfully deleted ladder
+
+inventory diff against the pre-run list: none
+exit 0

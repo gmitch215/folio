@@ -1,0 +1,3804 @@
+{
+	"worker": "ladder",
+	"from": 1796075147386,
+	"to": 1796075395635,
+	"sent": [
+		{
+			"sample": 0,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-0-front-cold",
+			"at": 1796075174389,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 1713.79,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 6687,
+				"hostStatements": 271,
+				"rowsWritten": 112,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 0,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-0-login-first",
+			"at": 1796075182094,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 52.52,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 52,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 0,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-0-register-first",
+			"at": 1796075182771,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 25.22,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 50,
+				"rowsWritten": 46,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 0,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-0-login-again",
+			"at": 1796075183174,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 0,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-0-register-again",
+			"at": 1796075183516,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 0,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-0-front-again",
+			"at": 1796075183727,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-1-front-cold",
+			"at": 1796075208980,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 2058,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-1-login-first",
+			"at": 1796075212418,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-1-register-first",
+			"at": 1796075212810,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-1-login-again",
+			"at": 1796075213098,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-1-register-again",
+			"at": 1796075213324,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 1,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-1-front-again",
+			"at": 1796075213611,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-2-front-cold",
+			"at": 1796075238860,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 2836,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-2-login-first",
+			"at": 1796075242319,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-2-register-first",
+			"at": 1796075242719,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-2-login-again",
+			"at": 1796075242916,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-2-register-again",
+			"at": 1796075243133,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 2,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-2-front-again",
+			"at": 1796075243308,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-3-front-cold",
+			"at": 1796075268541,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 1938,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-3-login-first",
+			"at": 1796075271575,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-3-register-first",
+			"at": 1796075271999,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-3-login-again",
+			"at": 1796075272233,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-3-register-again",
+			"at": 1796075272462,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 3,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-3-front-again",
+			"at": 1796075272686,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-4-front-cold",
+			"at": 1796075297934,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 2545,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-4-login-first",
+			"at": 1796075301865,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-4-register-first",
+			"at": 1796075302269,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-4-login-again",
+			"at": 1796075302481,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-4-register-again",
+			"at": 1796075302707,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 4,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-4-front-again",
+			"at": 1796075302880,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-5-front-cold",
+			"at": 1796075328122,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 1800,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-5-login-first",
+			"at": 1796075330983,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-5-register-first",
+			"at": 1796075331848,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-5-login-again",
+			"at": 1796075332152,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-5-register-again",
+			"at": 1796075332886,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 5,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-5-front-again",
+			"at": 1796075333193,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-6-front-cold",
+			"at": 1796075358940,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 2712,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-6-login-first",
+			"at": 1796075362635,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-6-register-first",
+			"at": 1796075363051,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-6-login-again",
+			"at": 1796075363378,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-6-register-again",
+			"at": 1796075363635,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 6,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-6-front-again",
+			"at": 1796075363860,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "front-cold",
+				"path": "/",
+				"cold": true
+			},
+			"tag": "ladder-7-front-cold",
+			"at": 1796075389159,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 958.88,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": true,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 2660,
+				"hostStatements": 117,
+				"rowsWritten": 47,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "login-first",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-7-login-first",
+			"at": 1796075392432,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 82.42,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 45,
+				"rowsWritten": 34,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "register-first",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-7-register-first",
+			"at": 1796075392797,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 26.13,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 39,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "login-again",
+				"path": "/user/login",
+				"cold": false
+			},
+			"tag": "ladder-7-login-again",
+			"at": 1796075393049,
+			"ok": true,
+			"body": {
+				"filled": "/user/login",
+				"bytes": 18427,
+				"renderMs": 6.89,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 30,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "register-again",
+				"path": "/user/register",
+				"cold": false
+			},
+			"tag": "ladder-7-register-again",
+			"at": 1796075393247,
+			"ok": true,
+			"body": {
+				"filled": "/user/register",
+				"bytes": 15466,
+				"renderMs": 7.41,
+				"pageCache": "MISS",
+				"dynamicCache": "UNCACHEABLE (403, sub-request: MISS)",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 33,
+				"rowsWritten": 35,
+				"phpBooted": true
+			}
+		},
+		{
+			"sample": 7,
+			"step": {
+				"id": "front-again",
+				"path": "/",
+				"cold": false
+			},
+			"tag": "ladder-7-front-again",
+			"at": 1796075393435,
+			"ok": true,
+			"body": {
+				"filled": "/",
+				"bytes": 17726,
+				"renderMs": 8.58,
+				"pageCache": "MISS",
+				"dynamicCache": "MISS",
+				"roles": [
+					"anonymous"
+				],
+				"bootedInFill": false,
+				"remaining": 0,
+				"bins": [
+					"page",
+					"dynamic_page_cache",
+					"render"
+				],
+				"destruct": false,
+				"wallMs": 0,
+				"hostStatements": 40,
+				"rowsWritten": 33,
+				"phpBooted": true
+			}
+		}
+	],
+	"events": [
+		{
+			"timestamp": 1796075393112,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 112,
+			"cpuTimeMs": 95,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075393085,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392955,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 97,
+			"cpuTimeMs": 80,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075392929,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392793,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 103,
+			"cpuTimeMs": 86,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075392766,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392595,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 134,
+			"cpuTimeMs": 105,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075392551,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392551,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392428,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 256,
+			"cpuTimeMs": 233,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075392395,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075392261,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 2908,
+			"cpuTimeMs": 2598,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-7-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075392241,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075363545,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 195,
+			"cpuTimeMs": 176,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075363512,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075363384,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 110,
+			"cpuTimeMs": 91,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075363356,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075363164,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 137,
+			"cpuTimeMs": 97,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075363102,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075362947,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 223,
+			"cpuTimeMs": 202,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075362916,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075362916,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075362755,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 255,
+			"cpuTimeMs": 237,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075362731,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075362543,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 2850,
+			"cpuTimeMs": 2518,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-6-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075362520,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075333012,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 121,
+			"cpuTimeMs": 104,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075332987,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075332831,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 160,
+			"cpuTimeMs": 142,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075332804,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075331848,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 112,
+			"cpuTimeMs": 95,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075331821,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075331686,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 149,
+			"cpuTimeMs": 130,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075331658,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075331658,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075330576,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 251,
+			"cpuTimeMs": 234,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075330546,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075330394,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 2455,
+			"cpuTimeMs": 2198,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-5-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075330366,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075302377,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 102,
+			"cpuTimeMs": 85,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075302347,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075302164,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 98,
+			"cpuTimeMs": 73,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075302119,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075301986,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 102,
+			"cpuTimeMs": 86,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075301956,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075301743,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 126,
+			"cpuTimeMs": 108,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075301712,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075301712,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075301534,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 277,
+			"cpuTimeMs": 259,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075301503,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075301319,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 3166,
+			"cpuTimeMs": 2835,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-4-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075301293,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075272131,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 127,
+			"cpuTimeMs": 109,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075272097,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075271888,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 107,
+			"cpuTimeMs": 89,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075271855,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075271661,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 111,
+			"cpuTimeMs": 95,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075271630,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075271410,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 149,
+			"cpuTimeMs": 128,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075271370,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075271370,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075271200,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 300,
+			"cpuTimeMs": 276,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075271156,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075270969,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 2625,
+			"cpuTimeMs": 2350,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-3-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075270940,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075243025,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 118,
+			"cpuTimeMs": 100,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242997,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242860,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 104,
+			"cpuTimeMs": 80,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242824,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242722,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 106,
+			"cpuTimeMs": 88,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242695,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242540,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 124,
+			"cpuTimeMs": 106,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242515,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242515,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242335,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 236,
+			"cpuTimeMs": 220,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242311,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075242163,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 3046,
+			"cpuTimeMs": 2741,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-2-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075242143,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075213215,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 118,
+			"cpuTimeMs": 100,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075213184,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075212920,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 173,
+			"cpuTimeMs": 88,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075212772,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075212612,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 104,
+			"cpuTimeMs": 84,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075212577,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075212385,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 161,
+			"cpuTimeMs": 138,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075212343,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075212343,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075212126,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 285,
+			"cpuTimeMs": 267,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075212094,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075211922,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 2630,
+			"cpuTimeMs": 2367,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-1-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075211895,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075183273,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3859,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 125,
+			"cpuTimeMs": 107,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-front-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075183241,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1340,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075183073,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 110,
+			"cpuTimeMs": 87,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-register-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075183034,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075182854,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 186,
+			"cpuTimeMs": 163,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-login-again"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075182547,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3947,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 179,
+			"cpuTimeMs": 160,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/register",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-register-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075182514,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1405,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075182514,
+			"level": "warn",
+			"type": "cf-worker",
+			"eventSize": 3929,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075182186,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3917,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 368,
+			"cpuTimeMs": 335,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/user/login",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-login-first"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075182131,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1384,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075181703,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3854,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 7149,
+			"cpuTimeMs": 4108,
+			"request": {
+				"method": "GET",
+				"path": "/__assemble",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"bins": "page,dynamic_page_cache,render",
+					"tag": "ladder-0-front-cold"
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075181674,
+			"level": "info",
+			"type": "cf-worker",
+			"eventSize": 1337,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"request": {
+				"method": "GET",
+				"path": null,
+				"search": null
+			},
+			"responseStatus": null
+		},
+		{
+			"timestamp": 1796075149398,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3482,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 17,
+			"cpuTimeMs": 2,
+			"request": {
+				"method": "GET",
+				"path": "/__serve",
+				"search": {
+					"site": "rcs",
+					"path": "/",
+					"edge": 0
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075149190,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3426,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 3,
+			"cpuTimeMs": 3,
+			"request": {
+				"method": "GET",
+				"path": "/__migrate",
+				"search": {
+					"site": "rcs",
+					"all": 1
+				}
+			},
+			"responseStatus": 200
+		},
+		{
+			"timestamp": 1796075149041,
+			"level": "info",
+			"type": "cf-worker-event",
+			"eventSize": 3426,
+			"scriptName": "ladder",
+			"durableObject": "object-1",
+			"eventType": "fetch",
+			"entrypoint": "SitePhpDurableObject",
+			"executionModel": "durableObject",
+			"outcome": "ok",
+			"wallTimeMs": 13395,
+			"cpuTimeMs": 254,
+			"request": {
+				"method": "GET",
+				"path": "/__migrate",
+				"search": {
+					"site": "rcs",
+					"all": 1
+				}
+			},
+			"responseStatus": 200
+		}
+	],
+	"statistics": {
+		"elapsed": 0.143798308,
+		"rows_read": 2725163,
+		"bytes_read": 330402095,
+		"abr_level": 1
+	}
+}

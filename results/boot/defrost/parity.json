@@ -1,0 +1,38 @@
+{
+  "pack": {
+    "parsed": true,
+    "version": 2,
+    "byteLength": 19333120,
+    "extentPages": 295,
+    "chunkFiles": 3,
+    "indexedPages": 86,
+    "applied": {
+      "files": 3,
+      "pages": 86,
+      "bytes": 5636096
+    },
+    "pagesChecked": 86,
+    "hashMismatch": 0,
+    "byteMismatch": 0,
+    "hasModule": false,
+    "pass": true
+  },
+  "claimed": {
+    "parsed": true,
+    "version": 2,
+    "byteLength": 19660800,
+    "extentPages": 300,
+    "chunkFiles": 3,
+    "indexedPages": 91,
+    "applied": {
+      "files": 3,
+      "pages": 91,
+      "bytes": 5963776
+    },
+    "pagesChecked": 91,
+    "hashMismatch": 0,
+    "byteMismatch": 0,
+    "hasModule": false,
+    "pass": true
+  }
+}

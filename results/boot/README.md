@@ -17,3 +17,5 @@ Boot images, delivery, eligibility, replay and residency. See [Results](../READM
 - [php-8512](php-8512/README.md)
 - [php-852](php-852/README.md)
 - [residency](residency/README.md)
+- [defrost](defrost/README.md)
+- [cold-ladder](cold-ladder/README.md)
