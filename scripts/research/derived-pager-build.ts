@@ -22,20 +22,74 @@ function readUleb(bytes: Uint8Array, at: number): number {
 	}
 }
 
-// the declared minimum is a two byte LEB in this build, so no offset moves
-function patchInitialPages(out: Uint8Array, pages: number): number {
+function lebLength(bytes: Uint8Array, at: number): number {
+	let end = at;
+	while (bytes[end]! & 0x80) end++;
+	return end - at + 1;
+}
+
+function encodeUleb(value: number, width: number): number[] {
+	const bytes: number[] = [];
+	for (let i = 0; i < width; i++) {
+		bytes.push((value & 127) | (i < width - 1 ? 128 : 0));
+		value >>= 7;
+	}
+	return bytes;
+}
+
+function ulebWidth(value: number): number {
+	let width = 1;
+	while (value >= 1 << (7 * width)) width++;
+	return width;
+}
+
+// the section that holds `at`: the offset of its size LEB, its payload and its end
+function sectionAt(bytes: Uint8Array, at: number) {
+	let pos = 8;
+	while (pos < bytes.length) {
+		const sizeAt = pos + 1;
+		const payload = sizeAt + lebLength(bytes, sizeAt);
+		const end = payload + readUleb(bytes, sizeAt);
+		if (at >= payload && at < end) return { sizeAt, payload, end };
+		pos = end;
+	}
+	throw new Error('the memory import is not in a section');
+}
+
+// keeps the minimum's LEB width when the value fits, so outputs that worked stay byte-identical
+export function patchInitialPages(
+	out: Uint8Array,
+	pages: number
+): { bytes: Uint8Array<ArrayBuffer>; declared: number } {
 	const buffer = Buffer.from(out.buffer, out.byteOffset, out.byteLength);
 	const at = buffer.indexOf(Buffer.from(MEMORY_IMPORT));
 	if (at < 0 || buffer.indexOf(Buffer.from(MEMORY_IMPORT), at + 1) >= 0)
 		throw new Error('the memory import is not unique');
 	const start = at + MEMORY_IMPORT.length;
-	let end = start;
-	while (out[end]! & 0x80) end++;
+	const width = lebLength(out, start);
 	const declared = readUleb(out, start);
-	if (end - start !== 1 || pages >= 1 << 14) throw new Error('unexpected memory limits');
-	out[start] = (pages & 127) | 128;
-	out[start + 1] = pages >> 7;
-	return declared;
+	if (pages >= 1 << 14) throw new Error('unexpected memory limits');
+	const section = sectionAt(out, at);
+	const limit = Uint8Array.from(encodeUleb(pages, Math.max(width, ulebWidth(pages))));
+	const payload = concat(
+		out.subarray(section.payload, start),
+		limit,
+		out.subarray(start + width, section.end)
+	);
+	const sizeWidth = Math.max(lebLength(out, section.sizeAt), ulebWidth(payload.length));
+	const size = Uint8Array.from(encodeUleb(payload.length, sizeWidth));
+	const bytes = concat(out.subarray(0, section.sizeAt), size, payload, out.subarray(section.end));
+	return { bytes, declared };
+}
+
+function concat(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+	const bytes = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+	let offset = 0;
+	for (const part of parts) {
+		bytes.set(part, offset);
+		offset += part.length;
+	}
+	return bytes;
 }
 
 export function build(outDir: string, shift: number, shape: 'dirty' | 'call') {
@@ -65,12 +119,14 @@ export function build(outDir: string, shift: number, shape: 'dirty' | 'call') {
 	const began = performance.now();
 	const result = translate(new Uint8Array(input), options);
 	const ms = performance.now() - began;
-	const out = Uint8Array.from(result.bytes);
+	const unpatched = Uint8Array.from(result.bytes);
 	const tablesEnd = tableBase + tableBytes * (shape === 'dirty' ? 2 : 1);
 	const tablesPage = tablesEnd / WASM_PAGE;
 	const windowPage = Math.floor((top - MIB) / WASM_PAGE);
 	const heapStart = Math.ceil(top / WASM_PAGE);
-	const declaredPages = patchInitialPages(out, tablesPage + 1);
+	const patched = patchInitialPages(unpatched, tablesPage + 1);
+	const out = patched.bytes;
+	const declaredPages = patched.declared;
 	if (!WebAssembly.validate(out)) throw new Error('the translated module is not valid');
 	// the layout is in 64 KiB pages above; the pager reads it in translation pages
 	const scale = 1 << (16 - shift);
