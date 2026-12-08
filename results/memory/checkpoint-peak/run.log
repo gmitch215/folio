@@ -1,0 +1,26 @@
+save | plain | legacy | 157.1, 154.9, 152.4 | 154.9 | 214
+save | plain | bounded | 85.3, 86.0, 86.1 | 86.0 | 197
+save | plain | bounded-gc | 23.2, 22.4, 22.8 | 22.8 | 362
+load | plain | legacy | 144.1, 141.5, 144.7 | 144.1 | 133
+load | plain | bounded | 58.1, 63.1, 60.9 | 60.9 | 98
+load | plain | bounded-gc | 2.5, 1.9, 1.7 | 1.9 | 181
+save | derived | legacy | 144.7, 141.5, 133.2 | 141.5 | 913
+save | derived | bounded | 66.9, 67.8, 61.4 | 66.9 | 930
+save | derived | bounded-gc | 23.7, 23.5, 26.1 | 23.7 | 1004
+load | derived | legacy | 93.8, 94.8, 96.6 | 94.8 | 136
+load | derived | bounded | 26.5, 28.5, 24.8 | 26.5 | 114
+load | derived | bounded-gc | 1.4, 1.2, 1.3 | 1.3 | 192
+
+op | store | mode | peak above baseline MiB (each trial) | median | wall ms (median)
+save | plain | legacy | 157.1, 154.9, 152.4 | 154.9 | 214
+save | plain | bounded | 85.3, 86.0, 86.1 | 86.0 | 197
+save | plain | bounded-gc | 23.2, 22.4, 22.8 | 22.8 | 362
+load | plain | legacy | 144.1, 141.5, 144.7 | 144.1 | 133
+load | plain | bounded | 58.1, 63.1, 60.9 | 60.9 | 98
+load | plain | bounded-gc | 2.5, 1.9, 1.7 | 1.9 | 181
+save | derived | legacy | 144.7, 141.5, 133.2 | 141.5 | 913
+save | derived | bounded | 66.9, 67.8, 61.4 | 66.9 | 930
+save | derived | bounded-gc | 23.7, 23.5, 26.1 | 23.7 | 1004
+load | derived | legacy | 93.8, 94.8, 96.6 | 94.8 | 136
+load | derived | bounded | 26.5, 28.5, 24.8 | 26.5 | 114
+load | derived | bounded-gc | 1.4, 1.2, 1.3 | 1.3 | 192

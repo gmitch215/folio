@@ -13,3 +13,8 @@ Shared backing, large arenas and page leases. See [Results](../README.md) for th
 - [derived-checkpoints](derived-checkpoints/README.md)
 - [derived-references](derived-references/README.md)
 - [derived-pager](derived-pager/README.md)
+- [derived-codec-v2](derived-codec-v2/README.md)
+- [derived-displaced-bound](derived-displaced-bound/README.md)
+- [derived-gmux-arm](derived-gmux-arm/README.md)
+- [checkpoint-peak](checkpoint-peak/README.md)
+- [elastic-call-dirty](elastic-call-dirty/README.md)
