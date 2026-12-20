@@ -1,0 +1,30 @@
+{
+  "schema": "folio.study.v1",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 7530,
+      "sha256": "2cdbd6a0f90f907d911d7d807053299df944f29095fe093ca4dbe5a481754ec5"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 177,
+      "sha256": "c8c10452d56b62bcf2ee0cd2e6ff1125a401d16d259ca4d17f87542a3f3b7371"
+    },
+    {
+      "path": "raw-cells.jsonl",
+      "bytes": 78433,
+      "sha256": "e91d4722a7be1c117042973a79f2ff0e19d49439ec0bc19e529cde5135dc6455"
+    },
+    {
+      "path": "run.log",
+      "bytes": 5301,
+      "sha256": "ddfe5e55f7b000555ff98d217dea151182ffd7b003b050d10b48db1c164dd02b"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 19892,
+      "sha256": "35943629ead740af21426dd1154348205d0c5b3af9245812f423acd5a1d77776"
+    }
+  ]
+}

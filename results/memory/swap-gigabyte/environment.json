@@ -1,0 +1,9 @@
+{
+  "node": "v26.10.0",
+  "v8": "14.6.202.34-node.34",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+  "cpus": 24,
+  "memoryGiB": 30
+}

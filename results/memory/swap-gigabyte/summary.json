@@ -1,0 +1,934 @@
+[
+  {
+    "program": "synthetic",
+    "arm": "native",
+    "heapMiB": 4096,
+    "n": 3,
+    "wallMs": {
+      "median": 809.4087599999999,
+      "min": 804.6132830000001,
+      "max": 878.404243
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 4304,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 19446.565771,
+      "min": 19345.686377,
+      "max": 19575.877956000004
+    },
+    "faults": {
+      "hard": 212147,
+      "zero": 65519,
+      "evictions": 276642,
+      "writebacks": 179404,
+      "slow": 81755,
+      "wslow": 81758
+    },
+    "residentMiB": 155.90705490112305,
+    "storedMiB": 90.40705490112305,
+    "storeResidentMiB": 90.40705490112305,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 524,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 7496.314459,
+      "min": 7435.5261709999995,
+      "max": 7524.962992000001
+    },
+    "faults": {
+      "hard": 212147,
+      "zero": 65519,
+      "evictions": 276642,
+      "writebacks": 179404,
+      "slow": 81755,
+      "wslow": 81758
+    },
+    "residentMiB": 81.49959468841553,
+    "storedMiB": 15.999594688415527,
+    "storeResidentMiB": 15.999594688415527,
+    "spillWrites": 154256,
+    "sqlInserts": 154256,
+    "maxRssMiB": 458,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 19346.843118,
+      "min": 19292.715103000002,
+      "max": 19396.660236
+    },
+    "faults": {
+      "hard": 211760,
+      "zero": 65519,
+      "evictions": 275743,
+      "writebacks": 179042,
+      "slow": 81684,
+      "wslow": 81700
+    },
+    "residentMiB": 187.90705490112305,
+    "storedMiB": 90.40705490112305,
+    "storeResidentMiB": 90.40705490112305,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 556,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 7660.816501999999,
+      "min": 7655.957517000001,
+      "max": 7690.993603999999
+    },
+    "faults": {
+      "hard": 211760,
+      "zero": 65519,
+      "evictions": 275743,
+      "writebacks": 179042,
+      "slow": 81684,
+      "wslow": 81700
+    },
+    "residentMiB": 113.49959468841553,
+    "storedMiB": 15.999594688415527,
+    "storeResidentMiB": 15.999594688415527,
+    "spillWrites": 153716,
+    "sqlInserts": 153716,
+    "maxRssMiB": 490,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "native",
+    "heapMiB": 4096,
+    "n": 3,
+    "wallMs": {
+      "median": 3090.8425370000004,
+      "min": 3076.169206,
+      "max": 3129.069214
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 4306,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 73311.518258,
+      "min": 73181.54625999999,
+      "max": 75867.14685
+    },
+    "faults": {
+      "hard": 69615,
+      "zero": 65519,
+      "evictions": 134110,
+      "writebacks": 131038,
+      "slow": 65519,
+      "wslow": 131038
+    },
+    "residentMiB": 2958.758360862732,
+    "storedMiB": 2893.258360862732,
+    "storeResidentMiB": 2893.258360862732,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 3743,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 41643.275165,
+      "min": 33541.474221,
+      "max": 46826.85441100001
+    },
+    "faults": {
+      "hard": 69615,
+      "zero": 65519,
+      "evictions": 134110,
+      "writebacks": 131038,
+      "slow": 65519,
+      "wslow": 131038
+    },
+    "residentMiB": 81.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 131038,
+    "sqlInserts": 131038,
+    "maxRssMiB": 341,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 73774.482311,
+      "min": 73747.536176,
+      "max": 78351.721468
+    },
+    "faults": {
+      "hard": 69615,
+      "zero": 65519,
+      "evictions": 133598,
+      "writebacks": 131038,
+      "slow": 65519,
+      "wslow": 131038
+    },
+    "residentMiB": 2990.758360862732,
+    "storedMiB": 2893.258360862732,
+    "storeResidentMiB": 2893.258360862732,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 3768,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 4096,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 34852.189264,
+      "min": 29157.73703,
+      "max": 54225.780030999995
+    },
+    "faults": {
+      "hard": 69615,
+      "zero": 65519,
+      "evictions": 133598,
+      "writebacks": 131038,
+      "slow": 65519,
+      "wslow": 131038
+    },
+    "residentMiB": 113.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 131038,
+    "sqlInserts": 131038,
+    "maxRssMiB": 376,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "native",
+    "heapMiB": 2048,
+    "n": 3,
+    "wallMs": {
+      "median": 417.655979,
+      "min": 406.88178500000004,
+      "max": 420.63385000000017
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2257,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "resident",
+    "heapMiB": 2048,
+    "n": 3,
+    "wallMs": {
+      "median": 444.295486,
+      "min": 433.7992880000001,
+      "max": 447.78535199999993
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 32752,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 2048.5,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2281,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 10887.413974,
+      "min": 10427.085358999999,
+      "max": 11135.477243
+    },
+    "faults": {
+      "hard": 113598,
+      "zero": 32752,
+      "evictions": 145326,
+      "writebacks": 97253,
+      "slow": 48872,
+      "wslow": 48879
+    },
+    "residentMiB": 110.75405979156494,
+    "storedMiB": 45.25405979156494,
+    "storeResidentMiB": 45.25405979156494,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 468,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 3762.094219,
+      "min": 3622.2749909999998,
+      "max": 3939.838993
+    },
+    "faults": {
+      "hard": 113598,
+      "zero": 32752,
+      "evictions": 145326,
+      "writebacks": 97253,
+      "slow": 48872,
+      "wslow": 48879
+    },
+    "residentMiB": 81.49950695037842,
+    "storedMiB": 15.999506950378418,
+    "storeResidentMiB": 15.999506950378418,
+    "spillWrites": 68973,
+    "sqlInserts": 68973,
+    "maxRssMiB": 441,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 10943.240861,
+      "min": 10510.885551,
+      "max": 11023.587626999999
+    },
+    "faults": {
+      "hard": 113047,
+      "zero": 32752,
+      "evictions": 144263,
+      "writebacks": 96739,
+      "slow": 48722,
+      "wslow": 48745
+    },
+    "residentMiB": 142.75405979156494,
+    "storedMiB": 45.25405979156494,
+    "storeResidentMiB": 45.25405979156494,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 500,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 3921.410019,
+      "min": 3756.715965,
+      "max": 4008.2071809999993
+    },
+    "faults": {
+      "hard": 113047,
+      "zero": 32752,
+      "evictions": 144263,
+      "writebacks": 96739,
+      "slow": 48722,
+      "wslow": 48745
+    },
+    "residentMiB": 113.49950695037842,
+    "storedMiB": 15.999506950378418,
+    "storeResidentMiB": 15.999506950378418,
+    "spillWrites": 68420,
+    "sqlInserts": 68420,
+    "maxRssMiB": 466,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "native",
+    "heapMiB": 2048,
+    "n": 3,
+    "wallMs": {
+      "median": 1574.294864,
+      "min": 1545.514363,
+      "max": 3188.9250610000004
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2260,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "resident",
+    "heapMiB": 2048,
+    "n": 3,
+    "wallMs": {
+      "median": 3435.305501,
+      "min": 3428.023702,
+      "max": 3531.1742700000004
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 32752,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 32752
+    },
+    "residentMiB": 2048.5,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2283,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 36444.382303,
+      "min": 36167.533451999996,
+      "max": 38161.918141
+    },
+    "faults": {
+      "hard": 36848,
+      "zero": 32752,
+      "evictions": 68576,
+      "writebacks": 65504,
+      "slow": 32752,
+      "wslow": 65504
+    },
+    "residentMiB": 1511.7979583740234,
+    "storedMiB": 1446.2979583740234,
+    "storeResidentMiB": 1446.2979583740234,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2073,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 11906.169569,
+      "min": 11842.416818999998,
+      "max": 12251.278699999999
+    },
+    "faults": {
+      "hard": 36848,
+      "zero": 32752,
+      "evictions": 68576,
+      "writebacks": 65504,
+      "slow": 32752,
+      "wslow": 65504
+    },
+    "residentMiB": 81.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 65504,
+    "sqlInserts": 65504,
+    "maxRssMiB": 342,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 36150.746218,
+      "min": 36087.800342,
+      "max": 36481.726916
+    },
+    "faults": {
+      "hard": 36848,
+      "zero": 32752,
+      "evictions": 68064,
+      "writebacks": 65504,
+      "slow": 32752,
+      "wslow": 65504
+    },
+    "residentMiB": 1543.7979583740234,
+    "storedMiB": 1446.2979583740234,
+    "storeResidentMiB": 1446.2979583740234,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 2097,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 2048,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 13216.853020999999,
+      "min": 11938.191708999999,
+      "max": 13398.866496999999
+    },
+    "faults": {
+      "hard": 36848,
+      "zero": 32752,
+      "evictions": 68064,
+      "writebacks": 65504,
+      "slow": 32752,
+      "wslow": 65504
+    },
+    "residentMiB": 113.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 65504,
+    "sqlInserts": 65504,
+    "maxRssMiB": 369,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "native",
+    "heapMiB": 1024,
+    "n": 3,
+    "wallMs": {
+      "median": 212.66475400000002,
+      "min": 211.0251859999999,
+      "max": 213.40756099999993
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1231,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "resident",
+    "heapMiB": 1024,
+    "n": 3,
+    "wallMs": {
+      "median": 223.68906000000004,
+      "min": 223.668769,
+      "max": 224.48407400000002
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 16368,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 1024.5,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1255,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 5991.811524999999,
+      "min": 5965.554134999999,
+      "max": 6042.117920999999
+    },
+    "faults": {
+      "hard": 63911,
+      "zero": 16368,
+      "evictions": 79255,
+      "writebacks": 55789,
+      "slow": 32250,
+      "wslow": 32265
+    },
+    "residentMiB": 88.17669010162354,
+    "storedMiB": 22.676690101623535,
+    "storeResidentMiB": 22.676690101623535,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 407,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 1200.7471739999999,
+      "min": 1182.1300919999999,
+      "max": 1544.8690599999998
+    },
+    "faults": {
+      "hard": 63911,
+      "zero": 16368,
+      "evictions": 79255,
+      "writebacks": 55789,
+      "slow": 32250,
+      "wslow": 32265
+    },
+    "residentMiB": 81.49904727935791,
+    "storedMiB": 15.99904727935791,
+    "storeResidentMiB": 15.99904727935791,
+    "spillWrites": 7278,
+    "sqlInserts": 7278,
+    "maxRssMiB": 412,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 5904.610950999999,
+      "min": 5902.976232999999,
+      "max": 5909.774096
+    },
+    "faults": {
+      "hard": 63114,
+      "zero": 16368,
+      "evictions": 77946,
+      "writebacks": 55059,
+      "slow": 31979,
+      "wslow": 32026
+    },
+    "residentMiB": 120.17669010162354,
+    "storedMiB": 22.676690101623535,
+    "storeResidentMiB": 22.676690101623535,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 439,
+    "equalToNative": true
+  },
+  {
+    "program": "synthetic",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 1174.4104750000001,
+      "min": 1173.85535,
+      "max": 1184.561957
+    },
+    "faults": {
+      "hard": 63114,
+      "zero": 16368,
+      "evictions": 77946,
+      "writebacks": 55059,
+      "slow": 31979,
+      "wslow": 32026
+    },
+    "residentMiB": 113.4998197555542,
+    "storedMiB": 15.9998197555542,
+    "storeResidentMiB": 15.9998197555542,
+    "spillWrites": 7225,
+    "sqlInserts": 7225,
+    "maxRssMiB": 447,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "native",
+    "heapMiB": 1024,
+    "n": 3,
+    "wallMs": {
+      "median": 773.34296,
+      "min": 773.331009,
+      "max": 783.314721
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 0,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 0
+    },
+    "residentMiB": 0,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1237,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "resident",
+    "heapMiB": 1024,
+    "n": 3,
+    "wallMs": {
+      "median": 1732.876244,
+      "min": 1721.553682,
+      "max": 1734.9251909999998
+    },
+    "faults": {
+      "hard": 0,
+      "zero": 16368,
+      "evictions": 0,
+      "writebacks": 0,
+      "slow": 0,
+      "wslow": 16368
+    },
+    "residentMiB": 1024.5,
+    "storedMiB": 0,
+    "storeResidentMiB": 0,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1254,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 64,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 17813.880921999997,
+      "min": 17757.698604999998,
+      "max": 17819.577392000003
+    },
+    "faults": {
+      "hard": 20464,
+      "zero": 16368,
+      "evictions": 35808,
+      "writebacks": 32736,
+      "slow": 16368,
+      "wslow": 32736
+    },
+    "residentMiB": 788.2956962585449,
+    "storedMiB": 722.7956962585449,
+    "storeResidentMiB": 722.7956962585449,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1174,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 64,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 5990.112896000001,
+      "min": 5968.266346,
+      "max": 6244.067537999999
+    },
+    "faults": {
+      "hard": 20464,
+      "zero": 16368,
+      "evictions": 35808,
+      "writebacks": 32736,
+      "slow": 16368,
+      "wslow": 32736
+    },
+    "residentMiB": 81.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 32736,
+    "sqlInserts": 32736,
+    "maxRssMiB": 334,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 96,
+    "store": "pool",
+    "n": 3,
+    "wallMs": {
+      "median": 17484.557663,
+      "min": 17476.734567,
+      "max": 17500.269996000003
+    },
+    "faults": {
+      "hard": 20464,
+      "zero": 16368,
+      "evictions": 35296,
+      "writebacks": 32736,
+      "slow": 16368,
+      "wslow": 32736
+    },
+    "residentMiB": 820.2956962585449,
+    "storedMiB": 722.7956962585449,
+    "storeResidentMiB": 722.7956962585449,
+    "spillWrites": 0,
+    "sqlInserts": 0,
+    "maxRssMiB": 1208,
+    "equalToNative": true
+  },
+  {
+    "program": "corpus",
+    "arm": "swap",
+    "heapMiB": 1024,
+    "frameMiB": 96,
+    "store": "tiered",
+    "n": 3,
+    "wallMs": {
+      "median": 5963.6819780000005,
+      "min": 5950.503828,
+      "max": 6032.965974
+    },
+    "faults": {
+      "hard": 20464,
+      "zero": 16368,
+      "evictions": 35296,
+      "writebacks": 32736,
+      "slow": 16368,
+      "wslow": 32736
+    },
+    "residentMiB": 113.43774318695068,
+    "storedMiB": 15.937743186950684,
+    "storeResidentMiB": 15.937743186950684,
+    "spillWrites": 32736,
+    "sqlInserts": 32736,
+    "maxRssMiB": 363,
+    "equalToNative": true
+  }
+]

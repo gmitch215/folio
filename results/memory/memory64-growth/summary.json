@@ -1,0 +1,94 @@
+{
+  "arms": [
+    {
+      "arm": "d0",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "d1",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "e0",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "e1",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "a0",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "a1",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "b0",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    },
+    {
+      "arm": "b1",
+      "heldMiB": 240,
+      "ended": "refused",
+      "atMiB": 240,
+      "message": "grow returned -1"
+    }
+  ],
+  "indexProbe": [
+    {
+      "probe": "c",
+      "touch": false,
+      "event": "constructed",
+      "form": "number",
+      "bytes": 65536
+    },
+    {
+      "probe": "c",
+      "touch": false,
+      "event": "refused",
+      "form": "bigint",
+      "name": "TypeError",
+      "message": "Cannot convert a BigInt value to a number"
+    },
+    {
+      "probe": "c",
+      "touch": false,
+      "event": "refused",
+      "form": "bigint-max",
+      "name": "TypeError",
+      "message": "Cannot convert a BigInt value to a number"
+    }
+  ],
+  "tail": {
+    "events": 18,
+    "outcomes": {
+      "ok": 18
+    },
+    "exceptions": 0,
+    "maxCpuMs": 200,
+    "maxWallMs": 384
+  }
+}
