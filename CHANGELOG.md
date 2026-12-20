@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.2
+
+### Added
+
+- `@gmitch215/folio/swap` translates what 1.3.1 refused:
+  - `memory.copy`, `memory.fill`, `memory.init` and `data.drop`. Every range is checked before a byte moves, overlapping copies run in the order that keeps them exact, and a range outside the memory traps without a partial write. The host imports are `folio.copy`, `folio.fill` and `folio.range`.
+  - Atomic loads, stores, read-modify-write, compare-exchange, `wait` and `notify`.
+  - SIMD memory access: `v128` loads and stores, splat, extend and zero loads, and lane loads and stores. A 16-byte access across a page takes the slow path.
+- `Pager` options `pinned`, and `createSwap` option `pinned`: a pinned pager maps each page once and never evicts or moves it. It is the default over a shared memory.
+- `agentChannel`, `serveAgents` and `agentImports`: a fault service on the pager's thread and the imports for translated modules that run in worker threads over one shared memory.
+- `Pager.range`, `Pager.copyLogical` and `Pager.fillLogical`, the bulk operations over logical addresses.
+- Study pages: gigabyte-sized swap runs and memory growth on a deployed isolate.
+
+### Changed
+
+- `translateModule` accepts a module with no globals. Only `exempt` needs a stack pointer global.
+- `LogicalHeap.copyWithin` checks both ranges first and works with one frame.
+
+### Limits
+
+- A pinned pager cannot hold more logical pages than it has frames, and `flush` needs the agents idle.
+- Bulk memory is still refused in a traced translation.
+- A deployed memory stopped growing at 256 MiB in every arm of the memory growth probe.
+
 ## 1.3.1
 
 ### Added

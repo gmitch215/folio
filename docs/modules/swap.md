@@ -67,7 +67,13 @@ The hybrid shape (`shape: 'hybrid'`) keeps the call shape for most accesses and 
 
 `passiveData: true` turns the module's active data segments into passive ones that an exported `folio_init_data()` applies. A host can then run the module native, and later call `Pager.adopt(firstPage, brkPage)` to hand the heap pages the native run already holds to the pager without copying them. The output uses bulk memory only inside `folio_init_data`.
 
-The pass refuses a module that uses SIMD memory access, atomics, bulk memory or exceptions. A refusal throws `TranslateRefusal`, whose `reasons` names each construct it found.
+The pass translates atomic accesses, `memory.copy`, `memory.fill`, `memory.init`, `data.drop` and SIMD memory access. Bulk operations are host calls (`folio.copy`, `folio.fill`, `folio.range`) that check every range before a byte moves, move overlapping ranges in the order that keeps them exact, and trap when a range leaves the memory, as the untranslated instruction does. A module with no globals translates; only `exempt` needs a stack pointer.
+
+The pass refuses exceptions, and bulk memory when `trace` is set. A refusal throws `TranslateRefusal`, whose `reasons` names each construct it found.
+
+### Shared Memory
+
+A pager over a shared memory is `pinned`: it maps each page once and never evicts or moves it, so a table entry an agent has read stays true. `serveAgents(pager, channel)` runs on the pager's thread and answers the faults of agents that run the translated module in workers with `agentImports(channel, agent)`. Atomics, locks and `wait`/`notify` keep their addresses because a page has one frame for as long as the pager lives. A pinned pager cannot hold more logical pages than it has frames. Pass `pinned: false` for a shared memory that a single agent uses.
 
 ### Store Tiers
 
@@ -162,7 +168,8 @@ On PHP renders, the study measured the full check path at about 2.1 to 2.6 times
 
 ## Limits
 
-- The pass refuses SIMD memory access, atomics, bulk memory and exceptions.
+- The pass refuses exceptions, and bulk memory in a traced translation.
+- Shared-memory agents run on a pinned pager: no eviction, so the heap is limited to the frames, and `flush` and checkpoints need the agents idle.
 - Exact output is shown on one interpreter (PHP, in the study above) and on the synthetic modules in the test suite. It is not shown for arbitrary programs.
 - The touch-trace arm is an offline instrument. It ran about 12 times slower than the untranslated run in the study's run (spread 60 to 121 ms traced, n=5, one machine). See [Swap Trace](../../results/memory/swap-trace/README.md). Do not read that figure as a production cost.
 - The hybrid shape, `passiveData` and `Pager.adopt` are tested on synthetic modules only. A native run that escalates through `adopt` ends with the same memory and output as an uninterrupted native run in those tests, with and without forced evictions. They are not shown on PHP, on a program with threads or SIMD, or on a guest that holds host pointers across the adopt.

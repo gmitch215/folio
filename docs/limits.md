@@ -378,9 +378,29 @@ with every page resident, and 2.1 to 2.6 times on PHP renders
 ([Paged Interpreter Costs](studies/paged-interpreter-costs.md)). A fault costs a store read, and the
 in-memory store counts as isolate memory.
 
-**The pass refuses what it cannot rewrite.** SIMD memory access, atomics, bulk memory and exceptions
-throw `TranslateRefusal`. Exact output is shown on one interpreter and on the synthetic modules in
-the tests, not on arbitrary programs.
+**The pass refuses what it cannot rewrite.** Exceptions throw `TranslateRefusal`, and so do bulk
+memory operations in a traced translation. Bulk memory, atomics and SIMD memory access translate.
+Exact output is shown on one interpreter and on the synthetic modules in the tests, not on
+arbitrary programs.
+
+**At gigabyte sizes the cost is 5 to 28 times native.** Heaps of 1, 2 and 4 GiB behind a 64 or 96 MiB
+window gave output equal to an untranslated run in every cell. Wall was 24 to 28 times native with
+the derived pool store and 5.5 to 13.5 times with a tiered store, and data that does not compress
+filled the pool to 2.9 GiB at 4 GiB
+([Swap Gigabyte](../results/memory/swap-gigabyte/README.md)).
+
+**Agents that share a memory cannot overcommit it.** A pager over a shared memory is pinned: a page
+is mapped once and never evicted or moved, because an agent that has read a table entry may be
+about to use it. The logical heap is then limited to the frames, a store that throws for a missing
+frame is the only failure, and a 16-byte access across two pages needs frames that happen to be
+adjacent. `flush` and checkpoints need the agents quiet. Eviction with several agents would need
+every agent stopped at once, which wasm cannot be made to do.
+
+**A deployed memory stops growing at 256 MiB.** On a Free plan Durable Object, wasm32, memory64, shared
+and unshared memories all grew to 240 MiB, touched or not, and `memory.grow` returned -1 for the
+step to 256 MiB. Nothing reset
+([Memory64 Growth](../results/memory/memory64-growth/README.md)). A memory64 module that declares
+6 GiB does not get more than a wasm32 module.
 
 **Hybrid, passive data and adopt are synthetic only.** `shape: 'hybrid'`, `passiveData` and
 `Pager.adopt` are tested on synthetic modules. They are not shown on PHP, on a program with threads
