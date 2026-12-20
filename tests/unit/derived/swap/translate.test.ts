@@ -1,15 +1,23 @@
 import binaryen from 'binaryen';
 import { expect, test } from 'vitest';
-import { Pager, translateModule, TranslateRefusal } from '../../../../src/derived/swap/index.ts';
+import { initTable, translationHost, TranslationMiss } from '../../../../src/derived/swap/host.ts';
+import {
+	LogicalHeap,
+	Pager,
+	translateModule,
+	TranslateRefusal
+} from '../../../../src/derived/swap/index.ts';
 import {
 	guest,
 	TABLE as GUEST_TABLE,
+	WRITE_TABLE as GUEST_WRITE_TABLE,
 	HEAP,
 	instantiate,
 	lateImports,
 	layout,
 	mapStore,
 	memory,
+	MEMORY_PAGES,
 	nativeRun,
 	pagedStateAndHeap,
 	SPAN,
@@ -205,13 +213,315 @@ function readText(bytes: Uint8Array): string {
 	return text;
 }
 
-test('a module with bulk memory is refused with its reason', async () => {
-	const bulk = assemble(`
-		(func (export "fill")
-			(memory.fill (i32.const 0) (i32.const 0) (i32.const 4)))`);
-	const err = await translateModule(bulk, { tableBase: TABLE }).catch((e: unknown) => e);
+// a passive segment longer than a page, so an init crosses page runs
+const SEGMENT = 70000;
+const segmentByte = (i: number) => (i * 13 + 5) & 255;
+
+function bulkGuest(): Uint8Array {
+	const hex = Array.from(
+		{ length: SEGMENT },
+		(_, i) => `\\${segmentByte(i).toString(16).padStart(2, '0')}`
+	).join('');
+	const wat = `(module
+		(import "env" "memory" (memory ${MEMORY_PAGES} ${MEMORY_PAGES}))
+		(global $sp (mut i32) (i32.const 0))
+		(data $seg "${hex}")
+		(data (i32.const 2048) "act")
+		(func (export "pattern") (param $a i32) (param $n i32) (local $i i32)
+			(loop $top
+				(if (i32.lt_u (local.get $i) (local.get $n))
+					(then
+						(i32.store8 (i32.add (local.get $a) (local.get $i))
+							(i32.add (i32.mul (local.get $i) (i32.const 7)) (i32.const 3)))
+						(local.set $i (i32.add (local.get $i) (i32.const 1)))
+						(br $top)))))
+		(func (export "copy") (param i32 i32 i32)
+			(memory.copy (local.get 0) (local.get 1) (local.get 2)))
+		(func (export "fill") (param i32 i32 i32)
+			(memory.fill (local.get 0) (local.get 1) (local.get 2)))
+		(func (export "init") (param i32 i32 i32)
+			(memory.init $seg (local.get 0) (local.get 1) (local.get 2)))
+		(func (export "initActive") (param i32 i32 i32)
+			(memory.init 1 (local.get 0) (local.get 1) (local.get 2)))
+		(func (export "drop") (data.drop $seg)))`;
+	const mod = binaryen.parseText(wat);
+	mod.setFeatures(binaryen.Features.MVP | binaryen.Features.BulkMemory);
+	const bytes = mod.emitBinary();
+	mod.dispose();
+	return bytes;
+}
+
+const END = HEAP + SPAN;
+type Call = [string, number[]];
+// overlap in both directions, page crossing, zero length at the end, and every kind of range that must trap
+const SCRIPT: Call[] = [
+	['pattern', [HEAP, SPAN]],
+	['fill', [HEAP + PAGE - 10, 0xab, 2 * PAGE + 20]],
+	['copy', [HEAP + 100, HEAP, 3 * PAGE]],
+	['copy', [HEAP + 5, HEAP + 3 * PAGE + 77, 2 * PAGE]],
+	['copy', [HEAP + PAGE - 3, HEAP + 4 * PAGE - 5, 9]],
+	['copy', [HEAP + 7, HEAP + 7, 5000]],
+	['init', [HEAP + PAGE - 100, 50, 69000]],
+	['init', [HEAP + 5 * PAGE, 0, 1000]],
+	['fill', [END, 1, 0]],
+	['copy', [END, END, 0]],
+	['init', [END, SEGMENT, 0]],
+	['fill', [END + 1, 1, 0]],
+	['fill', [END - 10, 0x11, 11]],
+	['copy', [END - 10, HEAP, 11]],
+	['copy', [HEAP, END - 10, 11]],
+	['copy', [0xfffffff0 | 0, 0, 0x20]],
+	['init', [HEAP, SEGMENT - 5, 6]],
+	['init', [HEAP, SEGMENT + 1, 0]],
+	['init', [END - 3, 0, 4]],
+	['init', [HEAP, 0xffffffff | 0, 2]],
+	['initActive', [HEAP, 0, 1]],
+	['fill', [HEAP + 2 * PAGE, 0x5c, PAGE]],
+	['drop', []],
+	['init', [HEAP, 0, 1]],
+	['init', [HEAP, 0, 0]],
+	['init', [HEAP, 1, 0]]
+];
+
+function play(exports: Record<string, unknown>, image: () => Uint8Array) {
+	const outcomes: string[] = [];
+	const unchanged: boolean[] = [];
+	for (const [name, args] of SCRIPT) {
+		const before = image();
+		let outcome = 'ok';
+		try {
+			(exports[name] as (...a: number[]) => void)(...args);
+		} catch (error) {
+			outcome =
+				error instanceof WebAssembly.RuntimeError || error instanceof TranslationMiss
+					? 'trap'
+					: String(error);
+		}
+		outcomes.push(outcome);
+		if (outcome === 'trap') unchanged.push(Buffer.compare(before, image()) === 0);
+	}
+	return { outcomes, unchanged, final: image() };
+}
+
+test('bulk memory over a pager equals an untranslated run, with every range checked before a byte moves', async () => {
+	const bytes = bulkGuest();
+	const mem = memory();
+	const nativeExports = instantiate(bytes, mem) as unknown as Record<string, unknown>;
+	const native = play(nativeExports, () => stateAndHeap(mem));
+	expect(native.outcomes.filter((o) => o === 'trap').length).toBeGreaterThan(8);
+	expect(native.outcomes).toContain('ok');
+
+	for (const arm of [
+		{ shape: 'call' as const, dirty: false },
+		{ shape: 'inline' as const, dirty: true }
+	]) {
+		const translated = await translateModule(bytes, {
+			tableBase: GUEST_TABLE,
+			shape: arm.shape,
+			dirty: arm.dirty,
+			writeTableBase: arm.dirty ? GUEST_WRITE_TABLE : undefined
+		});
+		expect(translated.imports).toEqual([
+			'folio.slow',
+			...(arm.dirty ? ['folio.slow_w'] : []),
+			'folio.stack_miss',
+			'folio.copy',
+			'folio.fill',
+			'folio.range'
+		]);
+		expect(WebAssembly.validate(translated.bytes as BufferSource)).toBe(true);
+		const pmem = memory();
+		const pager = new Pager({
+			memory: pmem,
+			layout: layout(3, arm.dirty),
+			frames: 3,
+			store: mapStore(),
+			logicalBytes: END
+		});
+		const exports = instantiate(translated.bytes, pmem, pager.imports) as unknown as Record<
+			string,
+			unknown
+		>;
+		const run = play(exports, () => pagedStateAndHeap(pager));
+		expect(run.outcomes).toEqual(native.outcomes);
+		expect(run.unchanged).toEqual(native.unchanged);
+		expect(run.unchanged.every(Boolean)).toBe(true);
+		expect(run.final).toEqual(native.final);
+		expect(pager.counts.evictions).toBeGreaterThan(0);
+		expect(pager.counts.writebacks).toBeGreaterThan(0);
+	}
+});
+
+test('bulk memory on the identity host equals an untranslated run', async () => {
+	const bytes = bulkGuest();
+	const mem = memory();
+	const native = play(instantiate(bytes, mem) as unknown as Record<string, unknown>, () =>
+		stateAndHeap(mem)
+	);
+	const translated = await translateModule(bytes, {
+		tableBase: GUEST_TABLE,
+		shape: 'hybrid',
+		hot: new Set(),
+		idtop: 0
+	});
+	const hmem = memory();
+	initTable(hmem, GUEST_TABLE, MEMORY_PAGES);
+	const exports = instantiate(translated.bytes, hmem, translationHost(hmem, GUEST_TABLE).imports);
+	const run = play(exports as unknown as Record<string, unknown>, () => stateAndHeap(hmem));
+	expect(run.outcomes).toEqual(native.outcomes);
+	expect(run.final).toEqual(native.final);
+});
+
+test('bulk memory refuses a gap between the identity region and the heap before moving a byte', async () => {
+	const bytes = bulkGuest();
+	const { bytes: wasm } = await translateModule(bytes, { tableBase: GUEST_TABLE });
+	const mem = memory();
+	// identity pages end at 4, the heap starts at 16: a range over pages 3 to 17 spans the gap
+	const pager = new Pager({
+		memory: mem,
+		layout: { ...layout(3), identity: [[0, 4]] },
+		frames: 3,
+		store: mapStore(),
+		logicalBytes: END
+	});
+	const exports = instantiate(wasm, mem, pager.imports) as unknown as Record<
+		string,
+		(...a: number[]) => void
+	>;
+	new Uint8Array(mem.buffer, 3 * PAGE, 8).fill(7);
+	expect(() => exports.fill!(3 * PAGE, 9, 14 * PAGE)).toThrow(TranslationMiss);
+	expect(new Uint8Array(mem.buffer, 3 * PAGE, 8)).toEqual(new Uint8Array(8).fill(7));
+	expect(() => exports.copy!(HEAP, 3 * PAGE, 14 * PAGE)).toThrow('bulk range');
+	exports.fill!(HEAP, 1, 10);
+});
+
+function accessGuest(): Uint8Array {
+	const wat = `(module
+		(import "env" "memory" (memory ${MEMORY_PAGES} ${MEMORY_PAGES}))
+		(global $sp (mut i32) (i32.const 0))
+		(func (export "atom") (param $a i32) (result i64)
+			(i32.atomic.store (local.get $a) (i32.const 40))
+			(drop (i32.atomic.rmw.add (local.get $a) (i32.add (i32.atomic.load (local.get $a)) (i32.const 2))))
+			(drop (i32.atomic.rmw.cmpxchg (local.get $a) (i32.const 82) (i32.const 1000)))
+			(i64.atomic.store offset=8 (local.get $a) (i64.const 7))
+			(drop (i64.atomic.rmw.xor offset=8 (local.get $a) (i64.const 255)))
+			(i64.add (i64.extend_i32_u (i32.atomic.load (local.get $a))) (i64.atomic.load offset=8 (local.get $a))))
+		(func (export "notify") (param $a i32) (result i32)
+			(memory.atomic.notify offset=4 (local.get $a) (i32.const 1)))
+		(func (export "vec") (param $a i32) (param $b i32) (result i32)
+			(v128.store (local.get $b) (v128.load (local.get $a)))
+			(v128.store offset=16 (local.get $b) (v128.load32_splat (local.get $a)))
+			(v128.store offset=32 (local.get $b) (v128.load64_zero offset=3 (local.get $a)))
+			(v128.store offset=48 (local.get $b) (v128.load8_lane 3 (local.get $a) (v128.load offset=16 (local.get $b))))
+			(v128.store8_lane offset=64 5 (local.get $b) (v128.load (local.get $a)))
+			(i32.add
+				(i32x4.extract_lane 2 (v128.load (local.get $b)))
+				(i32x4.extract_lane 1 (v128.load offset=48 (local.get $b))))))`;
+	const mod = binaryen.parseText(wat);
+	mod.setFeatures(binaryen.Features.MVP | binaryen.Features.Atomics | binaryen.Features.SIMD128);
+	const bytes = mod.emitBinary();
+	mod.dispose();
+	return bytes;
+}
+
+test('atomic and 16-byte accesses, split across pages, equal an untranslated run', async () => {
+	const bytes = accessGuest();
+	const seed = (mem: WebAssembly.Memory) =>
+		new Uint8Array(mem.buffer, HEAP, SPAN).forEach(
+			(_, i, all) => (all[i] = (i * 31 + 7) & 255)
+		);
+	const calls: [string, number[]][] = [
+		['atom', [HEAP + PAGE - 8]],
+		['atom', [HEAP + 3 * PAGE + 16]],
+		['notify', [HEAP + 2 * PAGE]],
+		['vec', [HEAP + PAGE - 5, HEAP + 3 * PAGE - 20]],
+		['vec', [HEAP + 4 * PAGE - 16, HEAP + 2 * PAGE - 3]]
+	];
+	const mem = memory();
+	seed(mem);
+	const native = instantiate(bytes, mem) as unknown as Record<
+		string,
+		(...a: number[]) => unknown
+	>;
+	const expected = calls.map(([name, args]) => native[name]!(...args));
+
+	for (const arm of [
+		{ shape: 'call' as const, dirty: false },
+		{ shape: 'inline' as const, dirty: true }
+	]) {
+		const translated = await translateModule(bytes, {
+			tableBase: GUEST_TABLE,
+			shape: arm.shape,
+			dirty: arm.dirty,
+			writeTableBase: arm.dirty ? GUEST_WRITE_TABLE : undefined
+		});
+		expect(WebAssembly.validate(translated.bytes as BufferSource)).toBe(true);
+		const pmem = memory();
+		const pager = new Pager({
+			memory: pmem,
+			layout: layout(3, arm.dirty),
+			frames: 3,
+			store: mapStore(),
+			logicalBytes: END
+		});
+		// the seed bytes the native run started from
+		const fresh = memory();
+		seed(fresh);
+		new LogicalHeap(pager).write(HEAP, new Uint8Array(fresh.buffer, HEAP, SPAN).slice());
+		const exports = instantiate(translated.bytes, pmem, pager.imports) as unknown as Record<
+			string,
+			(...a: number[]) => unknown
+		>;
+		const got = calls.map(([name, args]) => exports[name]!(...args));
+		expect(got).toEqual(expected);
+		expect(pagedStateAndHeap(pager)).toEqual(stateAndHeap(mem));
+		expect(pager.counts.evictions).toBeGreaterThan(0);
+		expect(pager.counts.straddles).toBeGreaterThan(0);
+	}
+});
+
+test('bulk memory is refused with a trace, and a segment of an active data kind starts dropped', async () => {
+	const bytes = bulkGuest();
+	const err = await translateModule(bytes, { tableBase: TABLE, trace: true }).catch(
+		(e: unknown) => e
+	);
 	expect(err).toBeInstanceOf(TranslateRefusal);
-	expect((err as TranslateRefusal).reasons).toEqual(['memory.fill']);
+	expect((err as TranslateRefusal).reasons).toEqual([
+		'memory.copy',
+		'memory.fill',
+		'memory.init'
+	]);
+
+	// with passiveData the active segment is applied once by folio_init_data, then reads as dropped
+	const { bytes: wasm } = await translateModule(bytes, {
+		tableBase: GUEST_TABLE,
+		passiveData: true
+	});
+	const mem = memory();
+	const exports = instantiate(
+		wasm,
+		mem,
+		translationHost(mem, GUEST_TABLE).imports
+	) as unknown as Record<string, (...a: number[]) => void>;
+	initTable(mem, GUEST_TABLE, MEMORY_PAGES);
+	exports.folio_init_data!();
+	expect(new Uint8Array(mem.buffer, 2048, 3)).toEqual(new TextEncoder().encode('act'));
+	expect(() => exports.initActive!(HEAP, 0, 1)).toThrow(WebAssembly.RuntimeError);
+	exports.init!(HEAP, 0, 4);
+	expect(new Uint8Array(mem.buffer, HEAP, 4)).toEqual(Uint8Array.from([5, 18, 31, 44]));
+});
+
+test('a module with no globals translates, and the exempt window asks for a stack pointer', async () => {
+	const bare = `(module (import "env" "memory" (memory 8 8))
+		(func (export "load") (param $p i32) (result i32) (i32.load (local.get $p))))`;
+	const mod = binaryen.parseText(bare);
+	const bytes = mod.emitBinary();
+	mod.dispose();
+	const result = await translateModule(bytes, { tableBase: TABLE });
+	expect(WebAssembly.validate(result.bytes as BufferSource)).toBe(true);
+	await expect(translateModule(bytes, { tableBase: TABLE, exempt: true })).rejects.toThrow(
+		'no stack pointer global'
+	);
 });
 
 test('the host imports follow the mode', async () => {

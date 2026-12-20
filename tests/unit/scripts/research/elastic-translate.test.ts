@@ -235,25 +235,32 @@ test('ptr plus offset past 4 GiB traps instead of wrapping into low memory', () 
 	expect(() => instantiate(original, false).exports.read!(-1)).toThrow(WebAssembly.RuntimeError);
 });
 
-test('memory.copy, memory.fill and atomics are refused with their names', () => {
+test('memory.copy, memory.fill and atomics translate, and a trace refuses the bulk ones by name', () => {
 	const copy = assemble(
 		'(func (export "f") (memory.copy (i32.const 0) (i32.const 16) (i32.const 8)))'
 	);
-	expect(() => translate(copy, options)).toThrow(TranslateRefusal);
-	try {
-		translate(copy, options);
-	} catch (error) {
-		expect((error as TranslateRefusal).reasons).toEqual(['memory.copy']);
-	}
 	const fill = assemble(
 		'(func (export "f") (memory.fill (i32.const 0) (i32.const 1) (i32.const 8)))'
 	);
-	expect(() => translate(fill, options)).toThrow('memory.fill');
 	const atomic = assemble(
 		'(func (export "f") (result i32) (i32.atomic.load (i32.const 0)))',
 		'(import "env" "memory" (memory 12 12 shared))'
 	);
-	expect(() => translate(atomic, options)).toThrow('atomics');
+	for (const bytes of [copy, fill, atomic])
+		expect(WebAssembly.validate(translate(bytes, options).bytes as BufferSource)).toBe(true);
+	expect(translate(copy, options).imports).toContain('folio.copy');
+	expect(translate(fill, options).imports).toContain('folio.fill');
+	expect(() => translate(copy, { ...options, shape: 'call', trace: true })).toThrow(
+		TranslateRefusal
+	);
+	try {
+		translate(copy, { ...options, shape: 'call', trace: true });
+	} catch (error) {
+		expect((error as TranslateRefusal).reasons).toEqual(['memory.copy']);
+	}
+	expect(() => translate(fill, { ...options, shape: 'call', trace: true })).toThrow(
+		'memory.fill'
+	);
 });
 
 test('exempt leaves stack and static accesses alone and bounds the stack pointer', () => {

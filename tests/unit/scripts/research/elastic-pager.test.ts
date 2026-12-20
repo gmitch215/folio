@@ -590,7 +590,7 @@ test('a translated module on a two frame pool with the dirty bit equals all fram
 	expect(big.pager.stats.evictions).toBe(0);
 });
 
-test('the pass refuses the dirty bit with a shared lookup and keeps refusing bulk memory ops', () => {
+test('the pass refuses the dirty bit with a shared lookup and translates bulk memory ops', () => {
 	const bytes = dmodule();
 	for (const bad of [
 		{ hoist: true },
@@ -609,8 +609,8 @@ test('the pass refuses the dirty bit with a shared lookup and keeps refusing bul
 	const copy = dmodule(
 		'(func (export "copy") (param i32 i32 i32) (memory.copy (local.get 0) (local.get 1) (local.get 2)))'
 	);
-	expect(() => translate(fill, dopts)).toThrow('memory.fill');
-	expect(() => translate(copy, dopts)).toThrow('memory.copy');
+	expect(translate(fill, dopts).imports).toContain('folio.fill');
+	expect(translate(copy, dopts).imports).toContain('folio.copy');
 });
 // #endregion
 
