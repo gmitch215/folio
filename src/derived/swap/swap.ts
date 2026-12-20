@@ -18,6 +18,8 @@ export interface SwapOptions {
 	store?: SwapStore;
 	/** Take a CRC when a page turns dirty and write it back only if it changed. Needs a write table. */
 	verify?: boolean;
+	/** Never move or evict a mapped page, so agents can share the memory. Default: true on a shared memory. */
+	pinned?: boolean;
 }
 
 export interface SwapPlanOptions {
@@ -60,7 +62,8 @@ export function createSwap(options: SwapOptions): Swap {
 		frames,
 		store,
 		logicalBytes: options.logicalBytes ?? memory.buffer.byteLength,
-		verify: options.verify
+		verify: options.verify,
+		pinned: options.pinned
 	});
 	return {
 		memory,

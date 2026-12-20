@@ -34,6 +34,13 @@ export interface TranslationHost {
  */
 export function translationHost(memory: WebAssembly.Memory, tableBase: number): TranslationHost {
 	const counts = { slow: 0, straddles: 0 };
+	// every page is identity here, so a bulk range is a range of the memory itself
+	const range = (address: number, bytes: number) => {
+		address >>>= 0;
+		bytes >>>= 0;
+		if (address + bytes > memory.buffer.byteLength)
+			throw new TranslationMiss(address, bytes, 'bulk range');
+	};
 	return {
 		counts,
 		imports: {
@@ -61,6 +68,24 @@ export function translationHost(memory: WebAssembly.Memory, tableBase: number): 
 				},
 				stack_miss(pointer: number) {
 					throw new TranslationMiss(pointer >>> 0, 0, 'stack window');
+				},
+				range,
+				copy(target: number, start: number, bytes: number) {
+					range(target, bytes);
+					range(start, bytes);
+					new Uint8Array(memory.buffer).copyWithin(
+						target >>> 0,
+						start >>> 0,
+						(start >>> 0) + (bytes >>> 0)
+					);
+				},
+				fill(address: number, value: number, bytes: number) {
+					range(address, bytes);
+					new Uint8Array(memory.buffer).fill(
+						value & 255,
+						address >>> 0,
+						(address >>> 0) + (bytes >>> 0)
+					);
 				}
 			}
 		}

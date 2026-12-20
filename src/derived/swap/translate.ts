@@ -1,7 +1,7 @@
 import type binaryenTyped from 'binaryen';
 import { analyzeElision, type ElideSite } from './elide.ts';
 import { MISS_ENTRY } from './host.ts';
-import { binaryen, children, loadBinaryen, type Setter } from './walk.ts';
+import { binaryen, children, loadBinaryen, memoryOps, type Setter } from './walk.ts';
 
 export * from './host.ts';
 
@@ -144,6 +144,8 @@ export function translate(input: Uint8Array, options: TranslateOptions): Transla
 			binaryen.Features.SignExt |
 			binaryen.Features.NontrappingFPToInt |
 			binaryen.Features.BulkMemory |
+			binaryen.Features.Atomics |
+			binaryen.Features.SIMD128 |
 			binaryen.Features.Multivalue |
 			binaryen.Features.ReferenceTypes
 	);
@@ -216,11 +218,15 @@ function run(
 				'folio.translate: dirty needs no hoist, cache, arenas, groups, census or floor'
 			);
 	}
-	if (mod.getNumGlobals() === 0) throw new TranslateRefusal(['no stack pointer global']);
-	const spName = binaryen.getGlobalInfo(mod.getGlobalByIndex(0)).name;
+	// the stack pointer matters only to the exempt window; a module without a stack still translates
+	const exempt = !!options.exempt;
+	if (exempt && mod.getNumGlobals() === 0)
+		throw new TranslateRefusal(['no stack pointer global']);
+	const spName = mod.getNumGlobals()
+		? binaryen.getGlobalInfo(mod.getGlobalByIndex(0)).name
+		: undefined;
 	const staticLimit = options.staticLimit ?? 0;
 	const stackFloor = options.stackFloor ?? 0;
-	const exempt = !!options.exempt;
 	const arenas = options.arenas ?? [];
 	let siteCount = 0;
 	const imports = {
@@ -339,6 +345,122 @@ function run(
 		helper('folio_xl', false);
 		if (options.dirty || options.trace) helper('folio_xl_w', true);
 	}
+
+	// bulk memory: copy and fill are host calls that check the whole range first; init is a helper per
+	// segment that checks, then initializes one page run at a time at the address the table gives
+	const bulkUsed = new Set<string>();
+	const bulkImport = (key: 'copy' | 'fill' | 'range') => {
+		if (!bulkUsed.has(key))
+			mod.addFunctionImport(
+				`folio_${key}`,
+				'folio',
+				key,
+				binaryen.createType(key === 'range' ? [i32, i32] : [i32, i32, i32]),
+				binaryen.none
+			);
+		bulkUsed.add(key);
+		return `folio_${key}`;
+	};
+	let segments: Map<string, { passive: boolean; length: number }> | undefined;
+	const segmentInfo = (name: string) => {
+		if (!segments) {
+			segments = new Map();
+			// the package typings lack the data segment readers
+			const m = mod as any;
+			for (let k = 0, n = m.getNumDataSegments(); k < n; k++) {
+				const ref = m.getDataSegmentByIndex(k);
+				try {
+					const info = m.getDataSegmentInfo(ref);
+					segments.set(info.name, {
+						passive: !!info.passive,
+						length: info.data.byteLength
+					});
+				} catch {
+					// binaryen aborts reading the offset of an active segment that is not a constant
+					segments.set(String(ref), { passive: false, length: 0 });
+				}
+			}
+		}
+		return segments.get(name) ?? { passive: false, length: 0 };
+	};
+	// a segment reads as empty once dropped; an active segment starts dropped
+	const dropped = new Map<string, string>();
+	const droppedGlobal = (segment: string) => {
+		let name = dropped.get(segment);
+		if (!name) {
+			name = `__folio_dropped_${segment}`;
+			dropped.set(segment, name);
+			const live = segmentInfo(segment).passive || options.passiveData;
+			mod.addGlobal(name, i32, true, mod.i32.const(live ? 0 : 1));
+		}
+		return name;
+	};
+	const initHelpers = new Map<string, string>();
+	const initHelper = (segment: string): string => {
+		const name = `folio_init_${segment}`;
+		if (initHelpers.has(segment)) return name;
+		initHelpers.set(segment, name);
+		const get = (k: number) => mod.local.get(k, i32);
+		const [d, s, n, done, run, p, delta] = [0, 1, 2, 3, 4, 5, 6];
+		const length = mod.if(
+			mod.global.get(droppedGlobal(segment), i32),
+			mod.i32.const(0),
+			mod.i32.const(segmentInfo(segment).length | 0)
+		);
+		const end = () => mod.i32.add(get(s), get(n));
+		const left = () => mod.i32.sub(get(n), get(done));
+		const inPage = () =>
+			mod.i32.sub(
+				mod.i32.const(LAST_BYTE_OF_PAGE),
+				mod.i32.and(get(p), mod.i32.const(pageMask))
+			);
+		const body = mod.block(null, [
+			// the source range, with a wrapped sum counted as out of range
+			mod.if(
+				mod.i32.or(mod.i32.lt_u(end(), get(s)), mod.i32.gt_u(end(), length)),
+				mod.unreachable()
+			),
+			mod.call(bulkImport('range'), [get(d), get(n)], binaryen.none),
+			mod.local.set(done, mod.i32.const(0)),
+			mod.block('out', [
+				mod.loop(
+					'again',
+					mod.block(null, [
+						mod.br('out', mod.i32.ge_u(get(done), get(n))),
+						mod.local.set(p, mod.i32.add(get(d), get(done))),
+						mod.local.set(
+							run,
+							mod.select(mod.i32.lt_u(left(), inPage()), left(), inPage())
+						),
+						mod.local.set(
+							delta,
+							mod.call(
+								options.dirty ? imports.slowWrite : imports.slow,
+								[get(p), mod.i32.const(0), get(run)],
+								i32
+							)
+						),
+						mod.memory.init(
+							segment,
+							mod.i32.add(get(p), get(delta)),
+							mod.i32.add(get(s), get(done)),
+							get(run)
+						),
+						mod.local.set(done, mod.i32.add(get(done), get(run))),
+						mod.br('again')
+					])
+				)
+			])
+		]);
+		mod.addFunction(
+			name,
+			binaryen.createType([i32, i32, i32]),
+			binaryen.none,
+			[i32, i32, i32, i32],
+			body
+		);
+		return name;
+	};
 
 	const spValue = (e: number): boolean =>
 		binaryen.getExpressionId(e) === binaryen.GlobalGetId &&
@@ -725,7 +847,8 @@ function run(
 				else if (
 					id === binaryen.CallId ||
 					id === binaryen.CallIndirectId ||
-					id === binaryen.MemoryGrowId
+					id === binaryen.MemoryGrowId ||
+					memoryOps().has(id)
 				)
 					ok = false;
 				else if (id === binaryen.LocalSetId) written.add(binaryen.LocalSet.getIndex(e));
@@ -856,16 +979,7 @@ function run(
 				const level = rewrite(binaryen.Load.getPtr(e), (x) => binaryen.Load.setPtr(e, x));
 				stats.loads++;
 				const ptr = binaryen.Load.getPtr(e);
-				if (
-					binaryen.getExpressionType(ptr) === binaryen.unreachable ||
-					binaryen.Load.isAtomic(e) ||
-					binaryen.getExpressionType(e) === binaryen.v128
-				) {
-					if (binaryen.Load.isAtomic(e)) unknown.add('atomics');
-					if (binaryen.getExpressionType(e) === binaryen.v128)
-						unknown.add('simd memory access');
-					return level;
-				}
+				if (binaryen.getExpressionType(ptr) === binaryen.unreachable) return level;
 				const o = binaryen.Load.getOffset(e);
 				const bytes = binaryen.Load.getBytes(e);
 				const cls = classify(ptr, o, bytes);
@@ -897,14 +1011,9 @@ function run(
 				const level = Math.max(ptrLevel, valueLevel);
 				if (
 					binaryen.getExpressionType(ptr) === binaryen.unreachable ||
-					valueType === binaryen.unreachable ||
-					binaryen.Store.isAtomic(e) ||
-					valueType === binaryen.v128
-				) {
-					if (binaryen.Store.isAtomic(e)) unknown.add('atomics');
-					if (valueType === binaryen.v128) unknown.add('simd memory access');
+					valueType === binaryen.unreachable
+				)
 					return level;
-				}
 				const o = binaryen.Store.getOffset(e);
 				const bytes = binaryen.Store.getBytes(e);
 				const cls = classify(ptr, o, bytes);
@@ -952,6 +1061,113 @@ function run(
 				);
 				binaryen.Store.setValue(e, get(tv, valueType));
 				set(mod.block(null, [mod.local.set(tp, ptr), mod.local.set(tv, value), e]));
+				return depth;
+			}
+			if (id === binaryen.DataDropId) {
+				const name = binaryen.DataDrop.getSegment(e);
+				set(mod.block(null, [mod.global.set(droppedGlobal(name), mod.i32.const(1)), e]));
+				return 0;
+			}
+			if (
+				id === binaryen.MemoryCopyId ||
+				id === binaryen.MemoryFillId ||
+				id === binaryen.MemoryInitId
+			) {
+				let level = 0;
+				children(e, id, (c, s) => (level = Math.max(level, rewrite(c, s))), unknown);
+				const ns =
+					id === binaryen.MemoryCopyId
+						? binaryen.MemoryCopy
+						: id === binaryen.MemoryFillId
+							? binaryen.MemoryFill
+							: binaryen.MemoryInit;
+				if (options.trace) {
+					unknown.add(
+						id === binaryen.MemoryCopyId
+							? 'memory.copy'
+							: id === binaryen.MemoryFillId
+								? 'memory.fill'
+								: 'memory.init'
+					);
+					return level;
+				}
+				const size = ns.getSize(e);
+				if (id === binaryen.MemoryInitId)
+					set(
+						mod.call(
+							initHelper(ns.getSegment(e)),
+							[ns.getDest(e), ns.getOffset(e), size],
+							binaryen.none
+						)
+					);
+				else
+					set(
+						mod.call(
+							bulkImport(id === binaryen.MemoryCopyId ? 'copy' : 'fill'),
+							[
+								ns.getDest(e),
+								id === binaryen.MemoryCopyId ? ns.getSource(e) : ns.getValue(e),
+								size
+							],
+							binaryen.none
+						)
+					);
+				return level;
+			}
+			const op = memoryOp(e, id);
+			if (!op && memoryOps().has(id)) unknown.add('simd memory access');
+			if (op) {
+				let level = 0;
+				children(e, id, (c, s) => (level = Math.max(level, rewrite(c, s))), unknown);
+				const ptr = op.ptr();
+				if (
+					binaryen.getExpressionType(ptr) === binaryen.unreachable ||
+					op.values.some(
+						(v) => binaryen.getExpressionType(v.get()) === binaryen.unreachable
+					)
+				)
+					return level;
+				if (op.write) stats.stores++;
+				else stats.loads++;
+				const cls = classify(ptr, op.offset, op.bytes);
+				stats.sites[cls]++;
+				if (census) {
+					unknown.add(op.name);
+					return level;
+				}
+				if (cls === 'stack' || cls === 'static') {
+					op.setPtr(counted(cls, ptr));
+					return level;
+				}
+				const dirtyWrite = op.write && (!!options.dirty || !!options.trace);
+				const simple = op.values.every((v) => {
+					const vid = binaryen.getExpressionId(v.get());
+					return (
+						vid === binaryen.ConstId ||
+						vid === binaryen.LocalGetId ||
+						vid === binaryen.GlobalGetId
+					);
+				});
+				if (simple) {
+					op.setPtr(
+						counted(cls, translated(ptr, op.offset, op.bytes, op.align, dirtyWrite))
+					);
+					return level;
+				}
+				// translate after the operands, so a miss inside one cannot invalidate the frame
+				const depth = level + 1;
+				const tp = named(`sp${depth}`, i32);
+				const saves = [mod.local.set(tp, ptr)];
+				op.values.forEach((v, k) => {
+					const type = binaryen.getExpressionType(v.get());
+					const tv = named(`sv${depth}_${k}`, type);
+					saves.push(mod.local.set(tv, v.get()));
+					v.set(get(tv, type));
+				});
+				op.setPtr(
+					counted(cls, translated(get(tp), op.offset, op.bytes, op.align, dirtyWrite))
+				);
+				set(mod.block(null, [...saves, e], binaryen.getExpressionType(e)));
 				return depth;
 			}
 			if (id === binaryen.LoopId && options.hoist && !plan) {
@@ -1045,7 +1261,8 @@ function run(
 				mod.i32.const(0),
 				mod.i32.const(s.length)
 			),
-			mod.data.drop(s.name)
+			mod.data.drop(s.name),
+			...(dropped.has(s.name) ? [mod.global.set(dropped.get(s.name)!, mod.i32.const(1))] : [])
 		]);
 		mod.addFunction(
 			INIT_DATA,
@@ -1063,10 +1280,149 @@ function run(
 	const declared = options.trace
 		? ['folio.touch']
 		: ['folio.slow', ...(options.dirty ? ['folio.slow_w'] : [])];
-	return { bytes, stats, imports: [...declared, 'folio.stack_miss'] };
+	const bulk = ['copy', 'fill', 'range'].filter((k) => bulkUsed.has(k)).map((k) => `folio.${k}`);
+	return { bytes, stats, imports: [...declared, 'folio.stack_miss', ...bulk] };
 }
 
 const INIT_DATA = 'folio_init_data';
+
+interface MemoryOp {
+	name: string;
+	ptr(): number;
+	setPtr(x: number): void;
+	offset: number;
+	bytes: number;
+	align: number;
+	write: boolean;
+	/** the operands other than the address, in evaluation order */
+	values: { get(): number; set(x: number): void }[];
+}
+
+// the offset immediate of an atomic wait or notify, which the package reads only through the text form
+function textOffset(e: number): number {
+	const ns =
+		binaryen.getExpressionId(e) === binaryen.AtomicWaitId
+			? binaryen.AtomicWait
+			: binaryen.AtomicNotify;
+	return Number(/ offset=(\d+)/.exec(ns.toText(e).split('\n')[0]!)?.[1] ?? 0);
+}
+
+let simdBytes: Map<number, number> | undefined;
+
+// the access kinds beyond plain loads and stores that carry an address
+function memoryOp(e: number, id: number): MemoryOp | undefined {
+	const b = binaryen;
+	if (id === b.AtomicRMWId) {
+		const ns = b.AtomicRMW;
+		return {
+			name: 'atomics',
+			ptr: () => ns.getPtr(e),
+			setPtr: (x) => ns.setPtr(e, x),
+			offset: ns.getOffset(e),
+			bytes: ns.getBytes(e),
+			align: ns.getBytes(e),
+			write: true,
+			values: [{ get: () => ns.getValue(e), set: (x) => ns.setValue(e, x) }]
+		};
+	}
+	if (id === b.AtomicCmpxchgId) {
+		const ns = b.AtomicCmpxchg;
+		return {
+			name: 'atomics',
+			ptr: () => ns.getPtr(e),
+			setPtr: (x) => ns.setPtr(e, x),
+			offset: ns.getOffset(e),
+			bytes: ns.getBytes(e),
+			align: ns.getBytes(e),
+			write: true,
+			values: [
+				{ get: () => ns.getExpected(e), set: (x) => ns.setExpected(e, x) },
+				{ get: () => ns.getReplacement(e), set: (x) => ns.setReplacement(e, x) }
+			]
+		};
+	}
+	if (id === b.AtomicWaitId) {
+		const ns = b.AtomicWait;
+		const bytes = ns.getExpectedType(e) === b.i64 ? 8 : 4;
+		return {
+			name: 'atomics',
+			ptr: () => ns.getPtr(e),
+			setPtr: (x) => ns.setPtr(e, x),
+			offset: textOffset(e),
+			bytes,
+			align: bytes,
+			write: false,
+			values: [
+				{ get: () => ns.getExpected(e), set: (x) => ns.setExpected(e, x) },
+				{ get: () => ns.getTimeout(e), set: (x) => ns.setTimeout(e, x) }
+			]
+		};
+	}
+	if (id === b.AtomicNotifyId) {
+		const ns = b.AtomicNotify;
+		return {
+			name: 'atomics',
+			ptr: () => ns.getPtr(e),
+			setPtr: (x) => ns.setPtr(e, x),
+			offset: textOffset(e),
+			bytes: 4,
+			align: 4,
+			write: false,
+			values: [{ get: () => ns.getNotifyCount(e), set: (x) => ns.setNotifyCount(e, x) }]
+		};
+	}
+	if (id !== b.SIMDLoadId && id !== b.SIMDLoadStoreLaneId) return undefined;
+	simdBytes ??= new Map<number, number>([
+		[b.Load8SplatVec128, 1],
+		[b.Load16SplatVec128, 2],
+		[b.Load32SplatVec128, 4],
+		[b.Load64SplatVec128, 8],
+		[b.Load8x8SVec128, 8],
+		[b.Load8x8UVec128, 8],
+		[b.Load16x4SVec128, 8],
+		[b.Load16x4UVec128, 8],
+		[b.Load32x2SVec128, 8],
+		[b.Load32x2UVec128, 8],
+		[b.Load32ZeroVec128, 4],
+		[b.Load64ZeroVec128, 8],
+		[b.Load8LaneVec128, 1],
+		[b.Load16LaneVec128, 2],
+		[b.Load32LaneVec128, 4],
+		[b.Load64LaneVec128, 8],
+		[b.Store8LaneVec128, 1],
+		[b.Store16LaneVec128, 2],
+		[b.Store32LaneVec128, 4],
+		[b.Store64LaneVec128, 8]
+	]);
+	if (id === b.SIMDLoadId) {
+		const ns = b.SIMDLoad;
+		const bytes = simdBytes.get(ns.getOp(e));
+		if (bytes === undefined) return undefined;
+		return {
+			name: 'simd memory access',
+			ptr: () => ns.getPtr(e),
+			setPtr: (x) => ns.setPtr(e, x),
+			offset: ns.getOffset(e),
+			bytes,
+			align: ns.getAlign(e),
+			write: false,
+			values: []
+		};
+	}
+	const ns = b.SIMDLoadStoreLane;
+	const bytes = simdBytes.get(ns.getOp(e));
+	if (bytes === undefined) return undefined;
+	return {
+		name: 'simd memory access',
+		ptr: () => ns.getPtr(e),
+		setPtr: (x) => ns.setPtr(e, x),
+		offset: ns.getOffset(e),
+		bytes,
+		align: ns.getAlign(e),
+		write: !!ns.isStore(e),
+		values: [{ get: () => ns.getVec(e), set: (x) => ns.setVec(e, x) }]
+	};
+}
 
 interface ActiveSegment {
 	index: number;

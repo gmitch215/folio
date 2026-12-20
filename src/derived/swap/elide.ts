@@ -240,7 +240,16 @@ export function analyzeElision(
 				}
 				case binaryen.CallId:
 				case binaryen.CallIndirectId:
-				case binaryen.MemoryGrowId: {
+				case binaryen.MemoryGrowId:
+				case binaryen.MemoryCopyId:
+				case binaryen.MemoryFillId:
+				case binaryen.MemoryInitId:
+				case binaryen.AtomicRMWId:
+				case binaryen.AtomicCmpxchgId:
+				case binaryen.AtomicWaitId:
+				case binaryen.AtomicNotifyId:
+				case binaryen.SIMDLoadId:
+				case binaryen.SIMDLoadStoreLaneId: {
 					// every operand runs before the call, so a group opened in one is closed by it
 					children(e, id, (c) => void (st = walk(c, st)), unknown);
 					for (const f of frames) f.calls = true;

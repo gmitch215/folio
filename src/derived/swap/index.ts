@@ -1,4 +1,11 @@
 export {
+	agentChannel,
+	agentImports,
+	serveAgents,
+	type AgentChannel,
+	type AgentService
+} from './agents.ts';
+export {
 	LogicalHeap,
 	Pager,
 	physicalPagesFor,

@@ -125,6 +125,12 @@ export interface PagerOptions {
 	verify?: boolean;
 	/** where a page the store does not hold is read from before it reads as zeros */
 	base?: PageSource;
+	/**
+	 * Map each page once and never move or evict it, so several agents can run one memory. Default:
+	 * true when the memory is shared. A frame is taken for a page next to its neighbour's frame when
+	 * one is free, and a page that no frame is left for throws a `RangeError`.
+	 */
+	pinned?: boolean;
 }
 
 /** Bytes the pager claims, by term. `residentFrames` counts frames holding a heap page. */
@@ -191,8 +197,13 @@ export class Pager implements PagedGuest {
 	private pairAt: number | undefined;
 	private source: PageSource | undefined;
 	private writtenMap: Uint8Array;
+	readonly pinned: boolean;
 
 	constructor(options: PagerOptions) {
+		this.pinned =
+			options.pinned ??
+			(typeof SharedArrayBuffer !== 'undefined' &&
+				options.memory.buffer instanceof SharedArrayBuffer);
 		this.pageShift = options.layout.pageShift ?? PAGE_SHIFT;
 		this.pageBytes = 1 << this.pageShift;
 		this.entries = 1 << (options.layout.tableBits ?? 32 - this.pageShift);
@@ -390,8 +401,31 @@ export class Pager implements PagedGuest {
 	}
 
 	private map(f: number, page: number) {
-		this.table[page] = ((this.phys[f]! - page) * this.pageBytes) | 0;
+		const delta = ((this.phys[f]! - page) * this.pageBytes) | 0;
+		// an agent reads the entry without a lock, so the fill must be visible before the entry is
+		if (this.pinned) Atomics.store(this.table, page, delta);
+		else this.table[page] = delta;
 		this.mapped[f] = 1;
+	}
+
+	// a frame for a page that is never moved: next to a mapped neighbour's frame when one is free
+	private claim(page: number): number {
+		const near = (q: number) => {
+			const g = this.frameAtPhys.get(q);
+			return g !== undefined && this.pageOf[g]! < 0 ? g : undefined;
+		};
+		const before = this.frameOf[page - 1];
+		const after = this.frameOf[page + 1];
+		let f = before !== undefined && before >= 0 ? near(this.phys[before]! + 1) : undefined;
+		if (f === undefined && after !== undefined && after >= 0) f = near(this.phys[after]! - 1);
+		// a frame taken above stays in the free list and is skipped here
+		while (f === undefined && this.free.length) {
+			const g = this.free.pop()!;
+			if (this.pageOf[g]! < 0) f = g;
+		}
+		if (f === undefined)
+			throw new RangeError(`folio.pager: all ${this.frames} frames hold pinned pages`);
+		return f;
 	}
 
 	private fill(f: number, page: number) {
@@ -481,7 +515,7 @@ export class Pager implements PagedGuest {
 				this.stats.soft++;
 			}
 		} else {
-			f = this.pick();
+			f = this.pinned ? this.claim(page) : this.pick();
 			this.fill(f, page);
 			this.pageOf[f] = page;
 			this.frameOf[page] = f;
@@ -497,7 +531,8 @@ export class Pager implements PagedGuest {
 				}
 				this.dirty[f] = 1;
 			}
-			this.wtable[page] = this.table[page]!;
+			if (this.pinned) Atomics.store(this.wtable, page, this.table[page]!);
+			else this.wtable[page] = this.table[page]!;
 		}
 		return f;
 	}
@@ -583,6 +618,8 @@ export class Pager implements PagedGuest {
 			this.keep = -1;
 		}
 		if (this.table[first] === this.table[next]) return this.table[first]!;
+		// moving a page would copy it under an agent that may be reading it
+		if (this.pinned) throw new TranslationMiss(next * this.pageBytes, bytes, 'page straddle');
 		const pf = this.physOf(first);
 		const pn = this.physOf(next);
 		let ok = this.placeAt(next, pf + 1) || this.placeAt(first, pn - 1);
@@ -633,7 +670,116 @@ export class Pager implements PagedGuest {
 	}
 
 	get imports() {
-		return { folio: { slow: this.slow, slow_w: this.slowWrite, stack_miss: this.stackMiss } };
+		return {
+			folio: {
+				slow: this.slow,
+				slow_w: this.slowWrite,
+				stack_miss: this.stackMiss,
+				range: (address: number, bytes: number) => this.range(address >>> 0, bytes >>> 0),
+				copy: (target: number, start: number, bytes: number) =>
+					void this.copyLogical(target >>> 0, start >>> 0, bytes >>> 0),
+				fill: (address: number, value: number, bytes: number) =>
+					this.fillLogical(address >>> 0, value & 255, bytes >>> 0)
+			}
+		};
+	}
+
+	// identity and heap runs merged, in bytes; a bulk range must sit inside one of them
+	private covered(lo: number, hi: number): boolean {
+		const size = this.pageBytes;
+		const heap: [number, number] = [
+			this.layout.heapStart * size,
+			Math.ceil(this.logicalBytes / size) * size
+		];
+		if (lo >= heap[0] && hi <= heap[1]) return true;
+		const runs = [...this.layout.identity.map(([a, b]) => [a * size, b * size]), heap].sort(
+			(x, y) => x[0]! - y[0]!
+		);
+		let [from, to] = runs[0]!;
+		for (const [a, b] of runs.slice(1)) {
+			if (a! <= to!) to = Math.max(to!, b!);
+			else {
+				if (lo >= from! && hi <= to!) return true;
+				[from, to] = [a, b];
+			}
+		}
+		return lo >= from! && hi <= to!;
+	}
+
+	/**
+	 * Checks that `[address, address + bytes)` is addressable, before any bulk operation moves a byte.
+	 * A range of no bytes needs only its start inside the memory, as `memory.fill` does.
+	 */
+	range(address: number, bytes: number): void {
+		if (bytes === 0) {
+			if (address > this.logicalBytes) throw new TranslationMiss(address, 0, 'bulk range');
+			return;
+		}
+		const end = address + bytes;
+		if (end > 0x100000000 || !this.covered(address, end))
+			throw new TranslationMiss(address, bytes, 'bulk range');
+	}
+
+	/** `memory.fill` over logical addresses: the range is checked first, then each page run is filled. */
+	fillLogical(address: number, value: number, bytes: number): void {
+		this.range(address, bytes);
+		let done = 0;
+		while (done < bytes) {
+			const a = address + done;
+			const inPage = a & (this.pageBytes - 1);
+			const n = Math.min(bytes - done, this.pageBytes - inPage);
+			const at = this.base(a >>> this.pageShift, true) + inPage;
+			this.bytes.fill(value, at, at + n);
+			done += n;
+		}
+	}
+
+	/**
+	 * `memory.copy` over logical addresses, exact for overlap: both ranges are checked first, then
+	 * chunks that never cross a page of the source or of the target move in the order a move needs.
+	 * Returns the chunk count.
+	 */
+	copyLogical(target: number, start: number, bytes: number): number {
+		this.range(target, bytes);
+		this.range(start, bytes);
+		if (bytes === 0 || target === start) return 0;
+		const size = this.pageBytes;
+		const shift = this.pageShift;
+		const backward = target > start;
+		const end = start + bytes;
+		let chunks = 0;
+		let done = 0;
+		while (done < bytes) {
+			const left = bytes - done;
+			let s: number;
+			let t: number;
+			let len: number;
+			if (backward) {
+				const sEnd = end - done;
+				const tEnd = target + bytes - done;
+				len = Math.min(left, ((sEnd - 1) & (size - 1)) + 1, ((tEnd - 1) & (size - 1)) + 1);
+				s = sEnd - len;
+				t = tEnd - len;
+			} else {
+				s = start + done;
+				t = target + done;
+				len = Math.min(left, size - (s & (size - 1)), size - (t & (size - 1)));
+			}
+			const from = this.base(s >>> shift) + (s & (size - 1));
+			if (this.frames < 2) {
+				// one frame holds one page, so the chunk passes through a buffer
+				const hold = (this.tmp ??= new Uint8Array(size));
+				hold.set(this.bytes.subarray(from, from + len));
+				const to = this.base(t >>> shift, true) + (t & (size - 1));
+				this.bytes.set(hold.subarray(0, len), to);
+			} else {
+				const to = this.baseKeeping(t >>> shift, true, s >>> shift) + (t & (size - 1));
+				this.bytes.copyWithin(to, from, from + len);
+			}
+			chunks++;
+			done += len;
+		}
+		return chunks;
 	}
 
 	/** physical byte address of the start of a logical page, filled and mapped for the host */
@@ -729,7 +875,8 @@ export class Pager implements PagedGuest {
 	}
 
 	residentFrames() {
-		return this.frames - this.free.length;
+		if (!this.pinned) return this.frames - this.free.length;
+		return this.pageOf.reduce((n, page) => n + (page >= 0 ? 1 : 0), 0);
 	}
 
 	/** the bytes the pager claims in the guest memory, by term; the store's bytes are not here */
@@ -900,36 +1047,9 @@ export class LogicalHeap {
 		if (n <= 0) return;
 		this.stats.copies++;
 		this.stats.copyBytes += n;
-		if (this.pager.frames < 2) return this.write(target, this.read(start, n));
 		if (target < 0 || start < 0 || target + n > 0x100000000 || end > 0x100000000)
 			throw new RangeError('folio.pager: address range');
-		// a chunk never crosses a page of the source or of the target; the order keeps an overlap exact
-		const backward = target > start;
-		const size = this.pager.pageBytes;
-		const shift = this.pager.pageShift;
-		let done = 0;
-		while (done < n) {
-			const left = n - done;
-			let s: number;
-			let t: number;
-			let len: number;
-			if (backward) {
-				const sEnd = end - done;
-				const tEnd = target + n - done;
-				len = Math.min(left, ((sEnd - 1) & (size - 1)) + 1, ((tEnd - 1) & (size - 1)) + 1);
-				s = sEnd - len;
-				t = tEnd - len;
-			} else {
-				s = start + done;
-				t = target + done;
-				len = Math.min(left, size - (s & (size - 1)), size - (t & (size - 1)));
-			}
-			const from = this.pager.base(s >>> shift) + (s & (size - 1));
-			const to = this.pager.baseKeeping(t >>> shift, true, s >>> shift) + (t & (size - 1));
-			this.pager.view().copyWithin(to, from, from + len);
-			this.stats.copyChunks++;
-			done += len;
-		}
+		this.stats.copyChunks += this.pager.copyLogical(target, start, n);
 	}
 
 	/** the bytes up to the first NUL or `max`, as a copy */

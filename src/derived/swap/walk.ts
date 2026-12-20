@@ -8,24 +8,27 @@ export type Visit = (child: number, set: Setter) => void;
 
 export let refused: Record<number, string> = {};
 let leaves = new Set<number>();
+let ops = new Set<number>();
+
+/** Expression kinds beyond plain loads and stores that reach memory and may run the pager. */
+export const memoryOps = () => ops;
 
 /** Binds the binaryen instance the passes read. Call it before any pass runs. */
 export function loadBinaryen(api: BinaryenApi) {
 	const b: any = api;
 	binaryen = b;
-	refused = {
-		[b.AtomicRMWId]: 'atomics',
-		[b.AtomicCmpxchgId]: 'atomics',
-		[b.AtomicWaitId]: 'atomics',
-		[b.AtomicNotifyId]: 'atomics',
-		[b.AtomicFenceId]: 'atomics',
-		[b.MemoryCopyId]: 'memory.copy',
-		[b.MemoryFillId]: 'memory.fill',
-		[b.MemoryInitId]: 'memory.init',
-		[b.SIMDLoadId]: 'simd memory access',
-		[b.SIMDLoadStoreLaneId]: 'simd memory access',
-		[b.TryId]: 'exception handling'
-	};
+	refused = { [b.TryId]: 'exception handling' };
+	ops = new Set<number>([
+		b.MemoryCopyId,
+		b.MemoryFillId,
+		b.MemoryInitId,
+		b.AtomicRMWId,
+		b.AtomicCmpxchgId,
+		b.AtomicWaitId,
+		b.AtomicNotifyId,
+		b.SIMDLoadId,
+		b.SIMDLoadStoreLaneId
+	]);
 	leaves = new Set<number>([
 		b.ConstId,
 		b.LocalGetId,
@@ -34,7 +37,8 @@ export function loadBinaryen(api: BinaryenApi) {
 		b.NopId,
 		b.UnreachableId,
 		b.RefFuncId,
-		b.DataDropId
+		b.DataDropId,
+		b.AtomicFenceId
 	]);
 }
 
@@ -111,6 +115,76 @@ export function children(e: number, id: number, visit: Visit, unknown: Set<strin
 			return;
 		case binaryen.MemoryGrowId:
 			visit(binaryen.MemoryGrow.getDelta(e), (x) => binaryen.MemoryGrow.setDelta(e, x));
+			return;
+		case binaryen.MemoryCopyId:
+			visit(binaryen.MemoryCopy.getDest(e), (x) => binaryen.MemoryCopy.setDest(e, x));
+			visit(binaryen.MemoryCopy.getSource(e), (x) => binaryen.MemoryCopy.setSource(e, x));
+			visit(binaryen.MemoryCopy.getSize(e), (x) => binaryen.MemoryCopy.setSize(e, x));
+			return;
+		case binaryen.MemoryFillId:
+			visit(binaryen.MemoryFill.getDest(e), (x) => binaryen.MemoryFill.setDest(e, x));
+			visit(binaryen.MemoryFill.getValue(e), (x) => binaryen.MemoryFill.setValue(e, x));
+			visit(binaryen.MemoryFill.getSize(e), (x) => binaryen.MemoryFill.setSize(e, x));
+			return;
+		case binaryen.MemoryInitId:
+			visit(binaryen.MemoryInit.getDest(e), (x) => binaryen.MemoryInit.setDest(e, x));
+			visit(binaryen.MemoryInit.getOffset(e), (x) => binaryen.MemoryInit.setOffset(e, x));
+			visit(binaryen.MemoryInit.getSize(e), (x) => binaryen.MemoryInit.setSize(e, x));
+			return;
+		case binaryen.AtomicRMWId:
+			visit(binaryen.AtomicRMW.getPtr(e), (x) => binaryen.AtomicRMW.setPtr(e, x));
+			visit(binaryen.AtomicRMW.getValue(e), (x) => binaryen.AtomicRMW.setValue(e, x));
+			return;
+		case binaryen.AtomicCmpxchgId:
+			visit(binaryen.AtomicCmpxchg.getPtr(e), (x) => binaryen.AtomicCmpxchg.setPtr(e, x));
+			visit(binaryen.AtomicCmpxchg.getExpected(e), (x) =>
+				binaryen.AtomicCmpxchg.setExpected(e, x)
+			);
+			visit(binaryen.AtomicCmpxchg.getReplacement(e), (x) =>
+				binaryen.AtomicCmpxchg.setReplacement(e, x)
+			);
+			return;
+		case binaryen.AtomicWaitId:
+			visit(binaryen.AtomicWait.getPtr(e), (x) => binaryen.AtomicWait.setPtr(e, x));
+			visit(binaryen.AtomicWait.getExpected(e), (x) => binaryen.AtomicWait.setExpected(e, x));
+			visit(binaryen.AtomicWait.getTimeout(e), (x) => binaryen.AtomicWait.setTimeout(e, x));
+			return;
+		case binaryen.AtomicNotifyId:
+			visit(binaryen.AtomicNotify.getPtr(e), (x) => binaryen.AtomicNotify.setPtr(e, x));
+			visit(binaryen.AtomicNotify.getNotifyCount(e), (x) =>
+				binaryen.AtomicNotify.setNotifyCount(e, x)
+			);
+			return;
+		case binaryen.SIMDExtractId:
+			visit(binaryen.SIMDExtract.getVec(e), (x) => binaryen.SIMDExtract.setVec(e, x));
+			return;
+		case binaryen.SIMDReplaceId:
+			visit(binaryen.SIMDReplace.getVec(e), (x) => binaryen.SIMDReplace.setVec(e, x));
+			visit(binaryen.SIMDReplace.getValue(e), (x) => binaryen.SIMDReplace.setValue(e, x));
+			return;
+		case binaryen.SIMDShuffleId:
+			visit(binaryen.SIMDShuffle.getLeft(e), (x) => binaryen.SIMDShuffle.setLeft(e, x));
+			visit(binaryen.SIMDShuffle.getRight(e), (x) => binaryen.SIMDShuffle.setRight(e, x));
+			return;
+		case binaryen.SIMDTernaryId:
+			visit(binaryen.SIMDTernary.getA(e), (x) => binaryen.SIMDTernary.setA(e, x));
+			visit(binaryen.SIMDTernary.getB(e), (x) => binaryen.SIMDTernary.setB(e, x));
+			visit(binaryen.SIMDTernary.getC(e), (x) => binaryen.SIMDTernary.setC(e, x));
+			return;
+		case binaryen.SIMDShiftId:
+			visit(binaryen.SIMDShift.getVec(e), (x) => binaryen.SIMDShift.setVec(e, x));
+			visit(binaryen.SIMDShift.getShift(e), (x) => binaryen.SIMDShift.setShift(e, x));
+			return;
+		case binaryen.SIMDLoadId:
+			visit(binaryen.SIMDLoad.getPtr(e), (x) => binaryen.SIMDLoad.setPtr(e, x));
+			return;
+		case binaryen.SIMDLoadStoreLaneId:
+			visit(binaryen.SIMDLoadStoreLane.getPtr(e), (x) =>
+				binaryen.SIMDLoadStoreLane.setPtr(e, x)
+			);
+			visit(binaryen.SIMDLoadStoreLane.getVec(e), (x) =>
+				binaryen.SIMDLoadStoreLane.setVec(e, x)
+			);
 			return;
 		default:
 			if (leaves.has(id)) return;
