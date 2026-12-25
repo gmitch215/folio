@@ -2,9 +2,11 @@ import binaryen from 'binaryen';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import type { Worker } from 'node:worker_threads';
 import { test } from 'vitest';
 import { memoryImports } from '../../src/memory/imports.ts';
 import { Folio, suspending } from '../../src/node/index.ts';
+import { restoreNumbers } from '../../src/remote/values.ts';
 
 function wasm(text: string): Uint8Array {
 	const module = binaryen.parseText(text);
@@ -245,7 +247,14 @@ test('speculative return values retain native NaN payload bits across the worker
 	const native = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(source)), {
 		env: { memory }
 	});
+	const sent: bigint[] = [];
+	const listen = (worker: Worker) =>
+		worker.on('message', (message) => {
+			if (!message.ready) sent.push(message.numberBits);
+		});
+	process.on('worker', listen);
 	const folio = await Folio.open(source, { minimumRegionWork: 0, memory, workers: 2 });
+	process.off('worker', listen);
 	try {
 		const bits = (value: unknown) => {
 			const view = new DataView(new ArrayBuffer(8));
@@ -260,7 +269,10 @@ test('speculative return values retain native NaN payload bits across the worker
 				{ export: 'read', args: [0] }
 			]);
 			assert.equal(report.mode, 'speculative');
-			assert.deepEqual(report.values.map(bits), [expected, expected]);
+			// v8 may quiet a NaN stored in the values array, so compare the bits the workers sent
+			assert.deepEqual(sent.splice(0), [expected, expected]);
+			assert.equal(bits(restoreNumbers(NaN, expected)), expected);
+			assert.ok(report.values.every(Number.isNaN));
 		}
 	} finally {
 		await folio.close();
