@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { runBootImage, runMemory } from './bootimage/drive.ts';
 import { periodicRows, settlePeriodic } from './bootimage/periodic.ts';
 import {
@@ -41,7 +43,7 @@ const memoryMode = process.env.FOLIO_BOOTIMAGE_MODE === 'memory';
 
 // each run is bounded up front; run.json records the bound beside the evidence
 const budgets = {
-	cloud: { invocations: 57, sqlCalls: 0, expectedCharges: 0 },
+	cloud: { invocations: 104, sqlCalls: 0, expectedCharges: 0 },
 	managed: {
 		externalDriverRequests: 1,
 		maximumLaneInvocations: 640,
@@ -133,7 +135,7 @@ const baseline = await snapshot(api);
 await save('baseline.json', baseline);
 
 if (kind === 'cloud') {
-	// the token may lack billing scope; the run never changes a plan, and 57 calls cost under $0.003
+	// the token may lack billing scope; the run never changes a plan, and 104 calls cost under $0.003
 	try {
 		const subscriptions = await api('/subscriptions');
 		await save(
@@ -212,21 +214,26 @@ if (kind === 'bootimage')
 		'expected.json',
 		JSON.parse(readFileSync(new URL('bootimage/build/expected.json', import.meta.url), 'utf8'))
 	);
-const wrangler = (args: string[], file: string, input?: string): Child =>
-	spawnWrangler(creds, args, new URL(file, directory), { cwd: root, input });
+const wrangler = (args: string[], file: string): Child =>
+	spawnWrangler(creds, args, new URL(file, directory), { cwd: root });
 
 log('baseline', { workers: baseline.scripts.length, namespaces: baseline.namespaces.length });
 let tail: Child | undefined;
 let attempted = false;
 try {
 	attempted = true; // cleanup also covers a partial deployment
-	await wrangler(['deploy', '--config', config, '--name', name], 'deploy.log').done;
-	if (kind !== 'cloud') {
-		await wrangler(
-			['secret', 'put', 'PROBE_TOKEN', '--config', config, '--name', name],
-			'secret.log',
-			`${secret}\n`
-		).done;
+	const deploy = ['deploy', '--config', config, '--name', name];
+	if (kind === 'cloud') await wrangler(deploy, 'deploy.log').done;
+	else {
+		// a later `secret put` is a second version, and its rollout resets objects mid-measurement
+		const secrets = mkdtempSync(join(tmpdir(), 'folio-secrets-'));
+		try {
+			const file = join(secrets, 'secrets.json');
+			writeFileSync(file, JSON.stringify({ PROBE_TOKEN: secret }), { mode: 0o600 });
+			await wrangler([...deploy, '--secrets-file', file], 'deploy.log').done;
+		} finally {
+			rmSync(secrets, { recursive: true });
+		}
 		// a fresh workers.dev route can answer 404 for a while; 401 means the worker itself replied
 		const readiness: { attempt: number; status: number }[] = [];
 		const attempts = kind === 'bootimage' ? readinessAttempts : 20;
