@@ -31,6 +31,7 @@ import {
 	stopTail,
 	type Child
 } from './lib/cloudflare.ts';
+import { served } from './lib/interruptions.ts';
 
 const kind = process.argv[2];
 assert.ok(
@@ -43,11 +44,11 @@ const memoryMode = process.env.FOLIO_BOOTIMAGE_MODE === 'memory';
 
 // each run is bounded up front; run.json records the bound beside the evidence
 const budgets = {
-	cloud: { invocations: 104, sqlCalls: 0, expectedCharges: 0 },
+	cloud: { invocations: 335, sqlCalls: 0, expectedCharges: 0 },
 	managed: {
 		externalDriverRequests: 1,
 		maximumLaneInvocations: 640,
-		maximumTotalInvocations: 700,
+		maximumTotalInvocations: 780,
 		sqlCalls: 0,
 		expectedCharges: 0
 	},
@@ -135,7 +136,7 @@ const baseline = await snapshot(api);
 await save('baseline.json', baseline);
 
 if (kind === 'cloud') {
-	// the token may lack billing scope; the run never changes a plan, and 104 calls cost under $0.003
+	// the token may lack billing scope; the run never changes a plan, and 335 calls cost under $0.003
 	try {
 		const subscriptions = await api('/subscriptions');
 		await save(
@@ -234,19 +235,26 @@ try {
 		} finally {
 			rmSync(secrets, { recursive: true });
 		}
-		// a fresh workers.dev route can answer 404 for a while; 401 means the worker itself replied
-		const readiness: { attempt: number; status: number }[] = [];
-		const attempts = kind === 'bootimage' ? readinessAttempts : 20;
-		for (let attempt = 0; attempt < attempts; attempt++) {
-			const check = await fetch(`${url}/run`, { signal: AbortSignal.timeout(10000) });
-			readiness.push({ attempt, status: check.status });
-			await check.body?.cancel();
-			if (check.status === 401) break;
-			await new Promise((resolve) => setTimeout(resolve, 1500));
-		}
-		await save('readiness.json', readiness);
-		assert.equal(readiness.at(-1)?.status, 401, 'deployed route did not become ready');
 	}
+	// a fresh script reaches the edge unevenly, so one good reply can be followed by "Script not
+	// found"; the per-commit kinds wait for a streak, each reply on its own connection
+	const perCommit = kind === 'cloud' || kind === 'managed';
+	const [path, expected] = kind === 'cloud' ? ['/capabilities', 200] : ['/run', 401];
+	const attempts = perCommit ? 90 : kind === 'bootimage' ? readinessAttempts : 20;
+	const readiness: { attempt: number; status: number }[] = [];
+	let streak = 0;
+	for (let attempt = 0; attempt < attempts && streak < (perCommit ? 15 : 1); attempt++) {
+		if (attempt) await new Promise((resolve) => setTimeout(resolve, 1000));
+		const check = await fetch(`${url}${path}`, {
+			headers: { connection: 'close' },
+			signal: AbortSignal.timeout(10000)
+		});
+		readiness.push({ attempt, status: check.status });
+		await check.body?.cancel();
+		streak = check.status === expected ? streak + 1 : 0;
+	}
+	await save('readiness.json', readiness);
+	assert.ok(streak, 'deployed route did not become ready');
 	tail = wrangler(['tail', name, '--config', config, '--format', 'json'], 'tail.jsonl');
 	void tail.done.catch(() => {});
 	await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -273,12 +281,13 @@ try {
 		await runBootImage(url, secret, bootVariant as 'a' | 'b' | 'c', save, log, meter);
 	} else {
 		const began = performance.now();
-		const response = await fetch(`${url}/run`, {
-			method: 'POST',
-			headers: { authorization: `Bearer ${secret}` },
-			signal: AbortSignal.timeout(kind === 'browser' ? 105000 : 180000)
-		});
-		const body = await response.text();
+		const { response, body } = await served(() =>
+			fetch(`${url}/run`, {
+				method: 'POST',
+				headers: { authorization: `Bearer ${secret}` },
+				signal: AbortSignal.timeout(kind === 'browser' ? 105000 : 180000)
+			})
+		);
 		let result: any;
 		try {
 			result = JSON.parse(body);

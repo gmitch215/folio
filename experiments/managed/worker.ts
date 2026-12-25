@@ -3,7 +3,7 @@ import type { ManagedLaneTransport } from '../../src/managed/index.ts';
 import { FolioLane, ManagedFolio } from '../../src/managed/index.ts';
 import type { FrameIdentity } from '../../src/remote/frames.ts';
 import { decodeFrame } from '../../src/remote/frames.ts';
-import { interrupted, MAXIMUM_INTERRUPTIONS } from '../lib/interruptions.ts';
+import { interrupted, retryDelay } from '../lib/interruptions.ts';
 import artifact, { metadata } from './artifact.ts';
 
 interface Env {
@@ -346,12 +346,12 @@ export default {
 					return;
 				} catch (error) {
 					const message = String(error);
-					if (!interrupted(message) || interruptions.length >= MAXIMUM_INTERRUPTIONS)
-						throw error;
+					const wait = retryDelay(interruptions.length);
+					if (!interrupted(message) || wait === undefined) throw error;
 					interruptions.push({ mode, width, serial, iteration, error: message });
 					// a stub that saw its object replaced stays broken
 					owner = env.OWNERS.get(env.OWNERS.idFromName(nonce));
-					await new Promise((resolve) => setTimeout(resolve, 1000));
+					await new Promise((resolve) => setTimeout(resolve, wait));
 				}
 			}
 		};

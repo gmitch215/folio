@@ -65,13 +65,32 @@ test('collects only the requested bounded routes', async () => {
 	assert.equal(result.summary.ordinaryByteRpcExact, true);
 });
 
-test('repeats an interrupted CPU matrix once, on a fresh nonce', async () => {
+test('repeats an RPC answer that carries a platform error and records it', async () => {
+	const raw = fixture();
+	const error = { name: 'Error', message: 'internal error; reference = abc' };
+	let calls = 0;
+	const result = await collect('https://folio.test', {
+		cpu: false,
+		nonce: 'fixture',
+		waitMs: 0,
+		fetch: async (url) => {
+			if (url.pathname === '/capabilities') return Response.json(raw.capabilities);
+			return Response.json(calls++ ? raw.rpc : { ...raw.rpc, bytes: { ok: false, error } });
+		}
+	});
+	assert.equal(calls, 2);
+	assert.equal(result.raw.interruptions.length, 1);
+	assert.equal(result.summary.ordinaryByteRpcExact, true);
+});
+
+test('repeats an interrupted CPU matrix four times, each on a fresh nonce', async () => {
 	const raw = fixture();
 	const attempt = async (message: string) => {
 		const nonces: string[] = [];
 		await assert.rejects(
 			collect('https://folio.test', {
 				nonce: 'fixture',
+				waitMs: 0,
 				fetch: async (url, init) => {
 					if (url.pathname === '/capabilities') return Response.json(raw.capabilities);
 					if (url.pathname === '/rpc') return Response.json(raw.rpc);
@@ -82,7 +101,10 @@ test('repeats an interrupted CPU matrix once, on a fresh nonce', async () => {
 		);
 		return nonces;
 	};
-	assert.deepEqual(await attempt('internal error; reference = abc'), ['fixture', 'fixture-r']);
+	assert.deepEqual(await attempt('internal error; reference = abc'), [
+		'fixture',
+		...[1, 2, 3, 4].map((n) => `fixture-${n}`)
+	]);
 	assert.deepEqual(await attempt('Work bounds exceeded'), ['fixture']);
 });
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
-import { interrupted } from '../lib/interruptions.ts';
+import { interrupted, retryDelay, served } from '../lib/interruptions.ts';
 
 type Raw = Record<string, any>;
 
@@ -9,6 +9,8 @@ export interface CollectOptions {
 	count?: number;
 	rounds?: number;
 	nonce?: string;
+	/** First pause after an interruption, doubled for each one after it; 5000 when absent. */
+	waitMs?: number;
 	fetch?: (url: URL, init?: RequestInit) => Promise<Response>;
 }
 
@@ -41,7 +43,8 @@ export function summarize(raw: Raw) {
 				'rpcMessagePort'
 			].map((name) => [name, rpc[name]])
 		),
-		invocationsUpperBound: raw.interruption ? 104 : 57
+		// a repeated CPU matrix costs one request, one coordinator call and 45 lane calls
+		invocationsUpperBound: 57 + 47 * (raw.interruptions?.length ?? 0)
 	};
 	if (!cpu) return summary;
 	assert.equal(cpu.laneInvocations, 45);
@@ -99,35 +102,49 @@ export async function collect(origin: string, options: CollectOptions = {}) {
 	const request = options.fetch ?? ((url: URL, init?: RequestInit) => fetch(url, init));
 	const raw: Raw = { collectedAt: new Date().toISOString(), origin, nonce };
 	const read = async (path: string, body?: unknown) => {
-		const response = await request(
-			new URL(path, origin),
-			body
-				? {
-						method: 'POST',
-						headers: { 'content-type': 'application/json' },
-						body: JSON.stringify(body),
-						signal: AbortSignal.timeout(30000)
-					}
-				: { signal: AbortSignal.timeout(30000) }
+		const { response, body: text } = await served(() =>
+			request(
+				new URL(path, origin),
+				body
+					? {
+							method: 'POST',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify(body),
+							signal: AbortSignal.timeout(30000)
+						}
+					: { signal: AbortSignal.timeout(30000) }
+			)
 		);
-		const value = await response.json();
-		if (!response.ok) throw new Error(`${path}: ${JSON.stringify(value)}`);
-		return value;
+		if (!response.ok) throw new Error(`${path}: ${text.slice(0, 1000)}`);
+		return JSON.parse(text);
+	};
+	const interruptions: string[] = [];
+	const settled = async (path: string, body: object = {}) => {
+		for (;;) {
+			try {
+				const value = await read(path, { nonce: raw.nonce, ...body });
+				// the RPC probe answers 200 with the platform error inside one of its attempts
+				if (interrupted(JSON.stringify(value)))
+					throw new Error(`${path}: ${JSON.stringify(value).slice(0, 1000)}`);
+				return value;
+			} catch (error) {
+				const wait = retryDelay(interruptions.length, options.waitMs);
+				if (!interrupted(String(error)) || wait === undefined) throw error;
+				interruptions.push(String(error));
+				// fresh objects, so the repeat shares nothing with the interrupted attempt
+				raw.nonce = `${nonce}-${interruptions.length}`;
+				await new Promise((resolve) => setTimeout(resolve, wait));
+			}
+		}
 	};
 	raw.capabilities = await read('/capabilities');
-	raw.rpc = await read('/rpc', { nonce });
-	if (options.cpu !== false) {
-		const work = { count: options.count ?? 524288, rounds: options.rounds ?? 128 };
-		try {
-			raw.cpu = await read('/cpu', { nonce, ...work });
-		} catch (error) {
-			if (!interrupted(String(error))) throw error;
-			raw.interruption = String(error);
-			// fresh objects, so the repeat shares nothing with the interrupted attempt
-			raw.nonce = `${nonce}-r`;
-			raw.cpu = await read('/cpu', { nonce: raw.nonce, ...work });
-		}
-	}
+	raw.rpc = await settled('/rpc');
+	if (options.cpu !== false)
+		raw.cpu = await settled('/cpu', {
+			count: options.count ?? 524288,
+			rounds: options.rounds ?? 128
+		});
+	raw.interruptions = interruptions;
 	return { raw, summary: summarize(raw) };
 }
 

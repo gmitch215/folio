@@ -58,13 +58,14 @@ objects. No CPU count is inferred from the number of object IDs.
 Public execution requires `PROBE_TOKEN`. The deployment
 driver uses only the `FOLIO_CLOUDFLARE_*` or `FREE_CLOUDFLARE_*` credentials, snapshots existing scripts/namespaces,
 and removes its own classes and script before comparing the account baseline.
-The fixed matrix allows at most 640 lane invocations and 700 total invocations,
+The driver first waits for 15 good replies in a row, up to 90 requests, because a fresh script
+reaches the edge unevenly. With those, a run allows at most 640 lane invocations and 780 in total,
 with no application SQL reads/writes. Each body is capped at 2 MiB in this probe;
 the library has its own frame, memory and tracking bounds. A public endpoint is
 temporary and is removed immediately after measurement.
 
 The platform can replace a Durable Object while a row is running. The Worker repeats such a row,
-at most four times in a run, and lists each one under `interruptions`; `discardedSamples` counts
+at most four times in a run, after 5, 10, 20 and 40 s, and lists each one under `interruptions`; `discardedSamples` counts
 them. Any other failure, or a fifth interruption, fails the run.
 
 ## Reproduction

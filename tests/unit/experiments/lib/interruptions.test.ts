@@ -1,5 +1,30 @@
 import { expect, test } from 'vitest';
-import { interrupted } from '../../../../experiments/lib/interruptions.ts';
+import { interrupted, served } from '../../../../experiments/lib/interruptions.ts';
+
+const sequence = (...answers: [number, string][]) => {
+	const sent: string[] = [];
+	const request = async () => {
+		const [status, body] = answers[Math.min(sent.length, answers.length - 1)]!;
+		sent.push(body);
+		return new Response(body, { status });
+	};
+	return { sent, request };
+};
+
+test('served repeats only the answers that never reached the worker', async () => {
+	const page = '<html><title>Script not found | x.workers.dev | Cloudflare</title></html>';
+	const late = sequence([404, 'error code: 1042'], [500, page], [200, '{"passed":true}']);
+	expect((await served(late.request, 0)).body).toBe('{"passed":true}');
+	expect(late.sent.length).toBe(3);
+
+	const thrown = sequence([500, '<title>Worker threw exception | x</title>']);
+	expect((await served(thrown.request, 0)).response.status).toBe(500);
+	expect(thrown.sent.length).toBe(1);
+
+	const missing = sequence([500, page]);
+	expect((await served(missing.request, 0)).body).toBe(page);
+	expect(missing.sent.length).toBe(20);
+});
 
 test('interrupted recognizes a replaced object and leaves probe failures alone', () => {
 	for (const text of [

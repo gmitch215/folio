@@ -29,9 +29,10 @@ that died before cleanup.
 
 The driver makes three external HTTP requests. The complete run issues at most 57 Worker/DO
 invocations: 3 external, 8 capability RPC attempts, 1 coordinator call and 45 lane calls. There
-are no storage calls, alarms or durable writes. If the platform replaces an object during the CPU
-matrix, the driver records the error as `interruption` and repeats the matrix once on fresh
-objects, for at most 104 invocations. User allocations stay below 1 MiB
+are no storage calls, alarms or durable writes. If the platform interrupts an object call, the
+driver lists the error under `interruptions` and repeats that request on fresh objects after 5, 10,
+20 and 40 s. Four repeats at most bring the bound to 245 invocations. `deploy.ts` first waits for 15 good replies in a row, up to
+90 requests, because a fresh script reaches the edge unevenly. User allocations stay below 1 MiB
 per isolate. The CPU kernel has at most 1,048,576 indices and 256 xorshift rounds per index; its
 default uses half those bounds. On the selected free account this consumes request and duration
 allowance; it creates no paid-plan activation. Do not run against the default paid environment.
