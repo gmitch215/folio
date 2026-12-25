@@ -94,7 +94,7 @@
 		"prepublishOnly": "bun run build"
 	},
 	"dependencies": {
-		"binaryen": "132.0.0"
+		"binaryen": "134.0.0"
 	},
 	"devDependencies": {
 		"@cloudflare/playwright": "1.4.0",
