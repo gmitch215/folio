@@ -1,32 +1,33 @@
-# Derived Extent
+# Derived Checkpoints
 
-Does restoring a Drupal boundary snapshot into the smaller memory that `planExtent` computes lower what the platform meter charges an object, and by how much of the planned reduction?
+How many bytes does a derived checkpoint store write and keep on real linear-memory chains, against the plain page store, and what do commit and restore cost?
 
 ## Instrument
 
-`experiments/derived-extent` (Node 26 driver, one Worker on the paid plan, Durable Object class `Arm`). The page is the first boundary snapshot of a Drupal 11 request chain captured by Drupflare's local harness: 64 MiB of linear memory, 1,024 Wasm pages. `planExtent` read its dlmalloc state, passed all seven checks and returned a target of 249 pages (15.6 MiB), a reduction of 50,790,400 bytes, with the same four mstate words, fencepost and target as the engine's P10 recipe for that snapshot. `applyExtent` built the 249-page image.
+`scripts/research/derived-checkpoints.ts` family of harnesses (Node 26.10, Linux, in-memory `node:sqlite`, one chain per process under `nice -n 19`, the box shared with other work) over the 32 multi-image chains imported from Drupflare's and gmux's local harnesses: Drupal and Thunder request chains, varbase chains and three gmux machine chains. A chain that restarts its process is split at the size drop, giving 49 segments. Each image is loaded into a `WebAssembly.Memory` and `saveCheckpoint`ed in order into the store under test; the last image of every segment, and every fourth image of one, is restored into a fresh memory and compared byte for byte.
 
-Both images ship in the Worker as derived blocks, 2,448,867 bytes (1,024 pages) and 2,445,022 bytes (249 pages). A request to an arm creates a `WebAssembly.Memory` of the arm's page count, decodes the blocks into it with the library's decoder, hashes the result and keeps the memory in the object. The arms are `idle` (the same Worker, no memory), `full` and `extent`. A second Worker, `noop`, has no library and no assets. Each arm in each of three rounds runs in a fresh object, 65 s apart, so one minute row of the meter belongs to one drive. The meter is `durableObjectsPeriodicGroups`, the maximum `memoryUsageBytes` of the row that overlaps the drive.
+The module image is the instantiate image of the module the chain ran (99.6% of its pages equal the boot image on the PHP chains; the gmux kernel has no active data segments, so its image is empty). `A` is the plain `sqlCheckpointStore`, 64 KiB pages. Run 4 compares the first design (`D0`, no whole-block zstd and no bloat rule), the defaults of that time (`D1`, `maxBloat` 1, zstd 6) and two isolating configurations. Run 6 adds the XOR block and tries `maxBloat` 0.5 (`N1`), 0.25 (`N2`), 1 (`N3`) and zstd level 9 (`N4`). Run 5 is one long single-process chain at `maxChain` 16 without the bloat rule, for restore against depth. The gmux rows come from a booted machine checkpointed three times (idle shell, after a command, mid-pipeline), with the kernel and BusyBox builds of the gmux repository.
 
 ## Rows
 
-`raw.jsonl` has one `plan` row (the pages, sizes, hashes, patches and checks), twelve `reading` rows (worker, arm, round, pages, hash of the memory, meter bytes, rows and `exceededMemoryErrors`) and one `inventory` row. The account's Workers, Durable Object namespaces, KV, R2 and D1 listings were equal before and after, and both Workers were deleted.
+`raw.jsonl` has a `segment` row per run, segment and configuration: bytes written, bytes stored at the end, rows, block counts and bytes by kind, commit and restore times per checkpoint, and exactness. `gmux-machine` and `gmux-strategy` rows hold the machine checkpoints.
 
 ## Reproduce
 
 ```sh
-node experiments/derived-extent/prepare.ts image.mem manifest.json experiments/derived-extent/assets
-node experiments/derived-extent/drive.ts
+node scripts/research/derived-checkpoints-export.ts raw.jsonl run4=DIR run5=DIR run6=DIR
 node scripts/analyze/derived.ts
 node scripts/research/evidence.ts
 ```
 
-`prepare.ts` needs a raw memory image and its manifest with the allocator layout. The driver needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` and never prints or writes them or the Worker URL.
-
 ## Scope
 
-One boundary of one site, at the moment of restore: the memory holds the restored bytes and no guest is running. The guest regrows on admin and write chains, which this study does not follow on the platform. Every reading is the maximum of one minute row, and the three rounds are identical to the byte. The library idle reading includes both block assets, so the decoder's own charge is not separated from them. The request-time `ms` of the driver reads 0 because the Workers clock does not advance during synchronous work, so no timing comes from this study.
+The varbase chains rewrite much of a heap between requests, and no store here does much for them. The byte-weighted figure is dominated by the long gmux chains, whose memory is mostly zero; the chain median is the less flattering figure and both are reported. Times come from a shared box and carry load noise. The plan counted 28 chains and the data has 32 multi-image chains, so every figure is read over all 32. Chains here are four to twenty-four checkpoints long; behavior over thousands of commits is in [derived-soak](../derived-soak/README.md). The gmux machine is 127 MiB, not the 64 MiB of gmux's own checkpoint table, and the Katybug and fork-heavy sequences were not run through the machine harness.
 
 ## Findings
 
-The meter reads 74,413,391 bytes (70.97 MiB) for the 1,024-page arm and 28,276,048 bytes (26.97 MiB) for the 249-page arm, in all three rounds. The difference is 46,137,343 bytes (44.00 MiB), 90.8% of the 50,790,400 bytes planned. The library Worker with no memory reads 6,851,037 bytes (6.53 MiB) and the Worker without the library 1,310,744 bytes (1.25 MiB). The memory hashes returned by the object equal the hashes of the full image and of the extent image. No `exceededMemoryErrors` occurred.
+Against the plain store, the final configuration (`N2`: eight deltas at most, `maxBloat` 0.25, whole-block zstd level 6, the XOR block) writes 6.87 times fewer bytes byte-weighted, 8.03 times at the chain median, and holds 4.76 times fewer bytes at the end of a chain byte-weighted and 4.57 times at the chain median. The weakest chain is 2.18 times. By family, stored and written ratios are 4.7 and 8.1 on the Drupal and Thunder chains, 3.3 and 4.6 on the varbase chains and 79.5 and 46.0 on the gmux chains. All 2,232 restores in run 6 equal the checkpointed memory byte for byte.
+
+The first design (`D0`, per-page frames and `maxChain` only) held 2.18 times fewer bytes and wrote 5.97 times fewer. In run 4 the whole-block zstd form alone (`D3` against `D0`) cut written and stored bytes by about 26%. The bloat rule alone (`D2` against `D0`) raised written bytes by about 13% and cut stored bytes by about 33%, and it raised written bytes on five chains by 3% to 26%. Run 6 varied the rule: `maxBloat` 0.5 held 4.65 times fewer than plain, 0.25 held 4.76 and 1 held 4.50, with written ratios 7.07, 6.87 and 7.30. Zstd level 9 held 4.69 times fewer than plain at a higher commit time. The XOR block holds 1.9% of block bytes at `maxBloat` 0.5 and 4.9% of delta-row bytes, from 0.2% on one varbase chain to 37.6% on one Thunder chain, and never appears in a keyframe row because a keyframe has no parent. The engine's match predictor would have covered at most 1.46% of the derived stream on any chain, 0.3% at the median, which is under the 2% the plan required to port it.
+
+Commit wall time in run 6 has a median of 488 ms over segments for the final configuration, with eight varbase segments above one second at the median, a slowest median of 2.6 s and a slowest single commit of 3.5 s; encoding the changed pages is the cost. Restore wall time is at most 205 ms. In the one long chain at `maxChain` 16, restore stayed between 52 and 88 ms from zero to sixteen delta rows, with one sample at most depths. On the gmux machine the derived blocks of the second and third checkpoints are 40,660 and 35,411 bytes, against 375,754 and 355,779 for packed pages deflated, and the first checkpoint is 1,305,059 bytes against 1,138,393. Each restored memory equals its checkpoint and the machine continues; the machine's own kernel has no active data segments, so its first checkpoint has no module predictor.

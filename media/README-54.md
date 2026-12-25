@@ -1,33 +1,40 @@
-# Derived Owner
+# Derived Codec
 
-If a region kept its cold chunks derived and only the touched chunks resident, what would a real PHP request trace cost in bytes held and codec time, against keeping them raw and against plain block compression?
+Does the library's page codec, compiled to Wasm from the engine's `codec.c`, give the same sizes as the engine's native codec and round-trip every page, and what does it cost per page?
 
 ## Instrument
 
-`scripts/research/derived-owner.ts` (Node 26.10, Linux) replays a page-access trace through `ElasticRegion` over three holders. `native` keeps raw chunks. `derived` is `derivedHolder` with the codec. `block` is a holder in the harness that compresses each chunk with zstd level 1 (`zlib.zstdCompressSync`), the block-compressed paging baseline. Later runs add `derived-zstd` (holder mode `zstd`, one zstd frame per 64 KiB) and `derived-best` (mode `derived`, the smaller of per-page frames and the zstd frame).
+Two harnesses, both on Node 26.10 on Linux (Ryzen 9 9900X).
 
-The traces come from Drupflare's local harness running its PHP build on the drupflare-site workload at three sizes: `dfs` (a 133 MiB heap, 14 requests, 6 boundaries), `dfm` (50 requests, 8 boundaries) and `dfl` (104 requests, 8 boundaries). Every mark of a request records the 4 KiB pages touched and written. The region starts from the first boundary image, loaded and flushed so every chunk begins cold. A touched page is read through the region; a written page takes the bytes it has in the next boundary image. After each window the harness compares the touched pages with the boundary image. Frame budgets are 6.25%, 12.5%, 25%, 50% and 100% of the heap, with 4 KiB and 64 KiB chunks.
+`experiments/derived-engine/tools/f1ref.c`, compiled against the engine's objects, reads pages and writes one record each: the page, its index, whether a parent page and a module page apply, and the native `dm_codec_cost` of each member of the library's catalog with the minimum member. `scripts/research/derived-replay.ts` encodes every page with `createPageCodec()`, decodes the frame with both `createPageCodec` and `createPageDecoder`, and checks that the frame's size equals the native cost of the member it names, that the member is the native minimum among the members the context allows, and that the page round-trips. The context mirrors the library's call: the page index, a parent only when given, a module page only when given, `lag_c` 3, no liveness mask.
+
+`scripts/research/derived-bench.ts` times a stratified sample (500 zero, 500 constant and 250 each of module, temporal, w32, w64, zstd and raw, 2,500 pages) pinned to one core, in V8's default tier, after three warm passes, as the median of seven calls per page. Medians and 99th percentiles are over pages.
+
+## Pages
+
+1,746,495 pages from three sources: the hard-page pool of the corpus runs (training and validation splits; the frozen test split was never read), every image of the imported Drupal, Thunder, varbase and gmux chains with each page against the same page of the previous image as its parent (WordPress chains excluded), and synthetic zero, constant, counter, text and random pages. The imported chains carry no module pages because no instantiate image was extracted for them, so the module member is exercised by the pool and the synthetic pages only. Corpus run snapshots outside the pool were not sampled.
 
 ## Rows
 
-`raw.jsonl` has a `trace` row per run file, a `config` row per arm, chunk size and budget (stored bytes, resident bytes, faults, codec milliseconds per request, exactness, write-back counts), and a `plain` row per trace with the unmodified adapter's wall time per request. The `dfs` file is the first grid. `dfs-v2` repeats `derived` and `block` as a control (identical counts and bytes), then adds the two new arms. `dfm` and `dfl` ran `derived` in its per-page mode and `block` at 64 KiB, at 12.5% and 25% frames and at 50% on `dfm` and `dfl`.
+`raw.jsonl` has one `f1` row (the replay summary on the final modules, with per-group counts) and three `f3` rows: the first fast-path attempt that failed the decode limit, and two runs on the final modules about twenty minutes apart.
 
 ## Reproduce
 
 ```sh
-node scripts/research/derived-owner.ts RUN_DIRECTORY out.json
+node scripts/build/derived.ts --write
+# build f1ref against the engine objects, list the images, then
+node scripts/research/derived-replay.ts records.bin results.json
+node scripts/research/derived-bench.ts records.bin bench.json
 node scripts/analyze/derived.ts
 node scripts/research/evidence.ts
 ```
 
-A run directory holds `trace.bin.gz`, the boundary images and the module, in the layout the harness reads.
-
 ## Scope
 
-Added time is the codec time the region spent, divided by the plain adapter's mean time per request. The plain runs and every `dfm` and `dfl` run differ from the golden transcript at two body hashes (`content-read-back` and `list-0`), which is probably drift in the rig and was not diagnosed, so those means are indicative and a mean is not a median. The traces record guest accesses only. On `dfs` twelve pages that no guest write touched differ from the boundary image after window 3, so host writes during the database calls are probably missing from the written lists; no page the trace marks written ever differed. A replay with the real codec measures codec time, not a running guest, so none of this is request time on a platform.
+One machine, the box shared with other work (load average about 7 during the final runs), and Node's default tier. The 1,000,000-page replay is the registered fidelity gate; the replay was repeated on three builds of the modules and passed on each. The round-trip comparison has no negative control; the size comparison does (50 deliberately altered records were flagged).
 
 ## Findings
 
-On `dfs` at 64 KiB chunks, `derived-best` stores 28.6 MiB, `derived-zstd` and `block` 29.2 MiB and per-page `derived` 36.0 MiB, against 127 MiB held raw. Block paging has the least codec time at every budget; `derived-zstd` costs about 1.2 times its time and `derived-best` about 3 times. At 12.5% frames `block` adds 3,013 ms per request at the median, 25% adds 756 ms and 50% adds 11 ms, against a plain 363 ms; per-page `derived` adds 8,923, 2,398 and 45 ms. At 50% frames `block` adds 3% of a plain request at the median and 144% at the 90th percentile, and `derived-zstd` 4% and 197%. Faults, evictions and write-backs are identical across arms at each budget, so the arms differ only in encoding.
+The replay covers 1,746,495 pages with no mismatch of any kind: no size difference, no non-minimal pick, no round-trip failure through either the codec or the decoder, and no ties. The library's frames total 1,954,244,638 bytes, equal to the native minimum. Members chosen: zstd 724,386, zero 509,622, temporal 401,956, raw 50,853, w32 37,313, module 12,021, w64 6,349, const 3,995.
 
-On `dfm` and `dfl` block paging again stores less than per-page derived frames (59.3 against 79.7 MiB on `dfm`, 98.0 against 137.0 MiB on `dfl`) and costs about a quarter of the time at 25% frames. On `dfs` at 64 KiB chunks 96% of the write-backs at 12.5% frames, 93% at 25% and 49% at 50% write a chunk that was already written back in the same request, which a deferred write-back would merge.
+On the final modules the decode median is 1.21 us per page and the 99th percentile 5.69 us (5.72 us in the second run), against limits of 6 and 20. The encode median is 14.37 us (14.30 in the second run), against 30. Per member the decode medians are 0.13 to 0.14 us for zero and raw, 0.24 us for module, 0.16 us for temporal, 1.28 us for constant, 2.95 us for w64, 3.34 us for w32 and 5.16 us for zstd. The first fast-path build had a decode 99th percentile of 20.56 us, over the limit, because its w64 escape codes read bit by bit; the final modules read them in words. The decoder module uses 95,808 bytes of its persistent pool and 393,216 bytes of Wasm memory, and the codec module 1,490,592 bytes and 1,835,008 bytes.

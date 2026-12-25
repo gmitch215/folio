@@ -1,34 +1,49 @@
-# Translation Tau Rig
+# Initialized Drupal lifecycle
 
-Question: on a quiet machine, how much does each translation arm cost on the five PHP render routes, and could a cheaper test per access reach tau 1?
+Fifteen paired rounds compare actual Drupal boot plus first render in fresh Node
+processes. All 45 outputs equal native status and normalized HTML. Embedded images
+and copied initialized memory save boot work; this is serial-work elimination,
+with a separate heap per execution.
 
-Tau is the translated render over the native render minus one. The gate was a median tau of at most 1 on each PHP render route at default V8 tiering.
+| Path              | Wall median | Aggregate CPU median | Paired speedup, 95% interval | CPU/native ratio |
+| ----------------- | ----------- | -------------------- | ---------------------------- | ---------------- |
+| Native            | 830.53 ms   | 1,412.78 ms          | 1.00×                        | 1.00             |
+| Embedded image    | 444.73 ms   | 806.49 ms            | 1.903× [1.821, 1.972]        | 0.558            |
+| Memory-image copy | 460.55 ms   | 814.66 ms            | 1.876× [1.786, 1.908]        | 0.578            |
 
-Result: G-tau is NOT MET. The full path (`bcd`: stack and static accesses exempt, invariant lookups hoisted, one inlined lookup per remaining access) reads 1.581 (interval 1.537 to 1.617) on the stock front page, 1.287 on Thunder login, 1.088 on Thunder admin, 1.184 on the repeated-render ladder and 1.155 on the flush route, which returns no HTML and is not gated. The idealized arm `r-all`, in which every access is in range and costs one range test, reads 1.111 (1.036 to 1.182) on the front and 1.023 on login, so a perfect hit rate that keeps a per-access range test cannot reach 1 on the stock front.
+Intervals bootstrap paired rounds in this one execution. They do not establish
+independent replication or managed-platform render latency. The warm second render
+medians are 66.02, 62.94 and 64.31 ms respectively: retaining an already initialized
+application remains cheaper than restoring it. The copied-image path spends a
+median 10.82 ms applying pages/globals. Renewal is included in total elapsed/CPU but
+is not separately timed. Native rendering finishes with 69,992,448 heap bytes;
+restored rendering uses 87,687,168, so this speedup carries a larger heap.
 
-| Route | `bcd` | per-site cache `csite` | per-function cache `cfn` | stack-only range `r-stack` | heap prefix 8 MiB `r-heap8` | heap prefix 32 MiB `r-heap32` | `r-all` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| stock front | 1.581 | 1.817 | 1.709 | 1.674 | 1.516 | 1.396 | 1.111 |
-| Thunder login | 1.287 | 1.601 | 1.481 | 1.361 | 1.286 | 1.091 | 1.023 |
-| Thunder admin | 1.088 | 1.183 | 1.074 | 1.054 | 0.883 | 0.844 | 0.542 |
-| Thunder ladder | 1.184 | 1.294 | 1.188 | 1.172 | 0.910 | 0.806 | 0.526 |
-| stock flush | 1.155 | 1.090 | 1.061 | 1.125 | 0.855 | 0.831 | 0.479 |
+A separate image generation observation costs 10,366.68 ms elapsed and 11,362.81 ms
+CPU, including boot/render, capture, bake, gzip, files and database backup. Baking
+alone costs 3,947.95 ms. It produces a 61,852,825-byte Wasm module and 47,844,350-byte
+encoded image. A model using these costs and cohort median savings breaks even at
+27 embedded-image or 29 memory-copy boots by elapsed time, 19 by CPU. Distribution,
+deployment, storage and retention are excluded; these are calculated thresholds,
+not observed fleet outcomes. The generated heap is not safe to publish as raw data.
 
-Ten pairs per cell. Every arm's normalized HTML equals native.
+The capture restores four mutable globals, one filesystem stream, four named/sealed
+host handles and initialization replay. All 30 restored RNG triples are unique;
+key/salt hashes match native, and replay/renewal report no errors. This does not
+serialize arbitrary JavaScript, changed function tables or external resources.
 
-## Inputs
+Current [deployed delivery](delivery/README.md) proves this embedded module can be
+uploaded and instantiated on Free, alongside the asset-copy alternative. That
+instrument uses stub imports and measures no Drupal rendering. Prior actual
+managed host render evidence remains in [deployed-serve](../deployed-serve/README.md).
 
-| File | Contents |
-| --- | --- |
-| `raw/all.jsonl` | 400 rows, one per fresh-process sample: route, arm, repeat, wall time, host load, cgroup CPU, module digest |
-| `raw/clean.jsonl`, `raw/raw-claim.jsonl` | the subset that meets the claim-grade rule and the claim rows |
-| `summary-all.json`, `summary-clean.json` | per route and arm: tau, interval, n, native median |
-| `raw/sweep2.log`, `raw/sweep2.sampler.tsv`, `raw/sweep2.df` | the run log, host load samples and disk record |
+| Artifact                           | Contents                                                       |
+| ---------------------------------- | -------------------------------------------------------------- |
+| [raw.jsonl](raw.jsonl)             | 45 samples, exact environment, inputs and phase observations   |
+| [summary.json](summary.json)       | Equality, safety, paired statistics and raw digest             |
+| [phases.json](phases.json)         | Compilation, instantiation, first/warm render and heap medians |
+| [generation.json](generation.json) | Separate generation observation and scoped amortization model  |
+| [source.tar.gz](source.tar.gz)     | Public harness and measured library/helper sources             |
 
-## Instrument
-
-`node scripts/research/translation-tau2-summary.ts OUT RAW...` writes the summaries from the raw rows. The arms are built by `scripts/research/elastic-translate.ts`. The rig is an x86_64 Ryzen 9 9900X container with the native render timed in the same process family.
-
-## Limits
-
-305 of 400 rows started at a one-minute load of 1.0 or over, the tau container's own earlier arms. Every row meets the summary's claim-grade rule (no sample at load 4 or over), and 0 of 400 overlap a busy non-tau container. A stricter per-sample rerun cannot change the verdict, because the closest arm fails by 11% with an interval that excludes 1. One admin `r-all` repeat reads 8.56x native and is unexplained. `r-all` is not an implementable pager. Native times are the rig's, not the platform's.
+See [method](../../../experiments/bootimage/research/METHOD.md) and
+[reproduction](../../../experiments/bootimage/research/README.md).

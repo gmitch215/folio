@@ -1,86 +1,123 @@
-# Lane Pool
+# Reset Commit
 
-Whether a durable lane pool turns independent CPU units into wall-clock gain on Durable Object lanes, and whether its leases replay a lane that resets. The pool is `LanePool` and `serveLane` in `src/managed/`. The workload is a generic bench job: 16 independent units that fill a 64 KiB chunk from a seed, then hash and run-count it, calibrated to about 190 ms each.
+What does a Durable Object reset commit, and what does the first request after a reset cost?
 
-Run 1 of Version 1 rejected on a Workers Paid account and Version 2 stopped at calibration. Their records are in [lane-pool-check1](../../results/managed/lane-pool-check1/README.md) and [lane-pool-check2](../../results/managed/lane-pool-check2/README.md). No further run is planned. The speed is a calculation: `node experiments/lane-pool/model.ts` fits the fixed overhead to the five valid pairs of run 1 and projects serial over pool by unit cost.
+## Instrument
 
-## Pre-Registered Line
+A Durable Object class `M1` (`experiments/alarm-retirement/m1-worker.mjs`, config `m1-wrangler.jsonc`) runs
+each event as a sequence of writes and effects. The marker `m` and the row `y` are written before a yield,
+`x` and `z` after it. The driver (`m1-driver.mjs`, run by `m1-run.sh`) triggers a reset in the same request
+and reads the rows back from a fresh stub, once right after the reset and once 3 s later. The successor cost
+comes from the first successful read after the reset against the next read on the same object.
 
-### Version 2
+The analysis is `m1-analyze.mjs`. It reads the trial and chain records and the tail, and prints the summary.
 
-Fixed before the second run, on a Workers Paid account, at k = 4 lanes. The three clauses and the 1.2x threshold are the Version 1 text below, with two changes to what counts as a pair: a pair is valid only when both arms returned HTTP 200, and the gain is the median over the valid pairs. Fewer than 10 valid pairs rejects.
+Files:
 
-Run 1 rejected for four reasons:
+- `raw-trials.jsonl`: one row per trial (`gate` and `grid` labels).
+- `raw-chains.jsonl`: one row per storage chain, arms `m1` (spec shape), `orig` (control) and `nowait`.
+- `raw-tail.jsonl`: the invocation records from `wrangler tail`, trimmed (see Limits).
+- `summary.txt`: the output of `m1-analyze.mjs` on these files.
 
-- The cost of one unit varied about 6x between runs on fresh objects: about 0.1 to 0.3 ms a pass in some, 1.0 to 1.8 ms in others. The records do not isolate the cause.
-- The serial arm returned HTTP 500 after 7.5 to 8.2 s in 5 of 10 pairs. At the slow cost, 16 units of 466 passes pass the 5 s CPU limit, so the CPU limit is the likely cause. The record kept 500 characters of the body and could not confirm it.
-- Calibration took the median of five draws from that mix, ended after three steps without checking that they agreed, and ran on at a pass count whose last measurement was 476 ms a unit against a 100 ms target.
-- The burn was sized from the slow 1.02 ms a pass, 14,676 passes. The lane finished it inside the 1.95 s call, at most 0.13 ms a pass, so it never reached the CPU limit and no lane reset.
+## Design
 
-What changed:
+| Kind    | Variant | Trigger                                                    | Chains or trials |
+| ------- | ------- | ---------------------------------------------------------- | ---------------: |
+| memory  | during  | 8 x 32 MiB held before the yield                           | 10               |
+| memory  | after   | the same memory held after `z`                             | 10               |
+| CPU     | during  | 100e9 burn units between `y` and the yield                 | 10               |
+| CPU     | after   | the same burn after `z`                                    | 10               |
+| storage | m1      | spec shape: `m`, `y`, burn, 50 ms wait, `x`, `z`, alarm    | 20 chains        |
+| storage | nowait  | `m`, `y`, burn, `x`, `z`, alarm, no yield                  | 20 chains        |
+| storage | orig    | control: `m`, burn, `x`, alarm                             | 5 chains         |
 
-- Calibration times a call with the shape of the timed serial arm: a fresh object and 16 units. It makes 5 empty calls and 2 discarded warmups, then 3 calls per pass count. It stops before any timed pair, with a named reason, if the 3 calls differ by more than 25 percent, if any call fails, or if 190 ms is not reached in 6 pass counts.
-- The unit target is 190 ms. The margin allows at most (1 - 0.25) x 5000 / 16 = 234 ms, and the calibration tolerance of 20 percent keeps the top of the band under that. The CPU limit is unchanged.
-- The burn is sized for three times the CPU limit at the fastest pace seen in calibration and in the valid serial arms.
-- A response other than 200 saves its body (up to 16 KiB) and headers, scrubbed. A fault run that did not return 200 is reported by its status.
-- The burn arm records each rejected lane call with its message.
+## Results
 
-Versions 1 and 2 differ in the unit size, 100 ms to 190 ms, which comes from the CPU arithmetic and not from a target gain.
+Rows of the killed event, read from a fresh stub. The prediction for each kind is that rows committed before
+the last yield survive.
 
-### Version 1
+| Kind    | Variant | Event result at the caller                  | Rows after the reset | Rows 3 s later |
+| ------- | ------- | ------------------------------------------- | -------------------- | -------------- |
+| memory  | during  | memory limit, 10 of 10                      | `my`: 10             | `my`: 10       |
+| memory  | after   | memory limit, 10 of 10                      | `mxyz`: 10           | `mxyz`: 10     |
+| CPU     | during  | storage timeout text, 10 of 10              | none: 10             | none: 10       |
+| CPU     | after   | storage timeout text 4, CPU text 6          | `my`: 10             | `my`: 10       |
 
-Fixed before any run, on a Workers Paid account, at k = 4 lanes:
+Storage chains:
 
-- Wall gain of at least 1.2x. The gain is the median, over 10 pairs, of the serial arm's client wall over the pool arm's client wall. The two arms run the same units on the same worker, and the first arm of a pair alternates.
-- Outputs equal to the serial run in every pair and in every fault run.
-- Every injected reset replayed exactly once. The injected task has two claims, every other task has one, and every task has one accepted completion.
+| Arm     | Chains with a reset (Wilson 95%)   | Rows of the reset event                | Other stops                                  |
+| ------- | ---------------------------------- | -------------------------------------- | -------------------------------------------- |
+| m1      | 0 of 20 `Internal error` (0 to 16.1%) | none                                | 18 code-update resets, rows `my`: 18         |
+| nowait  | 20 of 20 (83.9% to 100%)           | `mxyz`: 19, none: 1                    | none                                         |
+| orig    | 4 of 5 (37.6% to 96.4%)            | `mx`: 4                                | none                                         |
 
-Reject if any clause fails, including a fault that did not reset a lane. A pool that is slower than serial at 100 ms units is a result, and so is a rejection.
+In every arm, no ok event before a stop was missing a row: the full set is `mxyz` for `m1` and `nowait`, and `mx`
+for `orig`. The counts are 313, 268 and 93 ok events.
 
-## Arms
+Successor cost, from the first successful read after the reset. Medians in milliseconds; `n` is the number of
+trials with a CPU reading from the tail. Every first read succeeded on the first attempt.
 
-| Arm    | What runs                                                                                                      |
-| ------ | -------------------------------------------------------------------------------------------------------------- |
-| Serial | One Durable Object runs the 16 units one after another.                                                        |
-| Pool   | A coordinator object submits 16 tasks, four lane objects on distinct ids claim them one at a time, and `fold`. |
-| Burn   | The pool arm, with one task that burns three times the worker's CPU limit on its first attempt.                |
-| Sleep  | The pool arm, with one task whose lane sleeps for 1.6 leases on its first attempt and renews nothing.          |
+| Source         | n  | First wall | Warm wall | First CPU (n)  | Warm CPU (n)  | Instance changed at +3 s |
+| -------------- | -: | ---------: | --------: | -------------- | ------------- | -----------------------: |
+| memory during  | 10 | 231        | 37        | 0 (10)         | 0 (9)         | 0                        |
+| memory after   | 10 | 207        | 38        | 0 (10)         | 0 (10)        | 0                        |
+| CPU during     | 10 | 205        | 43        | 1 (10)         | 0 (10)        | 0                        |
+| CPU after      | 10 | 168        | 45        | 1 (10)         | 0 (10)        | 0                        |
+| storage orig   | 4  | 229        | 59        | n/a (0)        | n/a (0)       | 0                        |
+| storage nowait | 20 | 244        | 49        | 1 (3)          | n/a (0)       | 0                        |
 
-The serial arm sends the same kind of request through the same worker, so both arms pay the request hop to a Durable Object. Each pair uses a fresh coordinator name. The lane objects are touched once before the timed pairs.
+## Reading
 
-## Instrument and Samples
+A reset keeps what was committed before the last yield and drops what came after it. Memory resets kept the
+marker and the row before the yield in every trial, with or without an await. CPU kills kept rows only when an
+await had committed them first. The CPU AFTER cell kept `m` and `y` in 10 of 10 trials, and the CPU DURING
+cell kept none of them.
 
-Client wall time of one request, taken by the driver. The clock inside a Worker does not move during a loop, so the units are calibrated the same way: serial calls of 16 units on fresh objects, net of an empty call, scaled to about 190 ms and required to agree. The burn length comes from the fastest cost per pass seen.
+For storage resets, rows of one event landed together or not at all: 19 of 20 `nowait` resets kept `mxyz`,
+and the one other kept none. The spec shape stopped with a code-update error in 18 of 20 chains and kept the
+marker while dropping the effect.
 
-- 1 warmup pair, then 10 timed pairs, 16 units each.
-- 3 runs of the burn arm and 3 of the sleep arm, each on a fresh coordinator with a different injected task. After each run the driver waits for the late lane, then reads the coordinator's claims per task and its outcome rows.
-- Lease 8 s. CPU limit 5 s, set in the deployed config.
-
-## Running
-
-```sh
-node experiments/lane-pool/run.ts --dry-run      # the plan, counts and price, no Cloudflare call
-node experiments/lane-pool/local.ts [passes]     # one serial and one pool run on local workerd
-node experiments/lane-pool/run.ts                # live, paid account
-node experiments/lane-pool/run.ts --analyze NAME # re-apply the decision to a saved run
-```
-
-A live run reads `FOLIO_CLOUDFLARE_ACCOUNT_ID` and `FOLIO_CLOUDFLARE_API_TOKEN`. It refuses the Free plan pair. `worker.ts` holds the coordinator and lane classes, `task.ts` the unit, `plan.ts` the schedule, the arithmetic, the price and the decision rule, and `run.ts` the driver. `tests/integration/managed/pool.test.ts` runs the pool arm on local workerd, with a lane reset by `ctx.abort()` as the stand-in for the burn.
-
-## Cost and Safety
-
-The dry run prices the plan before any call: worker requests, Durable Object requests, CPU and an assumed active time for every object, at list rates with no allowance applied. The total is under two cents against a stated cap of $1. The multipliers are the 16 tasks, each claimed and completed once (2 calls each), the 4 lane calls, the 6 fault runs and up to 25 calibration calls. A run refuses to start when the plan is over the cap, and stops at twice the planned request count.
-
-The driver follows the metered-spend rules:
-
-- It snapshots the account's Workers, Durable Object namespaces, KV, R2 and D1 before it deploys and after it deletes, and fails if anything of its own is left.
-- It deploys one Worker under a fresh name, waits 90 s after the deploy, and deletes the Worker and its Durable Object classes at the end, in a `finally` block. Object names carry the run name.
-- Raw rows go to the ignored `runs/` folder. No account id, token or workers.dev name is written to a tracked file.
+The median CPU of the first request after a reset was 0 or 1 ms, which the tail's whole-millisecond reading
+cannot separate from a warm read. Its
+median wall time was about 120 to 195 ms above the warm read. No first read failed, so no retry window was
+needed in any trial.
 
 ## Limits
 
-- Local workerd runs the lane objects in one isolate, so it shows exactness and replay and says nothing about overlap. The deployed run measures overlap.
-- The burn arm depends on the platform ending an invocation that passes its CPU limit and rejecting the lane call. A run where no lane call rejects counts as not injected, and the line rejects.
-- One account, one coordinator location and one unit size. A result applies to units of about 190 ms with small arguments.
-- The serial arm computes on a fresh object each pair and the pool arm on four reused lane objects. Run 1 does not say whether the slow runs belong to fresh objects.
-- A replay is bounded below by the lease length and the alarm floor, so a replay costs at least the lease length.
+- The spec shape never produced an `Internal error` reset. Its stops were code-update errors. The `nowait`
+  arm was added after that result, with the same rows and burn and no yield. It is a design change, and the
+  spec shape's data stays in the table.
+- The control arm (`orig`, 5 chains) is not in the original design.
+- The memory trigger is 8 chunks of 32 MiB held in one request. The CPU trigger is 100e9 burn units. The burn
+  unit was not calibrated.
+- CPU readings come from the tail, which lost events. Successor CPU for storage resets rests on 3 samples
+  (`nowait`) and none for the control. The wall times are complete.
+- A reset is counted when the caller receives the error. The reset event returns no body, so the instance
+  id before and after a memory or CPU reset is not compared. The instance id was equal at the first read and
+  at +3 s in all 40 trials.
+- The control arm has 5 chains, so its interval is wide. The memory and CPU cells have 10 trials each, and
+  their reset counts (10 of 10) carry a lower bound of 72.2% under the Wilson 95% interval.
+- The tail was trimmed with `tail-trim.mjs`. The trimmed file gives the same analyzer output as the full tail.
+  The one difference is the header count of tail records, which counts the trimmed records.
+
+## How to Reproduce
+
+Summary, from the repository root:
+
+```sh
+d=$(mktemp -d)
+cp results/continuation/reset-commit/raw-trials.jsonl "$d/trials.jsonl"
+cp results/continuation/reset-commit/raw-chains.jsonl "$d/chains.jsonl"
+node experiments/alarm-retirement/m1-analyze.mjs "$d" results/continuation/reset-commit/raw-tail.jsonl \
+	> results/continuation/reset-commit/summary.txt
+```
+
+The raw tail is made from the `wrangler tail --format json` output of the run's Worker:
+
+```sh
+node experiments/alarm-retirement/tail-trim.mjs <tail-full.jsonl> <tail-nowait.jsonl> \
+	> results/continuation/reset-commit/raw-tail.jsonl
+```
+
+The deployed runs need a Cloudflare account and the `wrangler` CLI. The harness deploys one Worker, runs
+`m1-driver.mjs` in one of the modes `smoke`, `full` or `nowait`, and deletes the Worker in its exit trap.

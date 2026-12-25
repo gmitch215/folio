@@ -1,123 +1,111 @@
-# Reset Commit
+# Idle Requests
 
-What does a Durable Object reset commit, and what does the first request after a reset cost?
+Does a request that holds a bare Durable Object idle for 2 to 8 s reset it when its alarm is set 1 to 15 s
+ahead of the request start?
 
 ## Instrument
 
-A Durable Object class `M1` (`experiments/alarm-retirement/m1-worker.mjs`, config `m1-wrangler.jsonc`) runs
-each event as a sequence of writes and effects. The marker `m` and the row `y` are written before a yield,
-`x` and `z` after it. The driver (`m1-driver.mjs`, run by `m1-run.sh`) triggers a reset in the same request
-and reads the rows back from a fresh stub, once right after the reset and once 3 s later. The successor cost
-comes from the first successful read after the reset against the next read on the same object.
+A Durable Object class (`experiments/alarm-retirement/floor-worker-idle.mjs`, config `floor-wrangler-idle.jsonc`).
+Each request runs the site's pre-loop shape: three writes, then an unawaited `setAlarm(start + F)`. It then waits
+in 250 ms timer steps until `L` seconds of wall time have passed, with no CPU burn, and writes once more. The
+driver is `floor-driver.mjs`, run by `floor-idle-run.sh`. The analysis is `floor-analyze.mjs`.
 
-The analysis is `m1-analyze.mjs`. It reads the trial and chain records and the tail, and prints the summary.
+The probe is `floor-worker-probe3.mjs` with `floor-probe3.mjs`. Its report is `floor-probe2-report.mjs`. It is
+a four-cell check of the same request shape before the grid ran.
 
 Files:
 
-- `raw-trials.jsonl`: one row per trial (`gate` and `grid` labels).
-- `raw-chains.jsonl`: one row per storage chain, arms `m1` (spec shape), `orig` (control) and `nowait`.
-- `raw-tail.jsonl`: the invocation records from `wrangler tail`, trimmed (see Limits).
-- `summary.txt`: the output of `m1-analyze.mjs` on these files.
+- `raw-trials.jsonl`: one row per fresh trial (`L`, `F`, the outcome and the alarm delay).
+- `raw-chains.jsonl`: one row per warm chain of 24 back-to-back events.
+- `raw-tail.jsonl`: invocation records for the grid, trimmed (see Limits).
+- `raw-probe.jsonl` and `raw-tail-probe.jsonl`: the probe's rows and its trimmed tail.
+- `summary.txt`: `floor-analyze.mjs` on the grid. `summary-probe.txt`: the probe report.
 
 ## Design
 
-| Kind    | Variant | Trigger                                                    | Chains or trials |
-| ------- | ------- | ---------------------------------------------------------- | ---------------: |
-| memory  | during  | 8 x 32 MiB held before the yield                           | 10               |
-| memory  | after   | the same memory held after `z`                             | 10               |
-| CPU     | during  | 100e9 burn units between `y` and the yield                 | 10               |
-| CPU     | after   | the same burn after `z`                                    | 10               |
-| storage | m1      | spec shape: `m`, `y`, burn, 50 ms wait, `x`, `z`, alarm    | 20 chains        |
-| storage | nowait  | `m`, `y`, burn, `x`, `z`, alarm, no yield                  | 20 chains        |
-| storage | orig    | control: `m`, burn, `x`, alarm                             | 5 chains         |
+| Arm   | Cells                                   | Objects per cell | Trials or chains | Requests in flight |
+| ----- | --------------------------------------- | ---------------: | ---------------: | -----------------: |
+| Fresh | L in {2, 4, 8} x F in {1, 5, 10, 15}    | 10               | 120 trials       | 6                  |
+| Warm  | L in {2, 4, 8} x F in {5, 10, 15}       | 5 chains         | 45 chains, 1,080 events | 6           |
+| Probe | (L, F) in {(2, 15), (8, 15), (2, 1), (8, 5)} | 3           | 12 requests      | 1                  |
+
+`L` is the request's wall time. `F` is the alarm's delay from the request start. The grid's (L = 2, F = 1) cell
+is the positive control: its alarm fires inside the request.
 
 ## Results
 
-Rows of the killed event, read from a fresh stub. The prediction for each kind is that rows committed before
-the last yield survive.
+Fresh arm. Each cell has 10 objects. The interval is Wilson 95%.
 
-| Kind    | Variant | Event result at the caller                  | Rows after the reset | Rows 3 s later |
-| ------- | ------- | ------------------------------------------- | -------------------- | -------------- |
-| memory  | during  | memory limit, 10 of 10                      | `my`: 10             | `my`: 10       |
-| memory  | after   | memory limit, 10 of 10                      | `mxyz`: 10           | `mxyz`: 10     |
-| CPU     | during  | storage timeout text, 10 of 10              | none: 10             | none: 10       |
-| CPU     | after   | storage timeout text 4, CPU text 6          | `my`: 10             | `my`: 10       |
+| L (s) | F (s) | Resets | Interval        | Alarm fired inside the request |
+| ----: | ----: | -----: | --------------- | -----------------------------: |
+| 2     | 1     | 0 of 10 | 0.0% to 27.8%  | 10 of 10                       |
+| 2     | 5     | 0 of 10 | 0.0% to 27.8%  | 0 of 10                        |
+| 2     | 10    | 0 of 10 | 0.0% to 27.8%  | 0 of 9                         |
+| 2     | 15    | 0 of 10 | 0.0% to 27.8%  | 0 of 10                        |
+| 4     | 1     | 0 of 10 | 0.0% to 27.8%  | 10 of 10                       |
+| 4     | 5     | 0 of 10 | 0.0% to 27.8%  | 0 of 8                         |
+| 4     | 10    | 0 of 10 | 0.0% to 27.8%  | 0 of 9                         |
+| 4     | 15    | 0 of 10 | 0.0% to 27.8%  | 0 of 9                         |
+| 8     | 1     | 0 of 10 | 0.0% to 27.8%  | 10 of 10                       |
+| 8     | 5     | 0 of 10 | 0.0% to 27.8%  | 10 of 10                       |
+| 8     | 10    | 0 of 10 | 0.0% to 27.8%  | 0 of 10                        |
+| 8     | 15    | 0 of 10 | 0.0% to 27.8%  | 0 of 8                         |
 
-Storage chains:
+Fisher's exact test of each cell against F = 15 at the same L gives p = 1.0 in all nine comparisons. Every
+fresh request returned status 200 with `actualMs` within about 1 s of `L`.
 
-| Arm     | Chains with a reset (Wilson 95%)   | Rows of the reset event                | Other stops                                  |
-| ------- | ---------------------------------- | -------------------------------------- | -------------------------------------------- |
-| m1      | 0 of 20 `Internal error` (0 to 16.1%) | none                                | 18 code-update resets, rows `my`: 18         |
-| nowait  | 20 of 20 (83.9% to 100%)           | `mxyz`: 19, none: 1                    | none                                         |
-| orig    | 4 of 5 (37.6% to 96.4%)            | `mx`: 4                                | none                                         |
+Warm arm. 45 chains, 1,080 events, 0 resets, 0 isolate changes. Every warm cell is 5 chains of 24 events.
 
-In every arm, no ok event before a stop was missing a row: the full set is `mxyz` for `m1` and `nowait`, and `mx`
-for `orig`. The counts are 313, 268 and 93 ok events.
-
-Successor cost, from the first successful read after the reset. Medians in milliseconds; `n` is the number of
-trials with a CPU reading from the tail. Every first read succeeded on the first attempt.
-
-| Source         | n  | First wall | Warm wall | First CPU (n)  | Warm CPU (n)  | Instance changed at +3 s |
-| -------------- | -: | ---------: | --------: | -------------- | ------------- | -----------------------: |
-| memory during  | 10 | 231        | 37        | 0 (10)         | 0 (9)         | 0                        |
-| memory after   | 10 | 207        | 38        | 0 (10)         | 0 (10)        | 0                        |
-| CPU during     | 10 | 205        | 43        | 1 (10)         | 0 (10)        | 0                        |
-| CPU after      | 10 | 168        | 45        | 1 (10)         | 0 (10)        | 0                        |
-| storage orig   | 4  | 229        | 59        | n/a (0)        | n/a (0)       | 0                        |
-| storage nowait | 20 | 244        | 49        | 1 (3)          | n/a (0)       | 0                        |
+Probe. All 12 requests returned status 200. `actualMs` was within 1 s of `L` in every request (2,001 to 2,002 ms
+at L = 2, 8,001 to 8,003 ms at L = 8). No request reset, and the alarm handler logged for all 12 objects.
 
 ## Reading
 
-A reset keeps what was committed before the last yield and drops what came after it. Memory resets kept the
-marker and the row before the yield in every trial, with or without an await. CPU kills kept rows only when an
-await had committed them first. The CPU AFTER cell kept `m` and `y` in 10 of 10 trials, and the CPU DURING
-cell kept none of them.
+With the alarm set 1 to 15 s ahead, a 2 to 8 s idle request did not reset a fresh or warm bare object in these
+165 objects. The alarm fired inside the request in the F < L cells, and the request still returned ok.
 
-For storage resets, rows of one event landed together or not at all: 19 of 20 `nowait` resets kept `mxyz`,
-and the one other kept none. The spec shape stopped with a code-update error in 18 of 20 chains and kept the
-marker while dropping the effect.
+The grid cannot separate a margin effect from the absence of one. Its positive control, (L = 2, F = 1), reset
+0 of 10 times, so this request shape did not produce a reset in this grid. The margin rule (F - L under 5 s
+predicts a reset) matched the observed rates in 5 of 12 cells. The F under 5 s rule matched in 9 of 12. Both
+matches come from cells with zero resets, so neither rule is tested.
 
-The median CPU of the first request after a reset was 0 or 1 ms, which the tail's whole-millisecond reading
-cannot separate from a warm read. Its
-median wall time was about 120 to 195 ms above the warm read. No first read failed, so no retry window was
-needed in any trial.
+The companion CPU study (`cpu-bare-objects`) reset bare objects after real CPU use, which this request shape
+did not contain.
 
 ## Limits
 
-- The spec shape never produced an `Internal error` reset. Its stops were code-update errors. The `nowait`
-  arm was added after that result, with the same rows and burn and no yield. It is a design change, and the
-  spec shape's data stays in the table.
-- The control arm (`orig`, 5 chains) is not in the original design.
-- The memory trigger is 8 chunks of 32 MiB held in one request. The CPU trigger is 100e9 burn units. The burn
-  unit was not calibrated.
-- CPU readings come from the tail, which lost events. Successor CPU for storage resets rests on 3 samples
-  (`nowait`) and none for the control. The wall times are complete.
-- A reset is counted when the caller receives the error. The reset event returns no body, so the instance
-  id before and after a memory or CPU reset is not compared. The instance id was equal at the first read and
-  at +3 s in all 40 trials.
-- The control arm has 5 chains, so its interval is wide. The memory and CPU cells have 10 trials each, and
-  their reset counts (10 of 10) carry a lower bound of 72.2% under the Wilson 95% interval.
-- The tail was trimmed with `tail-trim.mjs`. The trimmed file gives the same analyzer output as the full tail.
-  The one difference is the header count of tail records, which counts the trimmed records.
+- One account, one deployment, one run in November 2026. The platform's alarm and reset policy may change.
+- The positive control did not fire. A zero result in this grid is a result about this shape, and it does not
+  establish a margin rule either way.
+- The warm arm has no F = 1 cells, and its per-cell counts are 5 chains. Retirements were 0 in every cell, so
+  reset rates for warm objects are not estimated.
+- The probe has 3 objects per cell. Its report reads the alarm handler log, which can fire after the request
+  ends, so "alarm logged" does not mean "alarm fired inside the request".
+- The tail was trimmed with `tail-trim.mjs`. The `tail records` count in `summary.txt` counts the trimmed records
+  (1,214), not the 2,281 records in the full tail. The analysis lines are otherwise identical.
+- The 90-second settle and the smoke gate passed before the driver ran. The smoke gate ran once.
 
 ## How to Reproduce
 
-Summary, from the repository root:
+From the repository root, with Node 26 or later:
 
 ```sh
 d=$(mktemp -d)
-cp results/continuation/reset-commit/raw-trials.jsonl "$d/trials.jsonl"
-cp results/continuation/reset-commit/raw-chains.jsonl "$d/chains.jsonl"
-node experiments/alarm-retirement/m1-analyze.mjs "$d" results/continuation/reset-commit/raw-tail.jsonl \
-	> results/continuation/reset-commit/summary.txt
+cp results/continuation/idle-requests/raw-trials.jsonl "$d/trials.jsonl"
+cp results/continuation/idle-requests/raw-chains.jsonl "$d/chains.jsonl"
+cp results/continuation/idle-requests/raw-tail.jsonl "$d/tail.jsonl"
+node experiments/alarm-retirement/floor-analyze.mjs "$d" > results/continuation/idle-requests/summary.txt
+node experiments/alarm-retirement/floor-probe2-report.mjs \
+	results/continuation/idle-requests/raw-probe.jsonl \
+	results/continuation/idle-requests/raw-tail-probe.jsonl \
+	> results/continuation/idle-requests/summary-probe.txt
 ```
 
-The raw tail is made from the `wrangler tail --format json` output of the run's Worker:
+The raw tails are made from the `wrangler tail --format json` output of the deployed Worker:
 
 ```sh
-node experiments/alarm-retirement/tail-trim.mjs <tail-full.jsonl> <tail-nowait.jsonl> \
-	> results/continuation/reset-commit/raw-tail.jsonl
+node experiments/alarm-retirement/tail-trim.mjs <tail.jsonl> > results/continuation/idle-requests/raw-tail.jsonl
 ```
 
-The deployed runs need a Cloudflare account and the `wrangler` CLI. The harness deploys one Worker, runs
-`m1-driver.mjs` in one of the modes `smoke`, `full` or `nowait`, and deletes the Worker in its exit trap.
+The deployed runs need a Cloudflare account and the `wrangler` CLI. `floor-idle-run.sh` deploys one Worker, runs
+the smoke check and the driver, and deletes the Worker in its exit trap.

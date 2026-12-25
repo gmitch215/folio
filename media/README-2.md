@@ -1,77 +1,41 @@
-# Managed Operations
+# Memory64 Growth
 
-Question: what does one operation cost on managed lanes once setup, the serial oracle, diagnostics
-and close are taken out, and how does the first operation differ from later ones?
+How far does a deployed isolate let a memory grow, for wasm32, memory64 and shared memories, and does touching the pages change the answer?
 
-The [phase studies](../phases/README.md) time a whole lifecycle that includes an oracle, frame-copy
-diagnostics and an echo fanout. Here each invocation runs setup, a counted number of operations and
-close, with no diagnostics. Invocations with 0, 1 and 5 operations share the same setup, so the
-difference between counts isolates the first operation and the later ones. The instrument is the
-[phases](../../../experiments/managed/phases/README.md) probe in `measure` mode.
+## Instrument
 
-## Method
+`experiments/memory64/` deployed to a Free plan account as one Worker with one Durable Object class. Each arm ran in its own object. A module declares a memory with a 4 GiB (wasm32) or 6 GiB (memory64) maximum and starts at one page. The arm grows it by 256 pages (16 MiB) per step, logging a `try` line before the step and a `held` line after. Arms ending in `1` also store one byte in every 4 KiB of each new step. `wrangler tail` ran for the whole session.
 
-Free account, width four, 64 regions of 2,097,152 mixing rounds, arenas of 128 KiB and 8 MiB, native
-(`parallel: 'off'`) and automatic arms, 3 repeats of each count: 36 invocations in a seeded random
-order, one owner per invocation, calls made directly inside the owner so state is not lost between
-requests. Every operation compares its scalar and the whole arena with an oracle and passes. CPU is
-the sum of stored invocation CPU for the entry, owner and lane events of one invocation, joined by
-request identity. 35 of 36 invocations have a complete event set. The 36th (8 MiB, automatic, no
-operations) lost one event and is left out of the CPU medians. Wall time per operation is the
-difference of external wall time between invocations, and bytes come from each operation's report.
-The account baseline was restored. The run made 36 external requests, no SQL calls and no billed
-usage.
+| Arm | Memory                                         |
+| --- | ---------------------------------------------- |
+| a   | memory64 module memory                         |
+| b   | shared memory64 module memory                  |
+| c   | `new WebAssembly.Memory({ index: 'i64' })`     |
+| d   | JavaScript-created wasm32 shared memory        |
+| e   | wasm32 module memory (baseline for a)          |
+
+## Reproduce
+
+```sh
+npx wrangler deploy -c experiments/memory64/wrangler.jsonc
+npx wrangler tail folio-memory64-probe --format json > tail.jsonl &
+PROBE_URL=<worker url> node experiments/memory64/drive.mjs runs/memory64
+npx wrangler delete folio-memory64-probe
+```
 
 ## Results
 
-Medians of three invocations per count, in milliseconds unless stated.
+| Arm | Touched | Last size held | Ended                    |
+| --- | ------- | -------------- | ------------------------ |
+| a   | no, yes | 240 MiB        | `memory.grow` returned -1 |
+| b   | no, yes | 240 MiB        | `memory.grow` returned -1 |
+| d   | no, yes | 240 MiB        | `memory.grow` returned -1 |
+| e   | no, yes | 240 MiB        | `memory.grow` returned -1 |
 
-| Arena | Arm | Setup CPU | First operation CPU | Later operation CPU | Later operation wall | Bytes sent per operation |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 128 KiB | native | 265 | 468 | 211 | 267 | 0 |
-| 128 KiB | automatic | 258 | 315 | 304 | 155 | 541,948 |
-| 8 MiB | native | 285 | 706 | 405 | 425 | 0 |
-| 8 MiB | automatic | 260 | 676 | 676 | 599 | 33,572,092 |
+Every arm held 240 MiB and was refused the step to 256 MiB. None reset: the tail shows 18 events, all `ok`, no exceptions, a longest CPU time of 200 ms (the touched arms). The ceiling is the same for wasm32 and memory64, shared and not shared, so a memory64 module that declares 6 GiB reaches 240 MiB, not more.
 
-Each automatic operation sends four lane requests and receives 9,828 bytes. Every automatic
-operation ran speculatively with no replay, no fallback and no transport fallback.
+Arm c constructed a one-page memory with a numeric `initial` and `index: 'i64'`. A BigInt `initial` threw `TypeError: Cannot convert a BigInt value to a number`, as Node 26 does. This differs from an earlier observation that the constructor refused the option. The probe did not import the memory into a memory64 module, so it does not show that the memory is i64-typed. Arm a compiled a memory64 module, which implies the runtime has the feature on.
 
-- **At 128 KiB a later operation costs more CPU, and its wall time is probably lower.** The
-  automatic arm uses 304 ms of CPU against 211 ms natively (1.44x), spread over the owner and four
-  lanes. Its wall time per operation is 155 ms against 267 ms (1.72x), from invocations of five and
-  one operations that differ by 622 ms and 1,068 ms. That gap of about 450 ms is as large as the spread
-  of setup wall time (671 to 1,112 ms) and rests on three invocations per count, so treat the wall
-  advantage as indicative and not resolved.
-- **The first operation is slower than later ones.** In the automatic arm the owner waits 344 to
-  574 ms for the first operation and 97 to 158 ms for later ones at 128 KiB, and 601 to 661 ms
-  against 334 to 501 ms at 8 MiB. The native arm pays a first-operation CPU premium as well (468
-  ms against 211 ms at 128 KiB).
-- **At 8 MiB there is no window.** A later operation takes 599 ms against 425 ms natively (0.71x),
-  uses 676 ms of CPU against 405 ms (1.67x) and sends 33.6 MB.
-- **Setup costs the same in every cell,** 258 to 285 ms of CPU, because the oracle runs serially at
-  the owner.
+## Limits
 
-So the only window the data points to is a small arena reused for several operations, and the wall-time half of it is not resolved. Three
-repeats per count is a small sample: CPU for one count varies by up to about 200 ms between
-invocations (the native 128 KiB arm reads 541 to 746 ms for one operation), and setup wall time
-alone varies from 671 to 1,112 ms, so wall differences below a few hundred milliseconds are not
-resolved, and the first-operation wall value stored in `operations.json` (21.55 ms for 128 KiB
-automatic) is noise and not a result. Not measured: any
-price, a deployed run at the 31 MiB default, widths other than four, and a different kernel.
-
-## Reproduction
-
-```sh
-FOLIO_PHASE_ENTRY=measure FOLIO_PHASE_WIDTHS=4 node experiments/managed/phases/drive.ts
-node experiments/managed/phases/measure.ts experiments/managed/runs/RUN operations.json
-```
-
-`measure.ts` reads the stored telemetry for the run with the Observability query API and saves the
-response beside the run, where it stays ignored.
-
-## Artifacts
-
-- `operations.json`: costs per arena and arm, and every invocation with its CPU, wall time and
-  per-operation await, bytes and report fields. The stored telemetry response is identified by its
-  SHA256.
-- `manifest.json`: byte lengths and SHA256 digests.
+One Free plan account, one day. The Paid plan was not measured. The 256 MiB figure is a refusal of `memory.grow`, not a memory meter reading, and the touched arms show the isolate stays up at 240 MiB touched.
