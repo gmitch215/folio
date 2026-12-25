@@ -29,7 +29,9 @@ that died before cleanup.
 
 The driver makes three external HTTP requests. The complete run issues at most 57 Worker/DO
 invocations: 3 external, 8 capability RPC attempts, 1 coordinator call and 45 lane calls. There
-are no storage calls, alarms, retry loops or durable writes. User allocations stay below 1 MiB
+are no storage calls, alarms or durable writes. If the platform replaces an object during the CPU
+matrix, the driver records the error as `interruption` and repeats the matrix once on fresh
+objects, for at most 104 invocations. User allocations stay below 1 MiB
 per isolate. The CPU kernel has at most 1,048,576 indices and 256 xorshift rounds per index; its
 default uses half those bounds. On the selected free account this consumes request and duration
 allowance; it creates no paid-plan activation. Do not run against the default paid environment.

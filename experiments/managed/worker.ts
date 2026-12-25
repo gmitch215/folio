@@ -3,6 +3,7 @@ import type { ManagedLaneTransport } from '../../src/managed/index.ts';
 import { FolioLane, ManagedFolio } from '../../src/managed/index.ts';
 import type { FrameIdentity } from '../../src/remote/frames.ts';
 import { decodeFrame } from '../../src/remote/frames.ts';
+import { interrupted, MAXIMUM_INTERRUPTIONS } from '../lib/interruptions.ts';
 import artifact, { metadata } from './artifact.ts';
 
 interface Env {
@@ -325,46 +326,42 @@ export default {
 			return new Response('Not found', { status: 404 });
 		}
 		const nonce = crypto.randomUUID();
-		const owner: Stub = env.OWNERS.get(env.OWNERS.idFromName(nonce));
+		let owner: Stub = env.OWNERS.get(env.OWNERS.idFromName(nonce));
 		const rows: Record<string, unknown>[] = [];
-		const phase = (iteration: number) => (iteration < 0 ? 'warmup' : 'measured');
-		try {
-			for (let iteration = -1; iteration < 2; iteration++) {
+		const interruptions: Record<string, unknown>[] = [];
+		const measure = async (mode: Mode, width: number, serial: boolean, iteration: number) => {
+			const phase = iteration < 0 ? 'warmup' : 'measured';
+			for (;;) {
 				const began = performance.now();
-				const row = await owner.runPrepared(
-					'rpc',
-					2,
-					nonce,
-					true,
-					phase(iteration),
-					iteration
-				);
-				rows.push({
-					...row,
-					wallMs: performance.now() - began,
-					iteration,
-					phase: phase(iteration)
-				});
+				try {
+					const row = await owner.runPrepared(
+						mode,
+						width,
+						nonce,
+						serial,
+						phase,
+						iteration
+					);
+					rows.push({ ...row, wallMs: performance.now() - began, iteration, phase });
+					return;
+				} catch (error) {
+					const message = String(error);
+					if (!interrupted(message) || interruptions.length >= MAXIMUM_INTERRUPTIONS)
+						throw error;
+					interruptions.push({ mode, width, serial, iteration, error: message });
+					// a stub that saw its object replaced stays broken
+					owner = env.OWNERS.get(env.OWNERS.idFromName(nonce));
+					await new Promise((resolve) => setTimeout(resolve, 1000));
+				}
 			}
-			for (const mode of ['rpc', 'fetch', 'stream', 'websocket']) {
+		};
+		try {
+			for (let iteration = -1; iteration < 2; iteration++)
+				await measure('rpc', 2, true, iteration);
+			for (const mode of ['rpc', 'fetch', 'stream', 'websocket'] as const) {
 				for (const width of [2, 4, 8]) {
-					for (let iteration = -1; iteration < 2; iteration++) {
-						const began = performance.now();
-						const row = await owner.runPrepared(
-							mode,
-							width,
-							nonce,
-							false,
-							phase(iteration),
-							iteration
-						);
-						rows.push({
-							...row,
-							wallMs: performance.now() - began,
-							iteration,
-							phase: phase(iteration)
-						});
-					}
+					for (let iteration = -1; iteration < 2; iteration++)
+						await measure(mode, width, false, iteration);
 				}
 			}
 			return Response.json({
@@ -377,16 +374,18 @@ export default {
 				count: 64,
 				rounds: 2097152,
 				rows,
-				discardedSamples: 0,
+				discardedSamples: interruptions.length,
+				interruptions,
 				preparationIncludedInWallTime: true
 			});
 		} catch (error: any) {
 			return Response.json(
-				{ passed: false, nonce, error: String(error.stack ?? error), rows },
+				{ passed: false, nonce, error: String(error.stack ?? error), rows, interruptions },
 				{ status: 502 }
 			);
 		} finally {
-			await owner.close();
+			// a failed close would replace the answer above with a 1101 page
+			await owner.close().catch(() => {});
 		}
 	}
 } satisfies ExportedHandler<Env>;

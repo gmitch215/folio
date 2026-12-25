@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+import { interrupted } from '../lib/interruptions.ts';
 
 type Raw = Record<string, any>;
 
@@ -40,7 +41,7 @@ export function summarize(raw: Raw) {
 				'rpcMessagePort'
 			].map((name) => [name, rpc[name]])
 		),
-		invocationsUpperBound: 57
+		invocationsUpperBound: raw.interruption ? 104 : 57
 	};
 	if (!cpu) return summary;
 	assert.equal(cpu.laneInvocations, 45);
@@ -116,11 +117,16 @@ export async function collect(origin: string, options: CollectOptions = {}) {
 	raw.capabilities = await read('/capabilities');
 	raw.rpc = await read('/rpc', { nonce });
 	if (options.cpu !== false) {
-		raw.cpu = await read('/cpu', {
-			nonce,
-			count: options.count ?? 524288,
-			rounds: options.rounds ?? 128
-		});
+		const work = { count: options.count ?? 524288, rounds: options.rounds ?? 128 };
+		try {
+			raw.cpu = await read('/cpu', { nonce, ...work });
+		} catch (error) {
+			if (!interrupted(String(error))) throw error;
+			raw.interruption = String(error);
+			// fresh objects, so the repeat shares nothing with the interrupted attempt
+			raw.nonce = `${nonce}-r`;
+			raw.cpu = await read('/cpu', { nonce: raw.nonce, ...work });
+		}
 	}
 	return { raw, summary: summarize(raw) };
 }

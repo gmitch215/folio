@@ -24,7 +24,7 @@ a new named record and preserves its source hash, environment and parameters.
 
 ## Limits
 
-- A deployed run makes three external HTTP requests and at most 57 Worker and Durable Object invocations.
+- A deployed run makes three external HTTP requests and at most 57 Worker and Durable Object invocations, or four and 104 when the platform interrupts the CPU matrix and it runs again.
 - Module UUIDs identify isolates. Object IDs alone do not.
 - The local workerd run shares one module UUID across its objects, so it shows co-residency and no CPU
   parallelism.

@@ -65,6 +65,27 @@ test('collects only the requested bounded routes', async () => {
 	assert.equal(result.summary.ordinaryByteRpcExact, true);
 });
 
+test('repeats an interrupted CPU matrix once, on a fresh nonce', async () => {
+	const raw = fixture();
+	const attempt = async (message: string) => {
+		const nonces: string[] = [];
+		await assert.rejects(
+			collect('https://folio.test', {
+				nonce: 'fixture',
+				fetch: async (url, init) => {
+					if (url.pathname === '/capabilities') return Response.json(raw.capabilities);
+					if (url.pathname === '/rpc') return Response.json(raw.rpc);
+					nonces.push(JSON.parse(String(init!.body)).nonce);
+					return Response.json({ error: { message } }, { status: 500 });
+				}
+			})
+		);
+		return nonces;
+	};
+	assert.deepEqual(await attempt('internal error; reference = abc'), ['fixture', 'fixture-r']);
+	assert.deepEqual(await attempt('Work bounds exceeded'), ['fixture']);
+});
+
 test('reports a rejected endpoint before making more requests', async () => {
 	let requests = 0;
 	await assert.rejects(

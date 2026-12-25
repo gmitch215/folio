@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { MAXIMUM_INTERRUPTIONS } from '../lib/interruptions.ts';
 
 type Row = Record<string, any>;
 
@@ -20,7 +21,8 @@ export function summarizeManaged(path: string, raw: Buffer) {
 	assert.equal(result.passed, true, result.error);
 	assert.equal(result.jspi, true);
 	assert.equal(result.rows.length, 39);
-	assert.equal(result.discardedSamples, 0);
+	assert.equal(result.discardedSamples, result.interruptions?.length ?? 0);
+	assert.ok(result.discardedSamples <= MAXIMUM_INTERRUPTIONS);
 	assert.ok(
 		result.rows.every((row: Row) => row.exact && row.checkedBytes === 131072 && row.wallMs > 0)
 	);
@@ -67,7 +69,7 @@ export function summarizeManaged(path: string, raw: Buffer) {
 		sourceSha256: result.sourceSha256,
 		measured: measured.length,
 		warmups: result.rows.length - measured.length,
-		discarded: 0,
+		discarded: result.discardedSamples,
 		allWholeMemoryAndScalarExact: true,
 		jspi: true,
 		serialWallMs: stats(serial.map((row) => row.wallMs)),

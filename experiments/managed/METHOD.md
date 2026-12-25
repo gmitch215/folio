@@ -63,6 +63,10 @@ with no application SQL reads/writes. Each body is capped at 2 MiB in this probe
 the library has its own frame, memory and tracking bounds. A public endpoint is
 temporary and is removed immediately after measurement.
 
+The platform can replace a Durable Object while a row is running. The Worker repeats such a row,
+at most four times in a run, and lists each one under `interruptions`; `discardedSamples` counts
+them. Any other failure, or a fifth interruption, fails the run.
+
 ## Reproduction
 
 From the Folio root:
