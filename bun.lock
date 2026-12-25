@@ -8,7 +8,7 @@
         "binaryen": "132.0.0",
       },
       "devDependencies": {
-        "@cloudflare/playwright": "1.4.0",
+        "@cloudflare/playwright": "1.5.0",
         "@cloudflare/workers-types": "^5.20261128.1",
         "@types/node": "^26.6.11",
         "@vitest/coverage-v8": "^5.1.2",
@@ -38,7 +38,7 @@
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 
-    "@cloudflare/playwright": ["@cloudflare/playwright@1.4.0", "", { "peerDependencies": { "playwright-core": "*" }, "optionalPeers": ["playwright-core"] }, "sha512-VQa2JawivLEsKutCzY7ctwx/ZeAgorjpr3rLZ3mxnaBJWQawDYGTcUwBi2c24z24/UtKrJrWnrwYqlAfQaYwvw=="],
+    "@cloudflare/playwright": ["@cloudflare/playwright@1.5.0", "", { "peerDependencies": { "playwright-core": "*" }, "optionalPeers": ["playwright-core"] }, "sha512-K+nl31xMA6NTw8r6lnLGqVLtY7uP+SlaVH78QxguIjyfil+Eb9pmrbYD4wfsOpDgamDOVPdxm20SfXPhwtZdDw=="],
 
     "@cloudflare/unenv-preset": ["@cloudflare/unenv-preset@2.16.2", "", { "peerDependencies": { "unenv": "2.0.0-rc.24", "workerd": ">1.20260305.0 <2.0.0-0" }, "optionalPeers": ["workerd"] }, "sha512-JBP1+Z7ZSNG/d4mRP+y8VC5dka3tZVMLEZRvS+rzQ4DGV1EoxRFQckcJTTkXbHSQiTj0DtNI01Zwb/V2fX0mvQ=="],
 
