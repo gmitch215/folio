@@ -97,7 +97,7 @@
 		"binaryen": "132.0.0"
 	},
 	"devDependencies": {
-		"@cloudflare/playwright": "1.4.0",
+		"@cloudflare/playwright": "1.5.0",
 		"@cloudflare/workers-types": "^5.20261229.1",
 		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "^5.1.2",
@@ -106,7 +106,7 @@
 		"lint-staged": "^17.7.1",
 		"prettier": "^3.10.3",
 		"prettier-plugin-organize-imports": "^4.3.0",
-		"prettier-plugin-sh": "^0.20.2",
+		"prettier-plugin-sh": "^0.21.0",
 		"typedoc": "^0.28.20",
 		"typescript": "^5.9.3",
 		"vitest": "^5.1.2",
