@@ -1,6 +1,6 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Swap | @gmitch215/folio - v1.3.2</title><link rel="icon" href="../assets/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="128x128" href="../assets/favicon_128.png"/><link rel="apple-touch-icon" href="../assets/favicon.png"/><meta name="description" content="Documentation for @gmitch215/folio"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script defer src="../assets/custom.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body class="docs-guide"><script>try{document.documentElement.dataset.theme=localStorage.getItem("tsd-theme")||"os"}catch(e){document.documentElement.dataset.theme="os"}</script><a class="docs-skip" href="#docs-main">Skip to content</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Swap | @gmitch215/folio - v1.3.3</title><link rel="icon" href="../assets/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="128x128" href="../assets/favicon_128.png"/><link rel="apple-touch-icon" href="../assets/favicon.png"/><meta name="description" content="Documentation for @gmitch215/folio"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script defer src="../assets/custom.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body class="docs-guide"><script>try{document.documentElement.dataset.theme=localStorage.getItem("tsd-theme")||"os"}catch(e){document.documentElement.dataset.theme="os"}</script><a class="docs-skip" href="#docs-main">Skip to content</a>
 <header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><button type="button" class="docs-menu" popovertarget="docs-sidebar">Menu</button><a href="../index.html" class="title">@gmitch215/folio <span class="docs-version">v1.3.2</span></a>
+<div class="tsd-toolbar-contents container"><button type="button" class="docs-menu" popovertarget="docs-sidebar">Menu</button><a href="../index.html" class="title">@gmitch215/folio <span class="docs-version">v1.3.3</span></a>
 <button id="tsd-search-trigger" class="tsd-widget docs-search" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg><span>Search the docs</span><kbd aria-hidden="true">/</kbd></button><a class="docs-github" href="https://github.com/gmitch215/folio">GitHub</a><button type="button" class="docs-theme" id="docs-theme" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span class="docs-sr">Theme</span></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -43,9 +43,86 @@
 <p><code>createSwap</code> evicts pages to a <code>SwapStore</code>. The default is <code>swapPoolStore()</code>, which keeps evicted pages in isolate memory, compressed with zstd. Its <code>mode</code> option picks <code>raw</code> (uncoded pages), <code>zstd</code> or <code>derived</code> (the page codec).</p>
 <ul>
 <li><code>swapTieredStore({ poolBytes, spill })</code> keeps up to <code>poolBytes</code> in isolate memory and writes the rest to <code>spill</code>. <code>sqlSpill(sql)</code> makes a spill of SQLite rows, one row per page.</li>
+<li><code>swapDeltaStore({ rows, beneath, budgetBytes })</code> keeps each evicted page as the 64-byte blocks that differ from a reference row, uncompressed, up to <code>budgetBytes</code> of isolate memory. Past that a page goes whole to <code>beneath</code>. <code>captureReference(page, bytes)</code> records the reference of a page not yet written, and <code>rebase(page, bytes)</code> makes the current bytes of any page its reference, which is how a warmed heap is captured. Block hashes take 8 KiB of isolate memory per 64 KiB reference page. Without a reference, or on pages where most blocks change, a plain row is faster.</li>
 <li><code>swapPackedStore()</code> keeps page codec frames in shared 1 MiB slabs and compacts them once dead bytes outweigh live ones.</li>
 </ul>
 <p>Each store reports <code>storedBytes</code>, the bytes it holds, and <code>residentBytes</code>, the part in isolate memory. Only <code>residentBytes</code> counts toward the platform meter.</p>
+<h3 id="delta-store-on-php-heaps" class="tsd-anchor-link">Delta Store on PHP Heaps<a href="#delta-store-on-php-heaps" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Per page, the delta store is slower than a plain row on a PHP heap. These figures cover 846 non-zero 64 KiB pages in Node 26 on a Mac, one run, each page's reference captured before it was written. Times are medians in microseconds per page.</p>
+<table>
+<thead>
+<tr>
+<th>Pages</th>
+<th>Delta encode</th>
+<th>Row encode</th>
+<th>Delta decode</th>
+<th>Row decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All 846</td>
+<td>69</td>
+<td>43</td>
+<td>54</td>
+<td>24</td>
+</tr>
+<tr>
+<td>87 unchanged</td>
+<td>61</td>
+<td>40</td>
+<td>11</td>
+<td>21</td>
+</tr>
+<tr>
+<td>759 changed</td>
+<td>69</td>
+<td>43</td>
+<td>54</td>
+<td>25</td>
+</tr>
+</tbody>
+</table>
+<p>Most of those pages changed in most of their blocks, so the store held 55.7 MB against 55.4 MB of raw pages.</p>
+<h3 id="delta-store-on-drupal-renders" class="tsd-anchor-link">Delta Store on Drupal Renders<a href="#delta-store-on-drupal-renders" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Over a whole render the result reverses when the reference is taken from a warmed heap. These figures render a Drupal front page on local workerd on a Mac, two runs per store, with paging forced by a low limit on linear memory and 800 frames. Both stores had a 32 MiB budget. The delta store captured 717 reference pages with <code>rebase</code> after the first render.</p>
+<table>
+<thead>
+<tr>
+<th>Render</th>
+<th><code>swapTieredStore</code></th>
+<th><code>swapDeltaStore</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold</td>
+<td>7.8 to 7.9 s</td>
+<td>5.4 s</td>
+</tr>
+<tr>
+<td>First warm</td>
+<td>248 to 270 ms</td>
+<td>114 to 130 ms</td>
+</tr>
+<tr>
+<td>Later warm</td>
+<td>190 to 214 ms</td>
+<td>85 to 92 ms</td>
+</tr>
+<tr>
+<td>Peak store memory</td>
+<td>15 MiB</td>
+<td>38 MiB</td>
+</tr>
+<tr>
+<td>Reference rows</td>
+<td>none</td>
+<td>717, once</td>
+</tr>
+</tbody>
+</table>
+<p>The delta store's cold time includes the capture. Its speed costs isolate memory and one row per reference page, so measure both on your own heap before choosing it. The test used one small page. Larger heaps need more hash memory and were not measured.</p>
 <h3 id="residency" class="tsd-anchor-link">Residency<a href="#residency" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p><code>swap.residency()</code> lists each term of what the swap holds:</p>
 <ul>
@@ -99,6 +176,6 @@
 <li><a href="docs_studies_paged-interpreter-costs.html">Paged Interpreter Costs</a> for the measurements behind the numbers above</li>
 </ul>
 </div><nav class="docs-pager" aria-label="Previous and next pages"><a rel="prev" class="docs-pager-prev" href="../documents/docs_modules_derived.html"><span class="docs-pager-label">Previous</span><span class="docs-pager-title">Derived</span><span class="docs-pager-desc">Memory stored as derivations: the page codec, derived checkpoint stores, holders and extent restore.</span></a><a rel="next" class="docs-pager-next" href="../documents/docs_configuration.html"><span class="docs-pager-label">Next</span><span class="docs-pager-title">Configuration</span><span class="docs-pager-desc">The options each module takes, with defaults.</span></a></nav></main>
-<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#overview">Overview</a></li><li class="docs-toc-h2"><a href="#getting-started">Getting Started</a></li><li class="docs-toc-h2"><a href="#intermediate">Intermediate</a></li><li class="docs-toc-h3"><a href="#cooperative-swap">Cooperative Swap</a></li><li class="docs-toc-h3"><a href="#transparent-swap">Transparent Swap</a></li><li class="docs-toc-h3"><a href="#shared-memory">Shared Memory</a></li><li class="docs-toc-h3"><a href="#store-tiers">Store Tiers</a></li><li class="docs-toc-h3"><a href="#residency">Residency</a></li><li class="docs-toc-h3"><a href="#checkpoint-budgets">Checkpoint Budgets</a></li><li class="docs-toc-h3"><a href="#planning-with-a-touch-trace">Planning With a Touch Trace</a></li><li class="docs-toc-h2"><a href="#costs">Costs</a></li><li class="docs-toc-h2"><a href="#limits">Limits</a></li><li class="docs-toc-h2"><a href="#reference">Reference</a></li></ul></nav></div><footer>
+<nav class="docs-toc" aria-labelledby="docs-toc-title"><p id="docs-toc-title">On this page</p><ul><li class="docs-toc-h2"><a href="#overview">Overview</a></li><li class="docs-toc-h2"><a href="#getting-started">Getting Started</a></li><li class="docs-toc-h2"><a href="#intermediate">Intermediate</a></li><li class="docs-toc-h3"><a href="#cooperative-swap">Cooperative Swap</a></li><li class="docs-toc-h3"><a href="#transparent-swap">Transparent Swap</a></li><li class="docs-toc-h3"><a href="#shared-memory">Shared Memory</a></li><li class="docs-toc-h3"><a href="#store-tiers">Store Tiers</a></li><li class="docs-toc-h3"><a href="#delta-store-on-php-heaps">Delta Store on PHP Heaps</a></li><li class="docs-toc-h3"><a href="#delta-store-on-drupal-renders">Delta Store on Drupal Renders</a></li><li class="docs-toc-h3"><a href="#residency">Residency</a></li><li class="docs-toc-h3"><a href="#checkpoint-budgets">Checkpoint Budgets</a></li><li class="docs-toc-h3"><a href="#planning-with-a-touch-trace">Planning With a Touch Trace</a></li><li class="docs-toc-h2"><a href="#costs">Costs</a></li><li class="docs-toc-h2"><a href="#limits">Limits</a></li><li class="docs-toc-h2"><a href="#reference">Reference</a></li></ul></nav></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
 <div class="overlay"></div></body></html>
