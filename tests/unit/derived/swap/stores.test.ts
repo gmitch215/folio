@@ -1,14 +1,18 @@
 import { expect, test } from 'vitest';
 import {
 	sqlSpill,
+	swapDeltaStore,
 	swapPackedStore,
 	swapPoolStore,
-	swapTieredStore
+	swapTieredStore,
+	type BlockSpill
 } from '../../../../src/derived/swap/index.ts';
 import {
+	DeltaPageStore,
 	DerivedPageStore,
 	PackedPageStore,
 	RawPoolStore,
+	SpillBudgetSpent,
 	SqlBlockSpill,
 	TieredPageStore
 } from '../../../../src/derived/swap/stores.ts';
@@ -151,4 +155,239 @@ test('the swap factories return stores that report resident bytes', () => {
 		TieredPageStore
 	);
 	expect(swapPackedStore()).toBeInstanceOf(PackedPageStore);
+});
+
+// rows in a Map, the shape a Durable Object's reference rows take
+function mapRows(): BlockSpill & { rows: Map<number, Uint8Array> } {
+	const rows = new Map<number, Uint8Array>();
+	return {
+		rows,
+		get: (p) => rows.get(p),
+		put: (p, block) => void rows.set(p, block.slice())
+	};
+}
+
+// bytes from a seeded generator, so every 64-byte block differs from its neighbours
+function noise(seed: number, size = PAGE): Uint8Array {
+	const out = new Uint8Array(size);
+	let x = seed * 2654435761 + 1;
+	for (let i = 0; i < size; i++) {
+		x ^= x << 13;
+		x ^= x >>> 17;
+		x ^= x << 5;
+		out[i] = x & 0xff;
+	}
+	return out;
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array) {
+	return Buffer.from(a).equals(Buffer.from(b));
+}
+
+test('a delta page equal to its reference keeps no blocks and reads back exact', () => {
+	const base = page(1);
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		seed: 7
+	});
+	store.captureReference(1, base);
+	store.write(1, base);
+	expect(store.stats.unchanged).toBe(1);
+	expect(store.stats.kept).toBe(0);
+	expect(sameBytes(readBack(store, 1, PAGE), base)).toBe(true);
+});
+
+test('a delta page that changed in one block keeps that block and reads back exact', () => {
+	const base = page(2);
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		seed: 7
+	});
+	store.captureReference(2, base);
+	const next = base.slice();
+	next[100] = (next[100]! + 1) & 0xff;
+	store.write(2, next);
+	expect(store.stats.kept).toBe(1);
+	expect(store.stats.changedBlocks).toBe(1);
+	expect(sameBytes(readBack(store, 2, PAGE), next)).toBe(true);
+});
+
+test('a delta page changed in every block spills whole past the budget and reads back exact', () => {
+	const base = noise(3);
+	const beneath = new RawPoolStore();
+	const store = swapDeltaStore({ rows: mapRows(), beneath, budgetBytes: 1000, seed: 7 });
+	store.captureReference(3, base);
+	const next = noise(4);
+	store.write(3, next);
+	expect(store.stats.spilled).toBe(1);
+	expect(store.spillWrites).toBe(2);
+	expect(sameBytes(readBack(store, 3, PAGE), next)).toBe(true);
+	expect(beneath.storedBytes).toBe(PAGE);
+});
+
+test('a delta page with no reference keeps its non-zero blocks and reads back exact', () => {
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20
+	});
+	const zero = new Uint8Array(PAGE);
+	const one = new Uint8Array(PAGE);
+	one[PAGE - 1] = 9;
+	store.write(0, zero);
+	store.write(1, one);
+	expect(store.stats.unchanged).toBe(1);
+	expect(store.stats.changedBlocks).toBe(1);
+	expect(sameBytes(readBack(store, 0, PAGE), zero)).toBe(true);
+	expect(sameBytes(readBack(store, 1, PAGE), one)).toBe(true);
+});
+
+test('the reference hashes count in the isolate and a reference row is written once', () => {
+	const rows = mapRows();
+	const store = swapDeltaStore({
+		rows,
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		seed: 7
+	});
+	const base = page(5);
+	store.captureReference(5, base);
+	store.captureReference(5, base);
+	expect(store.stats.referenceCaptures).toBe(1);
+	expect(rows.rows.size).toBe(1);
+	// two 32-bit words per 64-byte block, 1024 blocks a 64 KiB page
+	expect(store.residentBytes).toBe((PAGE / 64) * 8);
+	expect(() => store.captureReference(5, page(6))).toThrow('differs from the captured one');
+});
+
+test('a reference refuses a page already written without one', () => {
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20
+	});
+	store.write(6, page(6));
+	expect(() => store.captureReference(6, page(6))).toThrow('written before its reference');
+});
+
+test('a delta read whose reference row has gone is refused', () => {
+	const rows = mapRows();
+	const store = swapDeltaStore({
+		rows,
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		seed: 7
+	});
+	store.captureReference(8, page(8));
+	rows.rows.delete(8);
+	expect(() => readBack(store, 8, PAGE)).toThrow('reference row for page 8 is gone');
+});
+
+test('a delta page of a size that is not whole blocks is refused, and an unknown page is too', () => {
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20
+	});
+	expect(() => store.write(0, new Uint8Array(100))).toThrow('not whole 64-byte blocks');
+	expect(() => readBack(store, 77, PAGE)).toThrow('no stored page 77');
+});
+
+test('each delta store draws its own seed unless one is given', () => {
+	const a = swapDeltaStore({ rows: mapRows(), beneath: new RawPoolStore(), budgetBytes: 1 });
+	const b = swapDeltaStore({ rows: mapRows(), beneath: new RawPoolStore(), budgetBytes: 1 });
+	expect(a.seed).not.toBe(b.seed);
+	expect(
+		swapDeltaStore({ rows: mapRows(), beneath: new RawPoolStore(), budgetBytes: 1, seed: 42 })
+			.seed
+	).toBe(42);
+	expect(a).toBeInstanceOf(DeltaPageStore);
+});
+
+// a store whose writes fail once `broken` is set, as a spent row budget does
+function breakable() {
+	const inner = new RawPoolStore();
+	const store = Object.assign(Object.create(inner) as RawPoolStore, { broken: false });
+	store.write = (p: number, bytes: Uint8Array) => {
+		if (store.broken) throw new Error('no rows left');
+		inner.write(p, bytes);
+	};
+	return store;
+}
+
+test('a failed spill leaves the page as it was', () => {
+	const beneath = breakable();
+	const store = swapDeltaStore({ rows: mapRows(), beneath, budgetBytes: 200, seed: 7 });
+	const small = new Uint8Array(PAGE);
+	small[0] = 1;
+	store.write(3, small);
+	beneath.broken = true;
+	expect(() => store.write(3, noise(9))).toThrow('no rows left');
+	sameBytes(readBack(store, 3, PAGE), small);
+	expect(() => store.write(4, noise(11))).toThrow('no rows left');
+	expect(() => readBack(store, 4, PAGE)).toThrow('no stored page 4');
+});
+
+test('rebase makes a written page its own reference', () => {
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		seed: 7
+	});
+	const warm = noise(5);
+	store.write(1, warm);
+	store.rebase(1, warm);
+	sameBytes(readBack(store, 1, PAGE), warm);
+	const next = warm.slice();
+	next[64] = next[64]! ^ 1;
+	const before = store.stats.changedBlocks;
+	store.write(1, next);
+	expect(store.stats.changedBlocks - before).toBe(1);
+	sameBytes(readBack(store, 1, PAGE), next);
+});
+
+test('the row budget stops a capture and leaves the page readable', () => {
+	const store = swapDeltaStore({
+		rows: mapRows(),
+		beneath: new RawPoolStore(),
+		budgetBytes: 1 << 20,
+		rowBudget: 1,
+		seed: 7
+	});
+	const a = noise(1);
+	const b = noise(2);
+	store.write(1, a);
+	store.write(2, b);
+	store.rebase(1, a);
+	expect(() => store.rebase(2, b)).toThrow(SpillBudgetSpent);
+	sameBytes(readBack(store, 2, PAGE), b);
+	expect(store.spillWrites).toBe(1);
+	store.spillWrites = 0;
+	store.rebase(2, b);
+	sameBytes(readBack(store, 2, PAGE), b);
+});
+
+test('a beneath store with no residentBytes counts its stored bytes', () => {
+	const held = new Map<number, Uint8Array>();
+	const beneath = {
+		storedBytes: 0,
+		write(p: number, bytes: Uint8Array) {
+			held.set(p, bytes.slice());
+			this.storedBytes += bytes.length;
+		},
+		read(p: number, into: Uint8Array) {
+			into.set(held.get(p)!);
+		}
+	};
+	const store = swapDeltaStore({ rows: mapRows(), beneath, budgetBytes: 1, seed: 7 });
+	store.write(1, noise(3));
+	expect(store.residentBytes).toBe(PAGE);
+	expect(() => {
+		store.spillWrites = 4;
+	}).toThrow(RangeError);
 });

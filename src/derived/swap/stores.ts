@@ -448,3 +448,317 @@ export function swapPackedStore(options: PackedOptions = {}): SwapStore {
 export function sqlSpill(sql: ElasticSql, options: { table?: string } = {}): BlockSpill {
 	return new SqlBlockSpill(sql, options.table);
 }
+
+/** The block a delta store compares and keeps, in bytes. */
+export const deltaBlockBytes = 64;
+const deltaWords = deltaBlockBytes / 4;
+
+function fmix(x: number): number {
+	x ^= x >>> 16;
+	x = Math.imul(x, 0x85ebca6b);
+	x ^= x >>> 13;
+	x = Math.imul(x, 0xc2b2ae35);
+	return x ^ (x >>> 16);
+}
+
+// two 32-bit words per block, from two mixes over the same sixteen words; a flipped bit moves both
+function hashBlocks(bytes: Uint8Array, out: Uint32Array, seed: number): Uint32Array {
+	const blocks = bytes.length / deltaBlockBytes;
+	const words =
+		bytes.byteOffset % 4 === 0
+			? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4)
+			: new Uint32Array(bytes.slice().buffer);
+	for (let b = 0; b < blocks; b++) {
+		let h1 = 0x9e3779b1 ^ seed;
+		let h2 = 0x85ebca77 ^ fmix(seed);
+		const at = b * deltaWords;
+		for (let k = 0; k < deltaWords; k++) {
+			const w = words[at + k]!;
+			h1 = Math.imul(h1 ^ w, 0x85ebca6b);
+			h1 = (h1 << 13) | (h1 >>> 19);
+			h2 = Math.imul(h2 + w, 0xc2b2ae35);
+			h2 = (h2 << 17) | (h2 >>> 15);
+		}
+		out[2 * b] = fmix(h1 ^ ((h2 << 7) | (h2 >>> 25)));
+		out[2 * b + 1] = fmix(h2 ^ ((h1 << 11) | (h1 >>> 21)));
+	}
+	return out;
+}
+
+/** A capture would write past `rowBudget`. */
+export class SpillBudgetSpent extends Error {
+	readonly abortsSlice = true;
+	readonly rows: number;
+
+	constructor(rows: number) {
+		super(`folio.swap: ${rows} spill rows written`);
+		this.rows = rows;
+	}
+}
+
+/** Options of `swapDeltaStore`. */
+export interface DeltaOptions {
+	/** one row per reference page, written once by `captureReference` */
+	rows: BlockSpill;
+	/** the store pages go to whole once the kept blocks would pass the budget; `residentBytes` defaults to `storedBytes` */
+	beneath: PageStore & { readonly residentBytes?: number };
+	/** bytes of kept blocks and their bitmaps held in the isolate before a page spills */
+	budgetBytes: number;
+	/** the block hash seed; default a random value per store, so page content cannot be chosen to collide */
+	seed?: number;
+	/** rows written, reference rows and pages sent beneath, past which a capture throws {@link SpillBudgetSpent} */
+	rowBudget?: number;
+}
+
+interface Kept {
+	/** one bit per block: set when the block differs from its reference */
+	mask: Uint32Array;
+	/** the differing blocks, in page order */
+	data: Uint8Array;
+}
+
+/**
+ * Evicted pages as the blocks that differ from a reference. A reference is captured once, as a row,
+ * and its 64-bit block hashes stay in the isolate. An evicted page is hashed block by block: a block
+ * whose hash matches the reference is dropped, the others are kept raw with a bitmap, and a page
+ * equal to its reference keeps nothing. A page with no reference keeps its non-zero blocks. Once the
+ * kept bytes would pass `budgetBytes`, the page goes whole to `beneath`. Nothing is compressed.
+ * Capture a reference before the page is first written: blocks kept without one are relative to zero.
+ */
+export class DeltaPageStore implements SwapStore {
+	peakBytes = 0;
+	private referenceRows = 0;
+	private sent = 0;
+	private rowBudget: number | undefined;
+	stats = {
+		/** writes equal to their reference, or all zero with no reference: nothing kept */
+		unchanged: 0,
+		/** writes kept in memory as blocks */
+		kept: 0,
+		/** blocks kept, summed over the kept writes */
+		changedBlocks: 0,
+		/** writes sent beneath */
+		spilled: 0,
+		/** reference rows read: one per fault of a page with a reference */
+		referenceReads: 0,
+		/** reference rows captured */
+		referenceCaptures: 0
+	};
+	/** the block hash seed this store hashes with */
+	readonly seed: number;
+	private rows: BlockSpill;
+	private beneath: PageStore & { readonly residentBytes?: number };
+	private budget: number;
+	private hashes = new Map<number, Uint32Array>();
+	private kept = new Map<number, Kept>();
+	private spilled = new Set<number>();
+	private known = new Set<number>();
+	private keptBytes = 0;
+	private hashBytes = 0;
+	private scratch = new Uint32Array(0);
+
+	constructor(options: DeltaOptions) {
+		this.rows = options.rows;
+		this.beneath = options.beneath;
+		this.budget = options.budgetBytes;
+		this.rowBudget = options.rowBudget;
+		this.seed = options.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
+	}
+
+	/**
+	 * Rows written since the last reset: the reference rows, and the rows of the store beneath, or
+	 * the pages sent there when it counts none.
+	 */
+	get spillWrites() {
+		return (
+			this.referenceRows +
+			((this.beneath as { spillWrites?: number }).spillWrites ?? this.sent)
+		);
+	}
+
+	/** resets the count, as a per-request budget does; any other value is refused */
+	set spillWrites(n: number) {
+		if (n !== 0) throw new RangeError('folio.delta: spillWrites can only be reset to 0');
+		this.referenceRows = 0;
+		this.sent = 0;
+		const beneath = this.beneath as { spillWrites?: number };
+		if (beneath.spillWrites !== undefined) beneath.spillWrites = 0;
+	}
+
+	/** bytes held in the isolate: kept blocks, their bitmaps, the reference hashes and the beneath store's isolate bytes */
+	get residentBytes() {
+		const beneath = this.beneath.residentBytes ?? this.beneath.storedBytes;
+		return this.keptBytes + this.hashBytes + beneath;
+	}
+
+	get peakResidentBytes() {
+		return this.peakBytes;
+	}
+
+	/** bytes held in isolate memory and beneath, for the store's own count */
+	get storedBytes() {
+		return this.keptBytes + this.hashBytes + this.beneath.storedBytes;
+	}
+
+	/** pages the store holds, in the order they were first written or captured */
+	storedPages(): number[] {
+		return [...this.known];
+	}
+
+	/**
+	 * Writes a reference page once. Capturing a page again must give the same bytes, and a page already
+	 * written without a reference is refused, because blocks kept without one do not decode against it.
+	 */
+	captureReference(page: number, bytes: Uint8Array) {
+		checkWhole(bytes);
+		const h = hashBlocks(
+			bytes,
+			new Uint32Array(2 * (bytes.length / deltaBlockBytes)),
+			this.seed
+		);
+		const have = this.hashes.get(page);
+		if (have) {
+			for (let i = 0; i < h.length; i++)
+				if (h[i] !== have[i])
+					throw new Error(
+						`folio.delta: reference for page ${page} differs from the captured one`
+					);
+			return;
+		}
+		if (this.known.has(page))
+			throw new RangeError(
+				`folio.delta: page ${page} was written before its reference was captured`
+			);
+		this.setReference(page, bytes, h);
+	}
+
+	/**
+	 * Makes `bytes` the page's reference and current content, whether or not the page was written
+	 * before. This is how a warmed heap is captured: the row is written first, so a failure leaves
+	 * the page as it was.
+	 */
+	rebase(page: number, bytes: Uint8Array) {
+		checkWhole(bytes);
+		const h = hashBlocks(
+			bytes,
+			new Uint32Array(2 * (bytes.length / deltaBlockBytes)),
+			this.seed
+		);
+		this.setReference(page, bytes, h);
+		this.release(page);
+	}
+
+	private setReference(page: number, bytes: Uint8Array, h: Uint32Array) {
+		if (this.rowBudget !== undefined && this.spillWrites >= this.rowBudget)
+			throw new SpillBudgetSpent(this.spillWrites);
+		this.rows.put(page, bytes.slice());
+		this.hashBytes += h.byteLength - (this.hashes.get(page)?.byteLength ?? 0);
+		this.hashes.set(page, h);
+		this.known.add(page);
+		this.stats.referenceCaptures++;
+		this.referenceRows++;
+	}
+
+	read(page: number, into: Uint8Array) {
+		if (this.spilled.has(page)) {
+			this.beneath.read(page, into);
+			return;
+		}
+		if (!this.known.has(page)) throw new Error(`folio.pager: no stored page ${page}`);
+		if (this.hashes.has(page)) {
+			const row = this.rows.get(page);
+			if (!row) throw new Error(`folio.delta: reference row for page ${page} is gone`);
+			into.set(row);
+			this.stats.referenceReads++;
+		} else into.fill(0);
+		const k = this.kept.get(page);
+		if (!k) return;
+		let at = 0;
+		const blocks = into.length / deltaBlockBytes;
+		for (let b = 0; b < blocks; b++)
+			if (k.mask[b >>> 5]! & (1 << (b & 31))) {
+				into.set(k.data.subarray(at, at + deltaBlockBytes), b * deltaBlockBytes);
+				at += deltaBlockBytes;
+			}
+	}
+
+	write(page: number, bytes: Uint8Array) {
+		checkWhole(bytes);
+		const ref = this.hashes.get(page);
+		const blocks = bytes.length / deltaBlockBytes;
+		const mask = new Uint32Array(Math.ceil(blocks / 32));
+		let n = 0;
+		if (ref) {
+			if (this.scratch.length !== 2 * blocks) this.scratch = new Uint32Array(2 * blocks);
+			const h = hashBlocks(bytes, this.scratch, this.seed);
+			for (let b = 0; b < blocks; b++)
+				if (h[2 * b] !== ref[2 * b] || h[2 * b + 1] !== ref[2 * b + 1]) {
+					mask[b >>> 5]! |= 1 << (b & 31);
+					n++;
+				}
+		} else {
+			const view =
+				bytes.byteOffset % 4 === 0
+					? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4)
+					: new Uint32Array(bytes.slice().buffer);
+			for (let b = 0; b < blocks; b++)
+				for (let k = 0; k < deltaWords; k++)
+					if (view[b * deltaWords + k] !== 0) {
+						mask[b >>> 5]! |= 1 << (b & 31);
+						n++;
+						break;
+					}
+		}
+		// the page's old state goes only once the new one is stored, so a throw leaves it readable
+		const size = n * deltaBlockBytes + mask.byteLength;
+		const held = this.kept.get(page);
+		const freed = held ? held.data.byteLength + held.mask.byteLength : 0;
+		if (n === 0) {
+			this.release(page);
+			this.stats.unchanged++;
+		} else if (this.keptBytes - freed + size > this.budget) {
+			this.beneath.write(page, bytes);
+			this.release(page);
+			this.spilled.add(page);
+			this.sent++;
+			this.stats.spilled++;
+		} else {
+			this.release(page);
+			const data = new Uint8Array(n * deltaBlockBytes);
+			let at = 0;
+			for (let b = 0; b < blocks; b++)
+				if (mask[b >>> 5]! & (1 << (b & 31))) {
+					data.set(bytes.subarray(b * deltaBlockBytes, (b + 1) * deltaBlockBytes), at);
+					at += deltaBlockBytes;
+				}
+			this.kept.set(page, { mask, data });
+			this.keptBytes += size;
+			this.stats.kept++;
+			this.stats.changedBlocks += n;
+		}
+		this.known.add(page);
+		this.peakBytes = Math.max(this.peakBytes, this.residentBytes);
+	}
+
+	// drops what the page held in memory and its spill flag before it is written again
+	private release(page: number) {
+		const k = this.kept.get(page);
+		if (k) {
+			this.keptBytes -= k.data.byteLength + k.mask.byteLength;
+			this.kept.delete(page);
+		}
+		this.spilled.delete(page);
+	}
+}
+
+function checkWhole(bytes: Uint8Array) {
+	if (bytes.length === 0 || bytes.length % deltaBlockBytes !== 0)
+		throw new RangeError(
+			`folio.delta: ${bytes.length} bytes is not whole ${deltaBlockBytes}-byte blocks`
+		);
+}
+
+/** Evicted pages kept as the blocks that differ from a reference row, with the pages past the budget beneath. */
+export function swapDeltaStore(options: DeltaOptions): DeltaPageStore {
+	return new DeltaPageStore(options);
+}

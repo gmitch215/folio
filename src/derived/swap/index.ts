@@ -28,11 +28,15 @@ export {
 export { SwapRegion, swapRegion, type SwapRegionOptions } from './region.ts';
 export { swapResidency, type ResidencyParts, type SwapResidency } from './residency.ts';
 export {
+	DeltaPageStore,
+	SpillBudgetSpent,
 	sqlSpill,
+	swapDeltaStore,
 	swapPackedStore,
 	swapPoolStore,
 	swapTieredStore,
 	type BlockSpill,
+	type DeltaOptions,
 	type PackedOptions,
 	type SwapPoolOptions,
 	type SwapStore,
