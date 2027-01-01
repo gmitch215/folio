@@ -80,9 +80,36 @@ A pager over a shared memory is `pinned`: it maps each page once and never evict
 `createSwap` evicts pages to a `SwapStore`. The default is `swapPoolStore()`, which keeps evicted pages in isolate memory, compressed with zstd. Its `mode` option picks `raw` (uncoded pages), `zstd` or `derived` (the page codec).
 
 - `swapTieredStore({ poolBytes, spill })` keeps up to `poolBytes` in isolate memory and writes the rest to `spill`. `sqlSpill(sql)` makes a spill of SQLite rows, one row per page.
+- `swapDeltaStore({ rows, beneath, budgetBytes })` keeps each evicted page as the 64-byte blocks that differ from a reference row, uncompressed, up to `budgetBytes` of isolate memory. Past that a page goes whole to `beneath`. `captureReference(page, bytes)` records the reference of a page not yet written, and `rebase(page, bytes)` makes the current bytes of any page its reference, which is how a warmed heap is captured. Block hashes take 8 KiB of isolate memory per 64 KiB reference page. Without a reference, or on pages where most blocks change, a plain row is faster.
 - `swapPackedStore()` keeps page codec frames in shared 1 MiB slabs and compacts them once dead bytes outweigh live ones.
 
 Each store reports `storedBytes`, the bytes it holds, and `residentBytes`, the part in isolate memory. Only `residentBytes` counts toward the platform meter.
+
+### Delta Store on PHP Heaps
+
+Per page, the delta store is slower than a plain row on a PHP heap. These figures cover 846 non-zero 64 KiB pages in Node 26 on a Mac, one run, each page's reference captured before it was written. Times are medians in microseconds per page.
+
+| Pages        | Delta encode | Row encode | Delta decode | Row decode |
+| ------------ | ------------ | ---------- | ------------ | ---------- |
+| All 846      | 69           | 43         | 54           | 24         |
+| 87 unchanged | 61           | 40         | 11           | 21         |
+| 759 changed  | 69           | 43         | 54           | 25         |
+
+Most of those pages changed in most of their blocks, so the store held 55.7 MB against 55.4 MB of raw pages.
+
+### Delta Store on Drupal Renders
+
+Over a whole render the result reverses when the reference is taken from a warmed heap. These figures render a Drupal front page on local workerd on a Mac, two runs per store, with paging forced by a low limit on linear memory and 800 frames. Both stores had a 32 MiB budget. The delta store captured 717 reference pages with `rebase` after the first render.
+
+| Render            | `swapTieredStore` | `swapDeltaStore` |
+| ----------------- | ----------------- | ---------------- |
+| Cold              | 7.8 to 7.9 s      | 5.4 s            |
+| First warm        | 248 to 270 ms     | 114 to 130 ms    |
+| Later warm        | 190 to 214 ms     | 85 to 92 ms      |
+| Peak store memory | 15 MiB            | 38 MiB           |
+| Reference rows    | none              | 717, once        |
+
+The delta store's cold time includes the capture. Its speed costs isolate memory and one row per reference page, so measure both on your own heap before choosing it. The test used one small page. Larger heaps need more hash memory and were not measured.
 
 ### Residency
 
