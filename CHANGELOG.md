@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.3
+
+### Added
+
+- `swapDeltaStore`, a swap store that keeps each evicted page as the 64-byte blocks that differ from a reference row. A reference is captured with `captureReference`, or with `rebase` for a page already written, and its block hashes stay in the isolate. `rowBudget` caps the rows written, and a capture past it throws `SpillBudgetSpent`. A write whose spill fails leaves the page as it was. Changed blocks are kept raw, without compression, and hashed with a seed drawn per store. A page past `budgetBytes` spills whole to `beneath`. The store is the `DeltaPageStore` class.
+
+### Limits
+
+- The delta store beats a plain row only with a captured reference, and only on unchanged or lightly changed pages. An unchanged page decodes in about half a row's time. With one changed block, encode is faster than a row and decode is about twice as slow. At 10 percent of blocks changed, encode is faster and decode is level. At 60 percent or more, the store is slower on both. Without a reference it is slower on both at every level measured.
+- Hash memory is 8 KiB per 64 KiB reference page. On a heap where most pages change in most blocks, the store holds the same isolate memory as the raw pages.
+
 ## 1.3.2
 
 ### Added
