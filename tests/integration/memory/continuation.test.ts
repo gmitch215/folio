@@ -105,11 +105,14 @@ async function chain(run: string, abort: number[]): Promise<Status> {
 	assert.equal(started.status, 202);
 	const deadline = Date.now() + 90000;
 	for (;;) {
-		const status = (await (await call(`/status?run=${run}`)).json()) as Status;
-		if (status.final) return status;
+		// a forced abort can drop a request in flight, so a poll that fails is asked again
+		const status = await call(`/status?run=${run}`)
+			.then((r) => r.json() as Promise<Status>)
+			.catch(() => undefined);
+		if (status?.final) return status;
 		assert.ok(
 			Date.now() < deadline,
-			`chain ${run} did not finish: ${status.trace.length} slices`
+			`chain ${run} did not finish: ${status?.trace.length ?? 'no'} slices`
 		);
 		await new Promise((resolve) => setTimeout(resolve, 100));
 	}
